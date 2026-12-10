@@ -55,7 +55,7 @@ export class BrowserSessions {
             this.bot.logger.error(
                 this.bot.isMobile,
                 'LOGIN-APP',
-                `Failed to get app access token: ${error instanceof Error ? error.message : String(error)}`
+                `获取 App 访问令牌失败: ${error instanceof Error ? error.message : String(error)}`
             )
             return ''
         }
@@ -72,7 +72,7 @@ export class BrowserSessions {
                 this.bot.logger.info(
                     isMobile,
                     'BROWSER',
-                    `${isMobile ? 'Mobile' : 'Desktop'} browser started | ${account.email}`
+                    `${isMobile ? 'Mobile' : 'Desktop'} 浏览器已启动 | ${account.email}`
                 )
                 await this.login.login(page, account, options.sessionOnly)
                 const owner = this.owned.get(session.context)
@@ -174,7 +174,7 @@ export class BrowserSessions {
                     `Session not saved (browser already closing): ${error instanceof Error ? error.message : String(error)}`
                 )
             } else {
-                this.bot.logger.error(this.bot.isMobile, 'CLOSE-BROWSER', `Failed to save session: ${error}`)
+                this.bot.logger.error(this.bot.isMobile, 'CLOSE-BROWSER', `保存会话失败: ${error}`)
             }
         } finally {
             try {
@@ -184,11 +184,7 @@ export class BrowserSessions {
                 if (isBrowserClosedError(error)) {
                     this.bot.logger.debug(this.bot.isMobile, 'CLOSE-BROWSER', 'Browser was already closed.')
                 } else {
-                    this.bot.logger.warn(
-                        this.bot.isMobile,
-                        'CLOSE-BROWSER',
-                        'Shutdown encountered an error, but process exiting.'
-                    )
+                    this.bot.logger.warn(this.bot.isMobile, 'CLOSE-BROWSER', '关闭时发生错误，但进程仍将退出。')
                 }
             }
         }

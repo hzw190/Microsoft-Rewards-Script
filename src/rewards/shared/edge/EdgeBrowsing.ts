@@ -336,7 +336,7 @@ export class EdgeBrowsing extends BaseActivity {
                 this.bot.logger.warn(
                     this.bot.isMobile,
                     LOG_TAG,
-                    'Skipping activation: "reportActivity" action id not discovered in bundle'
+                    '跳过 activation: "reportActivity" action id not discovered in bundle'
                 )
                 return activationOutcome('unconfirmed', 'activation-metadata-missing', offer.offerId)
             }
@@ -347,7 +347,7 @@ export class EdgeBrowsing extends BaseActivity {
                 this.bot.logger.warn(
                     this.bot.isMobile,
                     LOG_TAG,
-                    `Skipping activation: no valid activity type found | offerId=${offer.offerId}`
+                    `跳过 activation: no valid activity type found | offerId=${offer.offerId}`
                 )
                 return activationOutcome('unconfirmed', 'activation-metadata-missing', offer.offerId)
             }
@@ -388,7 +388,7 @@ export class EdgeBrowsing extends BaseActivity {
                 this.bot.logger.debug(
                     this.bot.isMobile,
                     LOG_TAG,
-                    `Activated Browsing Streak on Edge | offerId=${offer.offerId} | acknowledged=${acknowledged} | confirmed=${confirmed}`
+                    `已激活 Edge 浏览连续记录 | offerId=${offer.offerId} | acknowledged=${acknowledged} | confirmed=${confirmed}`
                 )
                 return activationOutcome(
                     'activated',

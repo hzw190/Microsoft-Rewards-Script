@@ -32,13 +32,13 @@ export class TotpLogin {
                 return true
             }
 
-            this.bot.logger.warn(this.bot.isMobile, 'LOGIN-TOTP', 'No TOTP input field found')
+            this.bot.logger.warn(this.bot.isMobile, 'LOGIN-TOTP', '未找到 TOTP 输入框')
             return false
         } catch (error) {
             this.bot.logger.warn(
                 this.bot.isMobile,
                 'LOGIN-TOTP',
-                `Failed to fill TOTP input: ${error instanceof Error ? error.message : String(error)}`
+                `填写 TOTP 输入框失败: ${error instanceof Error ? error.message : String(error)}`
             )
             return false
         }
@@ -63,13 +63,13 @@ export class TotpLogin {
 
                 const filled = await this.fillCode(page, code)
                 if (!filled) {
-                    this.bot.logger.error(this.bot.isMobile, 'LOGIN-TOTP', 'Unable to fill TOTP input field')
+                    this.bot.logger.error(this.bot.isMobile, 'LOGIN-TOTP', '无法填写 TOTP 输入框')
                     throw new Error('TOTP input field not found')
                 }
 
                 const errorMessage = await this.submitCode(page)
                 if (errorMessage) {
-                    this.bot.logger.error(this.bot.isMobile, 'LOGIN-TOTP', `TOTP failed: ${errorMessage}`)
+                    this.bot.logger.error(this.bot.isMobile, 'LOGIN-TOTP', `TOTP 失败: ${errorMessage}`)
                     throw new Error(`TOTP authentication failed: ${errorMessage}`)
                 }
 
@@ -81,7 +81,7 @@ export class TotpLogin {
                 throw new Error('TOTP secret is required because interactive stdin is unavailable')
             }
 
-            this.bot.logger.info(this.bot.isMobile, 'LOGIN-TOTP', 'No TOTP secret provided, awaiting manual input')
+            this.bot.logger.info(this.bot.isMobile, 'LOGIN-TOTP', '未提供 TOTP 密钥，等待手动输入')
 
             for (let attempt = 1; attempt <= this.maxManualAttempts; attempt++) {
                 const code = await promptInput({
@@ -94,7 +94,7 @@ export class TotpLogin {
                     this.bot.logger.warn(
                         this.bot.isMobile,
                         'LOGIN-TOTP',
-                        `Invalid or missing code (attempt ${attempt}/${this.maxManualAttempts}) | input length=${code?.length}`
+                        `验证码无效或缺失（尝试 ${attempt}/${this.maxManualAttempts}) | input length=${code?.length}`
                     )
 
                     if (attempt === this.maxManualAttempts) {
@@ -108,7 +108,7 @@ export class TotpLogin {
                     this.bot.logger.error(
                         this.bot.isMobile,
                         'LOGIN-TOTP',
-                        `Unable to fill TOTP input (attempt ${attempt}/${this.maxManualAttempts})`
+                        `无法填写 TOTP 输入（尝试 ${attempt}/${this.maxManualAttempts})`
                     )
 
                     if (attempt === this.maxManualAttempts) {
@@ -122,7 +122,7 @@ export class TotpLogin {
                     this.bot.logger.warn(
                         this.bot.isMobile,
                         'LOGIN-TOTP',
-                        `Incorrect code: ${errorMessage} (attempt ${attempt}/${this.maxManualAttempts})`
+                        `验证码不正确: ${errorMessage} (attempt ${attempt}/${this.maxManualAttempts})`
                     )
 
                     if (attempt === this.maxManualAttempts) {
@@ -140,7 +140,7 @@ export class TotpLogin {
             this.bot.logger.error(
                 this.bot.isMobile,
                 'LOGIN-TOTP',
-                `Error occurred: ${error instanceof Error ? error.message : String(error)}`
+                `发生错误: ${error instanceof Error ? error.message : String(error)}`
             )
             throw error
         }

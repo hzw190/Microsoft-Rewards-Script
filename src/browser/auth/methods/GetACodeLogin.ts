@@ -47,7 +47,7 @@ export class CodeLogin {
             this.bot.logger.warn(
                 this.bot.isMobile,
                 'LOGIN-CODE',
-                `Failed to fill code input: ${error instanceof Error ? error.message : String(error)}`
+                `填写验证码输入框失败: ${error instanceof Error ? error.message : String(error)}`
             )
             return false
         }
@@ -69,7 +69,7 @@ export class CodeLogin {
             this.bot.logger.warn(
                 this.bot.isMobile,
                 'LOGIN-CODE',
-                `Failed to fill email input: ${error instanceof Error ? error.message : String(error)}`
+                `填写邮箱输入框失败: ${error instanceof Error ? error.message : String(error)}`
             )
             return false
         }
@@ -85,20 +85,16 @@ export class CodeLogin {
 
             const emailMessage = await getSubtitleMessage(page)
             if (emailMessage) {
-                this.bot.logger.info(this.bot.isMobile, 'LOGIN-CODE', `Page message: "${emailMessage}"`)
+                this.bot.logger.info(this.bot.isMobile, 'LOGIN-CODE', `页面消息: "${emailMessage}"`)
             } else {
-                this.bot.logger.warn(this.bot.isMobile, 'LOGIN-CODE', 'Unable to retrieve email code destination')
+                this.bot.logger.warn(this.bot.isMobile, 'LOGIN-CODE', '无法获取验证码接收地址')
             }
 
             const emailProofInput = await this.findEmailVerificationInput(page)
 
             if (emailProofInput) {
                 const maskedHint = emailMessage?.match(/[A-Za-z0-9._*+-]+@[A-Za-z0-9.*-]+\.[A-Za-z]{2,}/)?.[0]
-                this.bot.logger.info(
-                    this.bot.isMobile,
-                    'LOGIN-CODE',
-                    'Email verification challenge detected, awaiting email address'
-                )
+                this.bot.logger.info(this.bot.isMobile, 'LOGIN-CODE', '检测到邮箱验证，等待输入邮箱地址')
 
                 let emailVerified = false
                 for (let attempt = 1; attempt <= this.maxManualAttempts; attempt++) {
@@ -114,7 +110,7 @@ export class CodeLogin {
                         this.bot.logger.warn(
                             this.bot.isMobile,
                             'LOGIN-CODE',
-                            `Invalid or missing email (attempt ${attempt}/${this.maxManualAttempts}) | input length=${email?.length}`
+                            `邮箱无效或缺失（尝试 ${attempt}/${this.maxManualAttempts}) | input length=${email?.length}`
                         )
 
                         if (attempt === this.maxManualAttempts) {
@@ -128,7 +124,7 @@ export class CodeLogin {
                         this.bot.logger.error(
                             this.bot.isMobile,
                             'LOGIN-CODE',
-                            `Unable to fill email input (attempt ${attempt}/${this.maxManualAttempts})`
+                            `无法填写邮箱输入框（尝试 ${attempt}/${this.maxManualAttempts})`
                         )
 
                         if (attempt === this.maxManualAttempts) {
@@ -144,7 +140,7 @@ export class CodeLogin {
                         this.bot.logger.warn(
                             this.bot.isMobile,
                             'LOGIN-CODE',
-                            `Email rejected: ${emailError} (attempt ${attempt}/${this.maxManualAttempts})`
+                            `邮箱被拒绝: ${emailError} (attempt ${attempt}/${this.maxManualAttempts})`
                         )
 
                         if (attempt === this.maxManualAttempts) {
@@ -154,7 +150,7 @@ export class CodeLogin {
                         continue
                     }
 
-                    this.bot.logger.info(this.bot.isMobile, 'LOGIN-CODE', 'Email accepted, verification code sent')
+                    this.bot.logger.info(this.bot.isMobile, 'LOGIN-CODE', '邮箱已接受，验证码已发送')
                     emailVerified = true
                     break
                 }
@@ -175,7 +171,7 @@ export class CodeLogin {
                     this.bot.logger.warn(
                         this.bot.isMobile,
                         'LOGIN-CODE',
-                        `Invalid or missing code (attempt ${attempt}/${this.maxManualAttempts}) | input length=${code?.length}`
+                        `验证码无效或缺失（尝试 ${attempt}/${this.maxManualAttempts}) | input length=${code?.length}`
                     )
 
                     if (attempt === this.maxManualAttempts) {
@@ -189,7 +185,7 @@ export class CodeLogin {
                     this.bot.logger.error(
                         this.bot.isMobile,
                         'LOGIN-CODE',
-                        `Unable to fill code input (attempt ${attempt}/${this.maxManualAttempts})`
+                        `无法填写验证码输入框（尝试 ${attempt}/${this.maxManualAttempts})`
                     )
 
                     if (attempt === this.maxManualAttempts) {
@@ -206,7 +202,7 @@ export class CodeLogin {
                     this.bot.logger.warn(
                         this.bot.isMobile,
                         'LOGIN-CODE',
-                        `Incorrect code: ${errorMessage} (attempt ${attempt}/${this.maxManualAttempts})`
+                        `验证码不正确: ${errorMessage} (attempt ${attempt}/${this.maxManualAttempts})`
                     )
 
                     if (attempt === this.maxManualAttempts) {
@@ -229,7 +225,7 @@ export class CodeLogin {
             this.bot.logger.error(
                 this.bot.isMobile,
                 'LOGIN-CODE',
-                `Error occurred: ${error instanceof Error ? error.message : String(error)}`
+                `发生错误: ${error instanceof Error ? error.message : String(error)}`
             )
             throw error
         }

@@ -217,7 +217,7 @@ export async function getSearchOnBingQueries(bot: QueryContext, promotion: BaseP
                 'SEARCH-ON-BING-QUERY',
                 `Selected activity queries | offerId=${promotion.offerId} | topic=${reference.id ?? category ?? 'legacy'}` +
                     ` | matchedBy=${byCategory(local) || byCategory(remote.entries) ? 'offer-category' : 'title'}` +
-                    ` | requestedLocale=${locales[0]} | queryLocale=${locale} | source=${source} | queries=${queries.length}`
+                    ` | requestedLocale=${locales[0]} | queryLocale=${locale} | 来源=${source} | queries=${queries.length}`
             )
             return bot.utils.shuffleArray([...queries])
         }

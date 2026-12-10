@@ -48,7 +48,7 @@ class BrowserManager {
                 this.bot.logger.warn(
                     this.bot.isMobile,
                     'BROWSER-SECURITY',
-                    'TLS certificate verification is disabled by proxy.ignoreCertificateErrors'
+                    '已按 proxy.ignoreCertificateErrors 关闭 TLS 证书校验'
                 )
             }
 
@@ -80,7 +80,7 @@ class BrowserManager {
                 this.rootBrowser = null
                 this.rootAccountEmail = ''
                 const errorMessage = error instanceof Error ? error.message : String(error)
-                this.bot.logger.error(this.bot.isMobile, 'BROWSER', `Browser launch failed: ${errorMessage}`)
+                this.bot.logger.error(this.bot.isMobile, 'BROWSER', `浏览器启动失败: ${errorMessage}`)
                 throw error
             }
         } else {
@@ -127,19 +127,15 @@ class BrowserManager {
                             : '')
                 )
             } else if (fresh) {
-                this.bot.logger.info(this.bot.isMobile, 'SESSION', 'Starting a fresh sign-in without saved cookies')
+                this.bot.logger.info(this.bot.isMobile, 'SESSION', '未使用已保存 Cookie，开始全新登录')
             } else if (session?.storageState) {
                 this.bot.logger.warn(
                     this.bot.isMobile,
                     'SESSION',
-                    `Discarding saved cookies because the paired fingerprint is unavailable or incompatible | shouldUseFingerprint=${shouldUseFingerprint} | savedFingerprintPresent=${!!session.fingerprint} | profileMatch=${profileMatches} | localeMatch=${!!savedFingerprint && fingerprintMatchesLocale(savedFingerprint, this.bot.accountLocale)}`
+                    `已保存的指纹不可用或不兼容，丢弃保存的 Cookie | shouldUseFingerprint=${shouldUseFingerprint} | savedFingerprintPresent=${!!session.fingerprint} | profileMatch=${profileMatches} | localeMatch=${!!savedFingerprint && fingerprintMatchesLocale(savedFingerprint, this.bot.accountLocale)}`
                 )
             } else {
-                this.bot.logger.info(
-                    this.bot.isMobile,
-                    'SESSION',
-                    'No saved browser session found; login may be required'
-                )
+                this.bot.logger.info(this.bot.isMobile, 'SESSION', '未找到已保存的浏览器会话，可能需要登录')
             }
 
             if (savedFingerprint && !reuseFingerprint) {
@@ -185,7 +181,7 @@ class BrowserManager {
             const isMobile = this.bot.isMobile
             context.on('page', p => {
                 onBrowserPageCrash(p, () =>
-                    this.bot.logger.warn(isMobile, 'BROWSER', `Browser tab crashed | url=${p.url()}`)
+                    this.bot.logger.warn(isMobile, 'BROWSER', `浏览器标签页崩溃 | url=${p.url()}`)
                 )
             })
             context.on('close', () => this.bot.logger.debug(this.bot.isMobile, 'BROWSER', 'Browser context closed'))

@@ -169,7 +169,7 @@ export class BrowserSearch extends BaseActivity {
                 this.bot.logger.info(
                     isMobile,
                     tracker.context,
-                    `Searching | search=${stats.performed + 1} | ${formatSearchQuery(selected)} | progressCheckEvery=${MEASURE_EVERY_SEARCHES}`
+                    `搜索中 | 序号=${stats.performed + 1} | ${formatSearchQuery(selected)} | progressCheckEvery=${MEASURE_EVERY_SEARCHES}`
                 )
 
                 await this.bot.sessionState.synchronize('SEARCH-COOKIE-SEED')

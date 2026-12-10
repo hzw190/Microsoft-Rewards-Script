@@ -54,11 +54,7 @@ export class BrowserReadToEarn extends BaseActivity {
 
                 const article = await this.findFeedArticle(task.page, seenArticles)
                 if (!article) {
-                    this.bot.logger.info(
-                        true,
-                        'READ-TO-EARN',
-                        'No unused MSN feed article card was available; falling back to the app API'
-                    )
+                    this.bot.logger.info(true, 'READ-TO-EARN', '没有可用的未读 MSN 文章卡片，回退到 App 接口')
                     return await this.fallback(promotion, browserReads, browserPoints, browserPointsKnown)
                 }
 
@@ -66,7 +62,7 @@ export class BrowserReadToEarn extends BaseActivity {
                 this.bot.logger.info(
                     true,
                     'READ-TO-EARN',
-                    `Reading MSN feed article in browser | transport=browser | read=${read}` +
+                    `在浏览器中阅读 MSN 文章 | 传输=浏览器 | 已读=${read}` +
                         ` | progress=${beforeProgress ?? 'unknown'} | title=${this.safeTitle(article.title)}`
                 )
 
@@ -74,11 +70,7 @@ export class BrowserReadToEarn extends BaseActivity {
                     await this.readArticle(task.page, article.heading)
                 } catch (error) {
                     this.bot.signal.throwIfAborted()
-                    this.bot.logger.info(
-                        true,
-                        'READ-TO-EARN',
-                        'MSN feed article could not be read; trying the app API instead'
-                    )
+                    this.bot.logger.info(true, 'READ-TO-EARN', 'MSN 文章读取失败，改用 App 接口')
                     this.bot.logger.debug(true, 'READ-TO-EARN', error instanceof Error ? error : String(error))
                     return await this.fallback(promotion, browserReads, browserPoints, browserPointsKnown)
                 }
@@ -118,7 +110,7 @@ export class BrowserReadToEarn extends BaseActivity {
                     this.bot.logger.info(
                         true,
                         'READ-TO-EARN',
-                        `MSN browser read credit is not confirmed; ${unverifiedReads < MAX_UNVERIFIED_BROWSER_READS ? 'trying another article' : 'trying the app API'}` +
+                        `MSN 浏览器阅读未确认到账；${unverifiedReads < MAX_UNVERIFIED_BROWSER_READS ? 'trying another article' : 'trying the app API'}` +
                             ` | read=${read} | attempts=${unverifiedReads}/${MAX_UNVERIFIED_BROWSER_READS}` +
                             ` | reason=${verified.reason}`
                     )
@@ -156,7 +148,7 @@ export class BrowserReadToEarn extends BaseActivity {
                     this.bot.logger.info(
                         true,
                         'READ-TO-EARN',
-                        'Browser read was verified but the offer could not be refreshed; using API fallback to reconcile state'
+                        '浏览器阅读已确认，但活动状态刷新失败；用 API 回退校准状态'
                     )
                     return await this.fallback(promotion, browserReads, browserPoints, browserPointsKnown)
                 }
@@ -167,7 +159,7 @@ export class BrowserReadToEarn extends BaseActivity {
             return await this.fallback(promotion, browserReads, browserPoints, browserPointsKnown)
         } catch (error) {
             this.bot.signal.throwIfAborted()
-            this.bot.logger.info(true, 'READ-TO-EARN', 'Browser Read to Earn unavailable; trying the app API instead')
+            this.bot.logger.info(true, 'READ-TO-EARN', '浏览器读文赚积分不可用，改用 App 接口')
             this.bot.logger.debug(true, 'READ-TO-EARN', error instanceof Error ? error : String(error))
             return await this.fallback(promotion, browserReads, browserPoints, browserPointsKnown, error)
         } finally {
@@ -185,7 +177,7 @@ export class BrowserReadToEarn extends BaseActivity {
         this.bot.logger.info(
             true,
             'READ-TO-EARN',
-            `Using Read to Earn API fallback | browserReads=${browserReads}` +
+            `使用读文赚积分 API 回退 | 浏览器阅读=${browserReads}` +
                 (browserError
                     ? ` | browserReason=${browserError instanceof Error ? browserError.message : String(browserError)}`
                     : '')

@@ -94,7 +94,7 @@ export class PromotionRunner extends BaseActivity {
         this.bot.logger.debug(
             this.bot.isMobile,
             'ACTIVITY',
-            `Skipping "${activity}" (disabled in config) | offerId=${offerId}`
+            `跳过 "${activity}" (disabled in config) | offerId=${offerId}`
         )
     }
 }

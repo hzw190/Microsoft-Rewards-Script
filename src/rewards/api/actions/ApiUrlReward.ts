@@ -33,7 +33,7 @@ export class ApiUrlReward extends BaseActivity {
             this.bot.logger.debug(
                 this.bot.isMobile,
                 'URL-REWARD-API',
-                `Skipping ${offerId}: awards no points and skipNonPointTasks=true`
+                `跳过 ${offerId}: awards no points and skipNonPointTasks=true`
             )
             return activityResult('skipped', 'no-points', offerId)
         }
@@ -43,7 +43,7 @@ export class ApiUrlReward extends BaseActivity {
             this.bot.logger.warn(
                 this.bot.isMobile,
                 'URL-REWARD-API',
-                `Skipping ${offerId}: "reportActivity" was not discovered`
+                `跳过 ${offerId}: "reportActivity" was not discovered`
             )
             return activityResult('unconfirmed', 'action-id-unavailable', offerId)
         }

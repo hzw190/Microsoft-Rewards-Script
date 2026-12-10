@@ -10,7 +10,7 @@ export async function activateSearchOnBing(bot: BotContext, promotion: BasePromo
         bot.logger.warn(
             bot.isMobile,
             'SEARCH-ON-BING-ACTIVATE',
-            `Skipping ${offerId}: "reportActivity" not discovered in bundle`
+            `跳过 ${offerId}: "reportActivity" not discovered in bundle`
         )
         return false
     }
@@ -21,7 +21,7 @@ export async function activateSearchOnBing(bot: BotContext, promotion: BasePromo
         bot.logger.warn(
             bot.isMobile,
             'SEARCH-ON-BING-ACTIVATE',
-            `Skipping ${offerId}: no live hash for the activation offer`
+            `跳过 ${offerId}: no live hash for the activation offer`
         )
         return false
     }
@@ -40,7 +40,7 @@ export async function activateSearchOnBing(bot: BotContext, promotion: BasePromo
         bot.logger.debug(
             bot.isMobile,
             'SEARCH-ON-BING-ACTIVATE',
-            `Activated activity | offerId=${offerId} | status=${status} | acknowledged=${acknowledged}`
+            `已激活活动 | offerId=${offerId} | status=${status} | acknowledged=${acknowledged}`
         )
         return acknowledged
     } catch (error) {

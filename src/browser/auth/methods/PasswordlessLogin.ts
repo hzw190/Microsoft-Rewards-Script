@@ -59,7 +59,7 @@ export class PasswordlessLogin {
                 return number?.trim() || null
             }
         } catch {
-            this.bot.logger.warn(this.bot.isMobile, 'LOGIN-PASSWORDLESS', 'Could not retrieve displayed number')
+            this.bot.logger.warn(this.bot.isMobile, 'LOGIN-PASSWORDLESS', '无法读取显示的编号')
         }
         return null
     }
@@ -96,11 +96,7 @@ export class PasswordlessLogin {
             await this.bot.utils.wait(1000)
         }
 
-        this.bot.logger.warn(
-            this.bot.isMobile,
-            'LOGIN-PASSWORDLESS',
-            `Approval timeout after ${this.approvalTimeoutSeconds} seconds!`
-        )
+        this.bot.logger.warn(this.bot.isMobile, 'LOGIN-PASSWORDLESS', `审批超时 ${this.approvalTimeoutSeconds} 秒！`)
         return 'TIMED_OUT'
     }
 
@@ -127,16 +123,12 @@ export class PasswordlessLogin {
             this.bot.logger.special(
                 this.bot.isMobile,
                 'LOGIN-PASSWORDLESS',
-                `Please approve login and select number: ${displayedNumber}`
+                `请在验证器应用中批准登录并选择编号: ${displayedNumber}`
             )
             return
         }
 
-        this.bot.logger.special(
-            this.bot.isMobile,
-            'LOGIN-PASSWORDLESS',
-            'Please approve login on your authenticator app'
-        )
+        this.bot.logger.special(this.bot.isMobile, 'LOGIN-PASSWORDLESS', '请在验证器应用中批准登录')
     }
 
     async handle(page: Page): Promise<void> {
@@ -157,7 +149,7 @@ export class PasswordlessLogin {
                     this.bot.logger.warn(
                         this.bot.isMobile,
                         'LOGIN-PASSWORDLESS',
-                        `Approval request expired; sending retry ${retry + 1}/${this.maxRequestRetries}`
+                        `审批请求已过期，重新发送 ${retry + 1}/${this.maxRequestRetries}`
                     )
                     if (await this.sendAnotherRequest(page)) continue
                     throw new Error('Could not send another passwordless authentication request')

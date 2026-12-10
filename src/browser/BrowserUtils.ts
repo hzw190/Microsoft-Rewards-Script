@@ -78,7 +78,7 @@ export default class BrowserUtils {
             this.bot.logger.warn(
                 this.bot.isMobile,
                 'DISMISS-ALL-MESSAGES',
-                `Handler error: ${error instanceof Error ? error.message : String(error)}`
+                `处理错误: ${error instanceof Error ? error.message : String(error)}`
             )
         }
     }
@@ -121,11 +121,7 @@ export default class BrowserUtils {
             if (page.isClosed()) return false
             if (attempt < 2) await this.bot.utils.wait(250)
         }
-        this.bot.logger.warn(
-            this.bot.isMobile,
-            'DISMISS-ALL-MESSAGES',
-            'Rewards welcome dialog remained visible after two dismissal attempts'
-        )
+        this.bot.logger.warn(this.bot.isMobile, 'DISMISS-ALL-MESSAGES', '尝试两次后奖励欢迎弹窗仍然可见')
         return false
     }
 
@@ -181,14 +177,14 @@ export default class BrowserUtils {
             this.bot.logger.warn(
                 this.bot.isMobile,
                 'DISMISS-ALL-MESSAGES',
-                'Cookie consent banner remained visible after two dismissal attempts; page controls may be covered'
+                '尝试两次后 Cookie 同意横幅仍然可见，页面控件可能被遮挡'
             )
         } catch (error) {
             this.bot.signal.throwIfAborted()
             this.bot.logger.warn(
                 this.bot.isMobile,
                 'DISMISS-ALL-MESSAGES',
-                `Could not dismiss cookie consent | error=${error instanceof Error ? error.message : String(error)}`
+                `无法关闭 Cookie 同意横幅 | 错误=${error instanceof Error ? error.message : String(error)}`
             )
         }
         return false
@@ -215,7 +211,7 @@ export default class BrowserUtils {
             const isBadPage = /<body[^>]*\bclass=["'][^"']*\bneterror\b/i.test(html)
 
             if (isBadPage) {
-                this.bot.logger.info(this.bot.isMobile, 'RELOAD-BAD-PAGE', 'Bad page detected, reloading!')
+                this.bot.logger.info(this.bot.isMobile, 'RELOAD-BAD-PAGE', '检测到异常页面，正在重新加载！')
                 try {
                     await page.reload({ waitUntil: 'load' })
                 } catch {
@@ -229,7 +225,7 @@ export default class BrowserUtils {
             this.bot.logger.error(
                 this.bot.isMobile,
                 'RELOAD-BAD-PAGE',
-                `Reload check failed: ${error instanceof Error ? error.message : String(error)}`
+                `重新加载检查失败: ${error instanceof Error ? error.message : String(error)}`
             )
             return true
         }

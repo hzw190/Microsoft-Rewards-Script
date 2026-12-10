@@ -161,7 +161,7 @@ export class AccountData implements AccountDataSource {
         this.bot.logger.debug(
             this.bot.isMobile,
             'GET-DASHBOARD-DATA',
-            `User data received | source=${data.sourceInfo.source} | via=${response.via} | session=${this.bot.isMobile ? 'mobile' : 'desktop'}` +
+            `User data received | 来源=${data.sourceInfo.source} | via=${response.via} | session=${this.bot.isMobile ? 'mobile' : 'desktop'}` +
                 ` | 现余额=${data.dashboard.userStatus.availablePoints}` +
                 ` | warnings=${data.dashboard.userWarnings.map(warning => warning.name).join(',') || (missingWarnings ? 'unavailable' : 'none')}`
         )
@@ -219,7 +219,7 @@ export class AccountData implements AccountDataSource {
             this.bot.logger.debug(
                 this.bot.isMobile,
                 'EARN-SNAPSHOT',
-                `Failed to fetch ${route} over http | ${error instanceof Error ? error.message : String(error)}`
+                `获取 ${route} over http | ${error instanceof Error ? error.message : String(error)}`
             )
             return null
         }

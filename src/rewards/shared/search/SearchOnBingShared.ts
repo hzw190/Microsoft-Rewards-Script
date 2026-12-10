@@ -61,7 +61,7 @@ export async function runSearchOnBingQueries(
             bot.logger.info(
                 bot.isMobile,
                 'SEARCH-ON-BING',
-                `Searching Explore on Bing | search=${attempted.size}/${limit} | query=${JSON.stringify(query)}`
+                `正在搜索 Explore on Bing | 次数=${attempted.size}/${limit} | query=${JSON.stringify(query)}`
             )
             const progress = await operations.search(query)
             if (!progress) continue
@@ -94,7 +94,7 @@ export async function runSearchOnBingQueries(
             bot.logger.error(
                 bot.isMobile,
                 'SEARCH-ON-BING-SEARCH',
-                `Error during search loop | query="${query}" | message=${error instanceof Error ? error.message : String(error)}`
+                `搜索循环出错 | 查询="${query}" | message=${error instanceof Error ? error.message : String(error)}`
             )
         } finally {
             if (!completed && index < queries.length - 1 && attempted.size < limit) {
@@ -112,7 +112,7 @@ export async function runSearchOnBingQueries(
         bot.logger.warn(
             bot.isMobile,
             'SEARCH-ON-BING',
-            `Explore on Bing remains incomplete after ${attempted.size}/${limit} attempts; leaving it for the next run` +
+            `Explore on Bing 在 ${attempted.size}/${limit} 次尝试后仍未完成，留待下次运行` +
                 ` | title=${JSON.stringify(promotion.title)}`
         )
     }

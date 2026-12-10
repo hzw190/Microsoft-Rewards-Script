@@ -25,7 +25,7 @@ export function installProcessLifecycle(bot: BotContext): void {
         bot.cancellation.abort(new Error('Run cancelled'))
         const deadline = setTimeout(() => process.exit(code), 15000)
         deadline.unref()
-        bot.logger.warn('main', 'PROCESS', `${reason}; closing sessions and flushing output`)
+        bot.logger.warn('main', 'PROCESS', `${reason}；关闭会话并刷新输出`)
         const workers = cluster.isPrimary
             ? Object.values(cluster.workers ?? {}).filter(worker => worker && !worker.isDead())
             : []

@@ -12,11 +12,7 @@ export class DailyCheckIn extends BaseActivity {
         const offerId = appOfferId(promotion)
         const streak = await readStreak(this.bot, 'bing-app', 'DAILY-CHECK-IN')
         if (isStreakCompleteToday(streak)) {
-            this.bot.logger.info(
-                this.bot.isMobile,
-                'DAILY-CHECK-IN',
-                'Bing App Streak is already completed today; skipping Daily Check-In'
-            )
+            this.bot.logger.info(this.bot.isMobile, 'DAILY-CHECK-IN', 'Bing App 连续签到今日已完成，跳过签到')
             return activityResult('skipped', 'already-complete', offerId)
         }
         if (!this.bot.accessTokens.mobile) return activityResult('unconfirmed', 'app-token-unavailable', offerId)
@@ -46,7 +42,7 @@ export class DailyCheckIn extends BaseActivity {
                 this.bot.logger.warn(
                     this.bot.isMobile,
                     'DAILY-CHECK-IN',
-                    `Daily Check-In absent from iOS baseline; point baseline is unknown | offerId=${offerId}`
+                    `iOS 基线中缺少签到活动，积分基线未知 | offerId=${offerId}`
                 )
         } catch (error) {
             this.bot.signal.throwIfAborted()
@@ -54,7 +50,7 @@ export class DailyCheckIn extends BaseActivity {
             this.bot.logger.warn(
                 this.bot.isMobile,
                 'DAILY-CHECK-IN',
-                `Daily Check-In iOS baseline unavailable; point baseline is unknown | message=${error instanceof Error ? error.message : String(error)}`
+                `iOS 积分基线不可用，积分基线未知 | 信息=${error instanceof Error ? error.message : String(error)}`
             )
         }
         if (isAppPromotionComplete(before)) return activityResult('skipped', 'already-complete', offerId)
@@ -90,11 +86,7 @@ export class DailyCheckIn extends BaseActivity {
         } catch (error) {
             this.bot.signal.throwIfAborted()
             if (isTerminalHttpError(error)) throw error
-            this.bot.logger.warn(
-                this.bot.isMobile,
-                'DAILY-CHECK-IN',
-                `Submission uncertain; verifying without resubmitting | ${String(error)}`
-            )
+            this.bot.logger.warn(this.bot.isMobile, 'DAILY-CHECK-IN', `提交结果不确定，只校验不重提 | ${String(error)}`)
         }
         let result = await this.verifyOffer(before, headers, 6, beforeBalance)
 
@@ -133,7 +125,7 @@ export class DailyCheckIn extends BaseActivity {
                 this.bot.logger.warn(
                     this.bot.isMobile,
                     'DAILY-CHECK-IN',
-                    `Daily Check-In balance refresh unavailable | attempt=${attempt + 1}/3` +
+                    `签到余额刷新不可用 | 尝试=${attempt + 1}/3` +
                         ` | message=${error instanceof Error ? error.message : String(error)}`
                 )
             }
@@ -159,7 +151,7 @@ export class DailyCheckIn extends BaseActivity {
             this.bot.logger.warn(
                 this.bot.isMobile,
                 'DAILY-CHECK-IN',
-                `Daily Check-In offer verification unavailable | message=${error instanceof Error ? error.message : String(error)}`
+                `签到活动复核不可用 | 信息=${error instanceof Error ? error.message : String(error)}`
             )
             return {
                 ...activityResult('unconfirmed', 'offer-verification-unavailable', appOfferId(promotion)),

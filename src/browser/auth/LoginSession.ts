@@ -91,11 +91,7 @@ export class LoginSession {
                 )
             }
         } else {
-            this.bot.logger.warn(
-                this.bot.isMobile,
-                'LOGIN',
-                'Could not verify Rewards RewardsDashboard, assuming login valid'
-            )
+            this.bot.logger.warn(this.bot.isMobile, 'LOGIN', '无法验证 Rewards 仪表板，按登录有效处理')
         }
 
         // Dismiss at rewards dashboard
@@ -175,14 +171,14 @@ export class LoginSession {
                     this.bot.logger.debug(
                         this.bot.isMobile,
                         'LOGIN-BING',
-                        `Sign-in evidence | source=${evidence || 'none'}`
+                        `Sign-in evidence | 来源=${evidence || 'none'}`
                     )
 
                     if (evidence) {
                         this.bot.logger.debug(
                             this.bot.isMobile,
                             'LOGIN-BING',
-                            `Bing session verified successfully | source=${evidence}`
+                            `Bing session verified successfully | 来源=${evidence}`
                         )
                         return true
                     }
@@ -191,13 +187,13 @@ export class LoginSession {
                 await this.bot.utils.wait(1000)
             }
 
-            this.bot.logger.warn(this.bot.isMobile, 'LOGIN-BING', 'Could not verify Bing session')
+            this.bot.logger.warn(this.bot.isMobile, 'LOGIN-BING', '无法验证 Bing 会话')
         } catch (error) {
             this.bot.signal.throwIfAborted()
             this.bot.logger.warn(
                 this.bot.isMobile,
                 'LOGIN-BING',
-                `Verification error: ${error instanceof Error ? error.message : String(error)}`
+                `验证错误: ${error instanceof Error ? error.message : String(error)}`
             )
         }
         return false
@@ -219,7 +215,7 @@ export class LoginSession {
                 this.bot.logger.warn(
                     this.bot.isMobile,
                     'GET-REWARD-SESSION',
-                    'No action ids resolved - server-action calls (report/streak protection) will be skipped this run'
+                    '未解析到 action id，本次运行将跳过服务端上报（领取/连续保护）'
                 )
             }
 
@@ -227,7 +223,7 @@ export class LoginSession {
                 this.bot.logger.warn(
                     this.bot.isMobile,
                     'GET-REWARD-SESSION',
-                    'Page snapshot empty - neither /earn nor /dashboard rendered a usable RSC payload'
+                    '页面快照为空：/earn 与 /dashboard 都没有渲染出可用的 RSC 负载'
                 )
             }
 
@@ -239,11 +235,7 @@ export class LoginSession {
         } catch (error) {
             const message = error instanceof Error ? error.message : String(error)
 
-            this.bot.logger.error(
-                this.bot.isMobile,
-                'GET-REWARD-SESSION',
-                `Failed to acquire rewards context: ${message}`
-            )
+            this.bot.logger.error(this.bot.isMobile, 'GET-REWARD-SESSION', `获取奖励上下文失败: ${message}`)
 
             throw new Error(`Failed to acquire rewards context: ${message}`)
         }

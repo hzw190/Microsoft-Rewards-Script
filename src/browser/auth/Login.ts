@@ -341,18 +341,10 @@ export class Login {
             // Enter password - use it only when Microsoft actually presents the password page
             case 'PASSWORD_INPUT': {
                 if (!account.password) {
-                    this.bot.logger.info(
-                        this.bot.isMobile,
-                        'LOGIN',
-                        'Password input detected but no password is configured; returning to sign-in methods'
-                    )
+                    this.bot.logger.info(this.bot.isMobile, 'LOGIN', '检测到密码输入框但未配置密码，返回登录方式选择')
                     if (await this.tryClick(page, this.selectors.backButton, 'Back button')) return true
 
-                    this.bot.logger.warn(
-                        this.bot.isMobile,
-                        'LOGIN',
-                        'No configured password and no way to return to sign-in methods'
-                    )
+                    this.bot.logger.warn(this.bot.isMobile, 'LOGIN', '未配置密码且无法返回登录方式选择')
                     return false
                 }
 
@@ -369,7 +361,7 @@ export class Login {
                 this.bot.logger.debug(this.bot.isMobile, 'LOGIN', 'Opening alternative sign-in methods')
                 const clicked = await this.bot.browser.utils.click(page, this.selectors.footerAction)
                 if (!clicked) {
-                    this.bot.logger.warn(this.bot.isMobile, 'LOGIN', 'Could not open alternative sign-in methods')
+                    this.bot.logger.warn(this.bot.isMobile, 'LOGIN', '无法打开其他登录方式')
                     return false
                 }
                 this.passwordlessMethodSelected = false
@@ -382,7 +374,7 @@ export class Login {
                 this.bot.logger.debug(this.bot.isMobile, 'LOGIN', 'Continuing with primary sign-in method')
                 const clicked = await this.bot.browser.utils.click(page, this.selectors.primaryButton)
                 if (!clicked) {
-                    this.bot.logger.warn(this.bot.isMobile, 'LOGIN', 'Could not continue with primary sign-in method')
+                    this.bot.logger.warn(this.bot.isMobile, 'LOGIN', '无法继续使用主要登录方式')
                     return false
                 }
                 await this.waitForIdle(page, 'after primary sign-in action')
@@ -404,7 +396,7 @@ export class Login {
                     this.passwordlessMethodSelected = false
 
                     if (!(await this.clickSignInMethodOption(page, passwordOption))) {
-                        this.bot.logger.warn(this.bot.isMobile, 'LOGIN', 'Could not select password sign-in method')
+                        this.bot.logger.warn(this.bot.isMobile, 'LOGIN', '无法选择密码登录方式')
                         return false
                     }
 
@@ -414,7 +406,7 @@ export class Login {
 
                 const passwordlessOptionOldFound = await this.checkSelector(page, this.selectors.passwordlessOptionOld)
                 if (authenticatorOption || passwordlessOptionOldFound) {
-                    this.bot.logger.info(this.bot.isMobile, 'LOGIN', 'Selecting Microsoft Authenticator sign-in')
+                    this.bot.logger.info(this.bot.isMobile, 'LOGIN', '选择 Microsoft Authenticator 登录')
                     this.passwordlessMethodSelected = true
 
                     const clicked = authenticatorOption
@@ -423,7 +415,7 @@ export class Login {
 
                     if (!clicked) {
                         this.passwordlessMethodSelected = false
-                        this.bot.logger.warn(this.bot.isMobile, 'LOGIN', 'Could not select Microsoft Authenticator')
+                        this.bot.logger.warn(this.bot.isMobile, 'LOGIN', '无法选择 Microsoft Authenticator')
                         return false
                     }
 
@@ -437,15 +429,11 @@ export class Login {
                         !passwordlessChallengeVisible &&
                         (await this.checkSelector(page, this.selectors.primaryButton))
                     ) {
-                        this.bot.logger.info(this.bot.isMobile, 'LOGIN', 'Sending Microsoft Authenticator request')
+                        this.bot.logger.info(this.bot.isMobile, 'LOGIN', '正在发送 Microsoft Authenticator 请求')
                         const confirmed = await this.bot.browser.utils.click(page, this.selectors.primaryButton)
                         if (!confirmed) {
                             this.passwordlessMethodSelected = false
-                            this.bot.logger.warn(
-                                this.bot.isMobile,
-                                'LOGIN',
-                                'Could not send Microsoft Authenticator request'
-                            )
+                            this.bot.logger.warn(this.bot.isMobile, 'LOGIN', '无法发送 Microsoft Authenticator 请求')
                             return false
                         }
                         await this.waitForIdle(page, 'after Microsoft Authenticator request')
@@ -460,12 +448,12 @@ export class Login {
                         this.bot.logger.error(
                             this.bot.isMobile,
                             'LOGIN',
-                            'No supported non-interactive sign-in method is available; email-code fallback requires interactive stdin'
+                            '没有可用的非交互登录方式；邮箱验证码回退需要交互式输入'
                         )
                         return false
                     }
 
-                    this.bot.logger.info(this.bot.isMobile, 'LOGIN', 'Selecting email-code sign-in')
+                    this.bot.logger.info(this.bot.isMobile, 'LOGIN', '选择邮箱验证码登录')
                     this.passwordlessMethodSelected = false
 
                     const clicked = emailOption
@@ -473,7 +461,7 @@ export class Login {
                         : await this.bot.browser.utils.click(page, this.selectors.emailIconOld)
 
                     if (!clicked) {
-                        this.bot.logger.warn(this.bot.isMobile, 'LOGIN', 'Could not select email-code sign-in method')
+                        this.bot.logger.warn(this.bot.isMobile, 'LOGIN', '无法选择邮箱验证码登录方式')
                         return false
                     }
 
@@ -489,7 +477,7 @@ export class Login {
                 this.bot.logger.error(
                     this.bot.isMobile,
                     'LOGIN',
-                    `No supported sign-in method available${ignoredMethods.length ? `; ignored=${ignoredMethods.join(',')}` : ''}`
+                    `没有可用的登录方式${ignoredMethods.length ? `; ignored=${ignoredMethods.join(',')}` : ''}`
                 )
                 return false
             }
@@ -508,11 +496,7 @@ export class Login {
             case 'EMAIL_VERIFICATION_INPUT': {
                 if (!account.password) {
                     if (!canPromptForInput()) {
-                        this.bot.logger.error(
-                            this.bot.isMobile,
-                            'LOGIN',
-                            'Email verification requires a configured password or interactive stdin'
-                        )
+                        this.bot.logger.error(this.bot.isMobile, 'LOGIN', '邮箱验证需要已配置密码或交互式输入')
                         return false
                     }
 
@@ -582,17 +566,17 @@ export class Login {
                 }
 
                 if (canPromptForInput()) {
-                    this.bot.logger.info(this.bot.isMobile, 'LOGIN', 'Falling back to interactive email verification')
+                    this.bot.logger.info(this.bot.isMobile, 'LOGIN', '回退到交互式邮箱验证')
                     await this.codeLogin.handle(page)
                     return true
                 }
 
-                this.bot.logger.warn(this.bot.isMobile, 'LOGIN', 'No usable email verification alternative found')
+                this.bot.logger.warn(this.bot.isMobile, 'LOGIN', '未找到可用的邮箱验证替代方式')
                 return false
             }
 
             case 'CHROMEWEBDATA_ERROR': {
-                this.bot.logger.warn(this.bot.isMobile, 'LOGIN', 'chromewebdata error detected, attempting recovery')
+                this.bot.logger.warn(this.bot.isMobile, 'LOGIN', '检测到 chromewebdata 错误，尝试恢复')
                 for (const url of [REWARDS_BASE_URL, URLs.auth.loginLive]) {
                     this.bot.signal.throwIfAborted()
                     try {
@@ -616,7 +600,7 @@ export class Login {
                         this.bot.logger.warn(
                             this.bot.isMobile,
                             'LOGIN',
-                            `Recovery navigation failed; trying login.live.com | ${error instanceof Error ? error.message : String(error)}`
+                            `恢复导航失败，尝试 login.live.com | ${error instanceof Error ? error.message : String(error)}`
                         )
                     }
                 }
@@ -624,7 +608,7 @@ export class Login {
             }
 
             case '2FA_TOTP': {
-                this.bot.logger.info(this.bot.isMobile, 'LOGIN', 'TOTP 2FA authentication required')
+                this.bot.logger.info(this.bot.isMobile, 'LOGIN', '需要 TOTP 两步验证')
                 await this.totp2FALogin.handle(page, account.totpSecret)
                 this.bot.logger.debug(this.bot.isMobile, 'LOGIN', 'TOTP 2FA handler completed successfully')
                 return true
@@ -635,7 +619,7 @@ export class Login {
                 this.bot.logger.debug(this.bot.isMobile, 'LOGIN', 'Accepting KMSI prompt')
                 const clicked = await this.bot.browser.utils.click(page, this.selectors.primaryButton)
                 if (!clicked) {
-                    this.bot.logger.warn(this.bot.isMobile, 'LOGIN', 'Could not accept KMSI prompt')
+                    this.bot.logger.warn(this.bot.isMobile, 'LOGIN', '无法接受 KMSI 提示')
                     return false
                 }
                 await this.waitForIdle(page, 'after KMSI acceptance')
@@ -646,10 +630,10 @@ export class Login {
             // Passkey prompt/error - skip back to a supported sign-in method
             case 'PASSKEY_VIDEO':
             case 'PASSKEY_ERROR': {
-                this.bot.logger.debug(this.bot.isMobile, 'LOGIN', 'Skipping Passkey prompt')
+                this.bot.logger.debug(this.bot.isMobile, 'LOGIN', '跳过 Passkey prompt')
                 const clicked = await this.bot.browser.utils.click(page, this.selectors.secondaryButton)
                 if (!clicked) {
-                    this.bot.logger.warn(this.bot.isMobile, 'LOGIN', 'Could not skip Passkey prompt')
+                    this.bot.logger.warn(this.bot.isMobile, 'LOGIN', '无法跳过 Passkey 提示')
                     return false
                 }
                 await this.waitForIdle(page, 'after Passkey skip')
@@ -715,7 +699,7 @@ export class Login {
 
                 this.passwordlessMethodSelected = false
                 if (!(await this.tryClick(page, this.selectors.backButton, 'Back button'))) {
-                    this.bot.logger.warn(this.bot.isMobile, 'LOGIN', 'No usable alternative action found on OTP page')
+                    this.bot.logger.warn(this.bot.isMobile, 'LOGIN', 'OTP 页面上没有可用的替代操作')
                     return false
                 }
 
@@ -723,17 +707,13 @@ export class Login {
             }
 
             case 'PAGE_TRANSITION':
-                this.bot.logger.debug(this.bot.isMobile, 'LOGIN', 'Login redirect is still in progress, waiting')
+                this.bot.logger.debug(this.bot.isMobile, 'LOGIN', 'Login redirect is still in progress，等待中')
                 return true
 
             case 'UNKNOWN': {
                 const rawUrl = detectedUrl
                 const url = new URL(rawUrl)
-                this.bot.logger.warn(
-                    this.bot.isMobile,
-                    'LOGIN',
-                    `Unknown state at ${url.hostname}${url.pathname}, waiting`
-                )
+                this.bot.logger.warn(this.bot.isMobile, 'LOGIN', `未知状态 ${url.hostname}${url.pathname}，等待中`)
 
                 if (this.bot.config.errorDiagnostics && !this.capturedUnknownUrls.has(rawUrl)) {
                     this.capturedUnknownUrls.add(rawUrl)

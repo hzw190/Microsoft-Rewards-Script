@@ -26,7 +26,7 @@ export class ActivateSearchPerk extends BaseActivity {
             this.bot.logger.warn(
                 this.bot.isMobile,
                 'ACTIVATE-SEARCH-PERK',
-                `${perk.multiplier}x search perk present in dashboard but missing from the page snapshot - cannot activate | offerId=${perk.offerId}`
+                `${perk.multiplier}x 搜索加成存在于仪表板但页面快照缺失，无法激活 | offerId=${perk.offerId}`
             )
             return activationActivity(activationOutcome('unconfirmed', 'activation-data-unavailable', perk.offerId))
         }
@@ -51,7 +51,7 @@ export class ActivateSearchPerk extends BaseActivity {
             this.bot.logger.warn(
                 this.bot.isMobile,
                 'ACTIVATE-SEARCH-PERK',
-                'Skipping: "reportActivity" action id not discovered in bundle'
+                '跳过：bundle 中未发现 "reportActivity" action id'
             )
             return activationActivity(activationOutcome('unconfirmed', 'activation-metadata-missing', perk.offerId))
         }
@@ -61,7 +61,7 @@ export class ActivateSearchPerk extends BaseActivity {
         this.bot.logger.debug(
             this.bot.isMobile,
             'ACTIVATE-SEARCH-PERK',
-            `Activating ${perk.multiplier}x search perk | offerId=${perk.offerId} | geo=${this.bot.userData.geoLocale}`
+            `Activating ${perk.multiplier}x 搜索加成 | offerId=${perk.offerId} | geo=${this.bot.userData.geoLocale}`
         )
 
         try {
@@ -96,7 +96,7 @@ export class ActivateSearchPerk extends BaseActivity {
                 this.bot.logger.success(
                     this.bot.isMobile,
                     'ACTIVATE-SEARCH-PERK',
-                    `Activated ${perk.multiplier}x search perk | offerId=${perk.offerId} | daily search cap is now boosted`
+                    `已激活 ${perk.multiplier}x 搜索加成 | offerId=${perk.offerId} | 每日搜索额度已提升`
                 )
             } else {
                 this.bot.logger.warn(
@@ -120,7 +120,7 @@ export class ActivateSearchPerk extends BaseActivity {
             this.bot.logger.warn(
                 this.bot.isMobile,
                 'ACTIVATE-SEARCH-PERK',
-                `Error activating search perk | offerId=${perk.offerId} | message=${error instanceof Error ? error.message : String(error)}`
+                `激活搜索加成出错 | offerId=${perk.offerId} | message=${error instanceof Error ? error.message : String(error)}`
             )
             return activationActivity(activationException(error, perk.offerId, true))
         }

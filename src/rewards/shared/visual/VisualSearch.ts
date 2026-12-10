@@ -38,7 +38,7 @@ export class VisualSearch extends BaseActivity {
     private async execute(data: RewardsState): Promise<number | null> {
         if (this.bot.isMobile) {
             this.record(activityResult('skipped', 'mobile-not-applicable'))
-            this.bot.logger.debug(this.bot.isMobile, 'VISUAL-SEARCH', 'Skipping on mobile - desktop-only activity')
+            this.bot.logger.debug(this.bot.isMobile, 'VISUAL-SEARCH', '跳过 on mobile - desktop-only activity')
             return 0
         }
 

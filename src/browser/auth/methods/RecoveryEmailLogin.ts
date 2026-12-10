@@ -30,7 +30,7 @@ export class RecoveryLogin {
             this.bot.logger.warn(
                 this.bot.isMobile,
                 'LOGIN-RECOVERY',
-                `Failed to fill email input: ${error instanceof Error ? error.message : String(error)}`
+                `填写邮箱输入框失败: ${error instanceof Error ? error.message : String(error)}`
             )
             return false
         }
@@ -68,23 +68,19 @@ export class RecoveryLogin {
                 throw new Error('Recovery email is required because interactive stdin is unavailable')
             }
 
-            this.bot.logger.info(
-                this.bot.isMobile,
-                'LOGIN-RECOVERY',
-                'No recovery email provided, will prompt user for input'
-            )
+            this.bot.logger.info(this.bot.isMobile, 'LOGIN-RECOVERY', '未提供恢复邮箱，将提示手动输入')
 
             for (let attempt = 1; attempt <= this.maxManualAttempts; attempt++) {
                 this.bot.logger.info(
                     this.bot.isMobile,
                     'LOGIN-RECOVERY',
-                    `Starting attempt ${attempt}/${this.maxManualAttempts}`
+                    `开始尝试 ${attempt}/${this.maxManualAttempts}`
                 )
 
                 this.bot.logger.info(
                     this.bot.isMobile,
                     'LOGIN-RECOVERY',
-                    `Prompting user for email input (timeout: ${this.maxManualSeconds}s)`
+                    `等待用户输入邮箱（超时 ${this.maxManualSeconds}s)`
                 )
 
                 const email = await promptInput({
@@ -97,7 +93,7 @@ export class RecoveryLogin {
                     this.bot.logger.warn(
                         this.bot.isMobile,
                         'LOGIN-RECOVERY',
-                        `No or invalid email input received (attempt ${attempt}/${this.maxManualAttempts})`
+                        `未收到有效邮箱输入（尝试 ${attempt}/${this.maxManualAttempts})`
                     )
 
                     if (attempt === this.maxManualAttempts) {
@@ -110,7 +106,7 @@ export class RecoveryLogin {
                     this.bot.logger.warn(
                         this.bot.isMobile,
                         'LOGIN-RECOVERY',
-                        `Invalid email format received (attempt ${attempt}/${this.maxManualAttempts}) | length=${email.length}`
+                        `邮箱格式无效（尝试 ${attempt}/${this.maxManualAttempts}) | length=${email.length}`
                     )
 
                     if (attempt === this.maxManualAttempts) {
@@ -126,7 +122,7 @@ export class RecoveryLogin {
                     this.bot.logger.error(
                         this.bot.isMobile,
                         'LOGIN-RECOVERY',
-                        `Failed to fill email input field (attempt ${attempt}/${this.maxManualAttempts})`
+                        `填写邮箱输入框失败（尝试 ${attempt}/${this.maxManualAttempts})`
                     )
 
                     if (attempt === this.maxManualAttempts) {
@@ -145,7 +141,7 @@ export class RecoveryLogin {
                     this.bot.logger.warn(
                         this.bot.isMobile,
                         'LOGIN-RECOVERY',
-                        `Error from page: "${errorMessage}" (attempt ${attempt}/${this.maxManualAttempts})`
+                        `页面返回错误: "${errorMessage}" (attempt ${attempt}/${this.maxManualAttempts})`
                     )
 
                     if (attempt === this.maxManualAttempts) {

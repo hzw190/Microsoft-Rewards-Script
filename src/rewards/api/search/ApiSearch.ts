@@ -62,7 +62,7 @@ export class ApiSearch extends BaseActivity {
                 this.bot.logger.info(
                     isMobile,
                     'SEARCH-BING',
-                    `Searching | search=${performed + 1} | ${formatSearchQuery(selected)} | remaining=${remainingPoints}`
+                    `搜索中 | 序号=${performed + 1} | ${formatSearchQuery(selected)} | remaining=${remainingPoints}`
                 )
 
                 const res = await this.searchApi.report(query)
@@ -191,7 +191,7 @@ export class ApiSearch extends BaseActivity {
             this.bot.logger.error(
                 isMobile,
                 'SEARCH-BING',
-                `Error in doSearch | ${error instanceof Error ? error.message : String(error)}`
+                `doSearch 出错 | ${error instanceof Error ? error.message : String(error)}`
             )
             return null
         }
@@ -227,7 +227,7 @@ export class ApiSearch extends BaseActivity {
                 this.bot.logger.info(
                     isMobile,
                     tracker.context,
-                    `Searching | search=${performed + 1} | ${formatSearchQuery(selected)} | ${tracker.progress()}`
+                    `搜索中 | 序号=${performed + 1} | ${formatSearchQuery(selected)} | ${tracker.progress()}`
                 )
 
                 const res = await this.searchApi.report(query)

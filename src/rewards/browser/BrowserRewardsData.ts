@@ -103,7 +103,7 @@ export class BrowserRewardsData implements TaskDataSource {
                 this.bot.logger.debug(
                     this.bot.isMobile,
                     'DAILY-SET',
-                    `Using rendered Daily Set | localDate=${today} | modelDates=${modelDates.join(',')} | renderedCards=${cards.filter(card => card.visible).length} | offerIds=${dashboard.dashboard.dailySetPromotions[today]!.map(item => item.offerId).join(',')}`
+                    `使用渲染页面回退 Daily Set | localDate=${today} | modelDates=${modelDates.join(',')} | renderedCards=${cards.filter(card => card.visible).length} | offerIds=${dashboard.dashboard.dailySetPromotions[today]!.map(item => item.offerId).join(',')}`
                 )
             }
             const dailySetCount = Object.values(dashboard.dashboard.dailySetPromotions ?? {}).flat().length

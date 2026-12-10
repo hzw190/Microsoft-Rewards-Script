@@ -35,7 +35,7 @@ export class ApiPunchCards extends BaseActivity {
             this.bot.logger.warn(
                 'main',
                 'PUNCHCARD',
-                `Desktop punchcard data unavailable | ${error instanceof Error ? error.message : String(error)}`
+                `桌面打卡数据不可用 | ${error instanceof Error ? error.message : String(error)}`
             )
             return
         }
@@ -103,7 +103,7 @@ export class ApiPunchCards extends BaseActivity {
                 this.bot.logger.error(
                     this.bot.isMobile,
                     'PUNCHCARD',
-                    `Error solving quest "${parent.title || parent.offerId}" | message=${
+                    `处理打卡任务出错 "${parent.title || parent.offerId}" | message=${
                         error instanceof Error ? error.message : String(error)
                     }`
                 )
@@ -130,7 +130,7 @@ export class ApiPunchCards extends BaseActivity {
             this.bot.logger.warn(
                 this.bot.isMobile,
                 'PUNCHCARD',
-                `Failed fetching quest list | ${error instanceof Error ? error.message : String(error)}`
+                `获取打卡列表失败 | ${error instanceof Error ? error.message : String(error)}`
             )
             return null
         }
@@ -226,7 +226,7 @@ export class ApiPunchCards extends BaseActivity {
                     this.bot.logger.info(
                         this.bot.isMobile,
                         'PUNCHCARD',
-                        `Reward for "${title}" is ready for manual redemption | offerId=${child.offerId}`
+                        `奖励 "${title}" 已可手动兑换 | offerId=${child.offerId}`
                     )
                     continue
                 }
@@ -245,7 +245,7 @@ export class ApiPunchCards extends BaseActivity {
         this.bot.logger.info(
             this.bot.isMobile,
             'PUNCHCARD',
-            `Quest "${title}" processed | reported=${reported}` +
+            `打卡 "${title}" 已处理 | 已上报=${reported}` +
                 `${remaining ? ` | remaining=${remaining}` : ''}` +
                 ` | 现余额=${this.bot.userData.currentPoints}` +
                 `${parent.pointProgressMax > 0 ? ` | targetPoints=${parent.pointProgressMax}` : ''}`
@@ -257,7 +257,7 @@ export class ApiPunchCards extends BaseActivity {
             const questUrl = URLs.rewards.quest(parentId)
             const html = await this.bot.rewards.getRewardsPageHtml(questUrl, `/earn/quest/${parentId}`)
             if (!html) {
-                this.bot.logger.warn(this.bot.isMobile, 'PUNCHCARD', `Quest page unavailable for "${title}"`)
+                this.bot.logger.warn(this.bot.isMobile, 'PUNCHCARD', `打卡详情页不可用 "${title}"`)
                 return null
             }
 
@@ -276,7 +276,7 @@ export class ApiPunchCards extends BaseActivity {
             this.bot.logger.warn(
                 this.bot.isMobile,
                 'PUNCHCARD',
-                `Failed fetching quest page for "${title}" | ${error instanceof Error ? error.message : String(error)}`
+                `获取打卡详情页失败 "${title}" | ${error instanceof Error ? error.message : String(error)}`
             )
             return null
         }

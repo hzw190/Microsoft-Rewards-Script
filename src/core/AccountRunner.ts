@@ -48,7 +48,7 @@ export class AccountRunner {
                 this.bot.logger.debug(
                     'main',
                     'GET-DASHBOARD-DATA',
-                    `User data loaded | source=${data.sourceInfo.source} | rewardsMode=${this.bot.config.rewardsMode}` +
+                    `User data loaded | 来源=${data.sourceInfo.source} | rewardsMode=${this.bot.config.rewardsMode}` +
                         ` | 现余额=${data.dashboard.userStatus.availablePoints}` +
                         ` | warnings=${data.dashboard.userWarnings.map(warning => warning.name).join(',') || (data.sourceInfo.missingSections.includes('userWarnings') ? 'unavailable' : 'none')}`
                 )

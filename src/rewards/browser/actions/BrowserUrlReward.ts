@@ -40,11 +40,7 @@ export class BrowserUrlReward extends BaseActivity {
         }
         const sourcePage = this.navigator.getActivePage()
         if (!sourcePage) {
-            this.bot.logger.warn(
-                this.bot.isMobile,
-                'URL-REWARD-BROWSER',
-                `Skipping ${offerId}: browser page unavailable`
-            )
+            this.bot.logger.warn(this.bot.isMobile, 'URL-REWARD-BROWSER', `跳过 ${offerId}：浏览器页面不可用`)
             return activityResult('unconfirmed', 'browser-page-unavailable', offerId)
         }
 
@@ -52,7 +48,7 @@ export class BrowserUrlReward extends BaseActivity {
             this.bot.logger.debug(
                 this.bot.isMobile,
                 'URL-REWARD-BROWSER',
-                `Skipping ${offerId}: awards no points and skipNonPointTasks=true`
+                `跳过 ${offerId}: awards no points and skipNonPointTasks=true`
             )
             return activityResult('skipped', 'no-points', offerId)
         }
@@ -97,7 +93,7 @@ export class BrowserUrlReward extends BaseActivity {
                 this.bot.logger.debug(
                     this.bot.isMobile,
                     'URL-REWARD-BROWSER',
-                    `Checking rendered surface | offerId=${offerId} | source=${source} | surface=${surface} | attempt=${index + 1}/${surfaces.length}`
+                    `Checking rendered surface | offerId=${offerId} | 来源=${source} | surface=${surface} | attempt=${index + 1}/${surfaces.length}`
                 )
                 try {
                     if (pass?.surface === surface && pass.page && !pass.page.isClosed()) page = pass.page
@@ -142,7 +138,7 @@ export class BrowserUrlReward extends BaseActivity {
                 this.bot.logger.info(
                     this.bot.isMobile,
                     'URL-REWARD-BROWSER',
-                    `Using rendered ${surface} fallback | offerId=${offerId} | source=${source}`
+                    `使用渲染页面回退 ${surface} | offerId=${offerId} | 来源=${source}`
                 )
             }
             if (target && surface === 'dashboard' && (await this.navigator.readDashboardCard(target)).complete) {
@@ -170,7 +166,7 @@ export class BrowserUrlReward extends BaseActivity {
                 this.bot.logger.warn(
                     this.bot.isMobile,
                     'URL-REWARD-BROWSER',
-                    `Rendered card not found | offerId=${offerId} | source=${source} | page=${page.url()}`
+                    `未找到渲染卡片 | offerId=${offerId} | 来源=${source} | 页面=${page.url()}`
                 )
                 return activityResult('unconfirmed', 'rendered-control-not-found', offerId)
             }
@@ -178,7 +174,7 @@ export class BrowserUrlReward extends BaseActivity {
             this.bot.logger.debug(
                 this.bot.isMobile,
                 'URL-REWARD-BROWSER',
-                `Clicking rendered Rewards card | offerId=${offerId} | source=${source} | surface=${surface} | 现余额=${oldBalance}`
+                `Clicking rendered Rewards card | offerId=${offerId} | 来源=${source} | surface=${surface} | 现余额=${oldBalance}`
             )
 
             attempted = true

@@ -61,7 +61,7 @@ export class ApiVisualSearch extends BaseActivity implements VisualSearchDriver 
             this.bot.logger.warn(
                 this.bot.isMobile,
                 'VISUAL-SEARCH',
-                'Skipping activation: "reportActivity" action id not discovered in bundle'
+                '跳过 activation: "reportActivity" action id not discovered in bundle'
             )
             return activationOutcome('unconfirmed', 'activation-metadata-missing', offer.offerId)
         }
@@ -72,7 +72,7 @@ export class ApiVisualSearch extends BaseActivity implements VisualSearchDriver 
             this.bot.logger.warn(
                 this.bot.isMobile,
                 'VISUAL-SEARCH',
-                `Skipping activation: no valid activity type found | offerId=${offer.offerId}`
+                `跳过 activation: no valid activity type found | offerId=${offer.offerId}`
             )
             return activationOutcome('unconfirmed', 'activation-metadata-missing', offer.offerId)
         }
@@ -110,7 +110,7 @@ export class ApiVisualSearch extends BaseActivity implements VisualSearchDriver 
                 this.bot.logger.debug(
                     this.bot.isMobile,
                     'VISUAL-SEARCH',
-                    `Activated visual search | offerId=${offer.offerId} | acknowledged=${acknowledged} | confirmed=${confirmed}`
+                    `已激活视觉搜索 | offerId=${offer.offerId} | acknowledged=${acknowledged} | confirmed=${confirmed}`
                 )
                 return activationOutcome(
                     'activated',

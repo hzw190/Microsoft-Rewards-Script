@@ -215,7 +215,7 @@ export class BrowserRewardNavigator {
             this.bot.logger.debug(
                 this.bot.isMobile,
                 'REWARD-CARD',
-                `Jumping directly to matched card | offerId=${target.offerId ?? 'unknown'} | page=${page.url()} | selector=${control}`
+                `Jumping directly to matched card | offerId=${target.offerId ?? 'unknown'} | 页面=${page.url()} | selector=${control}`
             )
             await control.scrollIntoViewIfNeeded({ timeout: Math.max(1, remaining()), signal: this.bot.signal })
             this.bot.signal.throwIfAborted()
@@ -239,7 +239,7 @@ export class BrowserRewardNavigator {
             this.bot.logger.debug(
                 this.bot.isMobile,
                 'REWARD-CARD',
-                `Task section is absent; checking the next surface | offerId=${target.offerId ?? 'unknown'} | roots=${roots} | page=${page.url()}`
+                `Task section is absent; checking the next surface | offerId=${target.offerId ?? 'unknown'} | roots=${roots} | 页面=${page.url()}`
             )
             return null
         }

@@ -69,7 +69,7 @@ export class BrowserVisualSearch extends BaseActivity implements VisualSearchDri
                 this.bot.logger.debug(
                     this.bot.isMobile,
                     'VISUAL-SEARCH',
-                    `Activated visual search through the rendered control | offerId=${offer.offerId}`
+                    `通过渲染控件激活视觉搜索 | offerId=${offer.offerId}`
                 )
             } else {
                 this.bot.logger.warn(

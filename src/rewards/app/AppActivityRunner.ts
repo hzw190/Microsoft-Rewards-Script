@@ -31,7 +31,7 @@ export class AppActivityRunner {
                 this.bot.logger.warn(
                     this.bot.isMobile,
                     'LOGIN-APP',
-                    `App data unavailable; skipping app activities | ${error instanceof Error ? error.message : String(error)}`
+                    `App 数据不可用，跳过 App 活动 | ${error instanceof Error ? error.message : String(error)}`
                 )
                 prepared.data = null
             }

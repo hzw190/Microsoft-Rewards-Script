@@ -20,13 +20,13 @@ export class ClaimReward extends BaseActivity {
             this.bot.logger.warn(
                 this.bot.isMobile,
                 'CLAIM-REWARD',
-                `Skipping ${offerId}: "reportActivity" not discovered in bundle`
+                `跳过 ${offerId}: "reportActivity" not discovered in bundle`
             )
             return activityResult('unconfirmed', 'action-id-unavailable', offerId)
         }
 
         if (!child.hash) {
-            this.bot.logger.warn(this.bot.isMobile, 'CLAIM-REWARD', `Skipping ${offerId}: no live hash on quest child`)
+            this.bot.logger.warn(this.bot.isMobile, 'CLAIM-REWARD', `跳过 ${offerId}: no live hash on quest child`)
             return activityResult('unconfirmed', 'offer-hash-unavailable', offerId)
         }
 

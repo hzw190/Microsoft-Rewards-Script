@@ -63,7 +63,7 @@ export class ServerActions {
                 this.bot.logger.warn(
                     this.bot.isMobile,
                     'BOOTSTRAP',
-                    'No offers parsed - page may not have rendered the RSC payload (check login/redirect)'
+                    '未解析到 offers：页面可能未渲染 RSC 负载（检查登录/跳转）'
                 )
             }
 
@@ -71,7 +71,7 @@ export class ServerActions {
                 this.bot.logger.warn(
                     this.bot.isMobile,
                     'BOOTSTRAP',
-                    'No action ids discovered - server-action calls will fail (bundle may have stripped names)'
+                    '未发现 action id：服务端上报会失败（bundle 可能已去掉名称）'
                 )
             }
 
@@ -90,7 +90,7 @@ export class ServerActions {
             this.bot.logger.error(
                 this.bot.isMobile,
                 'BOOTSTRAP',
-                `Failed acquiring context | error=${error instanceof Error ? error.message : String(error)}`
+                `获取上下文失败 | 错误=${error instanceof Error ? error.message : String(error)}`
             )
             throw error
         }
@@ -111,7 +111,7 @@ export class ServerActions {
             this.bot.logger.warn(
                 this.bot.isMobile,
                 'BOOTSTRAP',
-                `Failed to dismiss welcome dialog: ${error instanceof Error ? error.message : String(error)}`
+                `关闭欢迎弹窗失败: ${error instanceof Error ? error.message : String(error)}`
             )
         }
     }
@@ -124,13 +124,13 @@ export class ServerActions {
             this.bot.logger.warn(
                 this.bot.isMobile,
                 'BOOTSTRAP',
-                `Failed to fetch ${route} HTML | status=${res.status} - snapshot and action discovery may be incomplete`
+                `获取 ${route} HTML 失败 | 状态=${res.status} - 快照与 action 发现可能不完整`
             )
         } catch (error) {
             this.bot.logger.warn(
                 this.bot.isMobile,
                 'BOOTSTRAP',
-                `Failed to fetch ${route} HTML | error=${error instanceof Error ? error.message : String(error)} - snapshot and action discovery may be incomplete`
+                `获取 ${route} HTML 失败 | 错误=${error instanceof Error ? error.message : String(error)} - 快照与 action 发现可能不完整`
             )
         }
 

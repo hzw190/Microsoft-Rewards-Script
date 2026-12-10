@@ -373,7 +373,7 @@ export default class RewardsPageParser {
             this.bot.logger.error(
                 this.bot.isMobile,
                 'REACT-PARSE',
-                `Failed parsing offers | error=${error instanceof Error ? error.message : String(error)}`
+                `解析 offers 失败 | 错误=${error instanceof Error ? error.message : String(error)}`
             )
             return []
         }
@@ -435,7 +435,7 @@ export default class RewardsPageParser {
             this.bot.logger.error(
                 this.bot.isMobile,
                 'REACT-PARSE',
-                `Failed parsing streaks | error=${error instanceof Error ? error.message : String(error)}`
+                `解析连续记录失败 | 错误=${error instanceof Error ? error.message : String(error)}`
             )
             return []
         }
@@ -469,7 +469,7 @@ export default class RewardsPageParser {
             this.bot.logger.error(
                 this.bot.isMobile,
                 'REACT-PARSE',
-                `Failed parsing streak protection | error=${error instanceof Error ? error.message : String(error)}`
+                `解析连续保护失败 | 错误=${error instanceof Error ? error.message : String(error)}`
             )
             return null
         }
@@ -509,7 +509,7 @@ export default class RewardsPageParser {
             this.bot.logger.error(
                 this.bot.isMobile,
                 'REACT-PARSE',
-                `Failed parsing account | error=${error instanceof Error ? error.message : String(error)}`
+                `解析账户失败 | 错误=${error instanceof Error ? error.message : String(error)}`
             )
             return empty
         }
@@ -553,7 +553,7 @@ export default class RewardsPageParser {
             this.bot.logger.error(
                 this.bot.isMobile,
                 'REACT-PARSE',
-                `Failed parsing quest page | error=${error instanceof Error ? error.message : String(error)}`
+                `解析打卡详情页失败 | 错误=${error instanceof Error ? error.message : String(error)}`
             )
             return []
         }
@@ -665,7 +665,7 @@ export default class RewardsPageParser {
                 this.bot.logger.warn(
                     this.bot.isMobile,
                     'REACT-PARSE',
-                    'No parent quests parsed - the fetched HTML may be missing the QuestSection chunks (Suspense/streaming or a login redirect)'
+                    '未解析到父打卡任务：获取的 HTML 可能缺少 QuestSection 分片（流式渲染或登录跳转）'
                 )
             }
             return out
@@ -673,7 +673,7 @@ export default class RewardsPageParser {
             this.bot.logger.error(
                 this.bot.isMobile,
                 'REACT-PARSE',
-                `Failed parsing quest list | error=${error instanceof Error ? error.message : String(error)}`
+                `解析打卡列表失败 | 错误=${error instanceof Error ? error.message : String(error)}`
             )
             return []
         }
