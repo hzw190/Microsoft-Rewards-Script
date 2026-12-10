@@ -18,6 +18,8 @@ import {
 } from '../parsers/PunchCardPageParser'
 import { BrowserRewardNavigator } from './BrowserRewardNavigator'
 import { observePunchCard } from '../../shared/PunchCardProgress'
+import type { PunchCardCheck } from '../../shared/parsers/PunchCardStatus'
+import { isDesktopRewardsWeeklyQuest } from '../../shared/parsers/DesktopRewardsQuestStatus'
 
 export class BrowserPunchCards extends BaseActivity {
     private readonly navigator = new BrowserRewardNavigator(this.bot)
@@ -26,7 +28,7 @@ export class BrowserPunchCards extends BaseActivity {
         const sourcePage = browserTaskPass.getStore()?.page ?? this.navigator.getActivePage()
         if (!sourcePage || sourcePage.isClosed()) {
             this.bot.recordActivity('punchcards', activityResult('unconfirmed', 'browser-unavailable'))
-            this.bot.logger.warn(this.bot.isMobile, 'PUNCHCARD-BROWSER', 'Browser page unavailable')
+            this.bot.logger.warn(this.bot.isMobile, 'PUNCHCARD-BROWSER', '浏览器页面不可用')
             return
         }
 
@@ -39,6 +41,8 @@ export class BrowserPunchCards extends BaseActivity {
                 parent =>
                     !parent.complete &&
                     !isSkippedOffer(parent.offerId, parent.destination) &&
+                    // 桌面 Rewards 应用专属周任务网页带锁，自动上报无法完成，交给提醒流程
+                    !isDesktopRewardsWeeklyQuest(parent.offerId) &&
                     (!this.bot.config.skipNonPointTasks || parent.pointProgressMax > 0)
             )
             if (!parents.length) {
@@ -46,7 +50,7 @@ export class BrowserPunchCards extends BaseActivity {
                 return
             }
 
-            this.bot.logger.info(this.bot.isMobile, 'PUNCHCARD-BROWSER', `Found ${parents.length} incomplete quest(s)`)
+            this.bot.logger.info(this.bot.isMobile, 'PUNCHCARD-BROWSER', `Found ${parents.length} 个未完成打卡`)
 
             task = await BrowserTaskPage.createRewards(sourcePage)
             for (const parent of parents) {
@@ -58,18 +62,14 @@ export class BrowserPunchCards extends BaseActivity {
                     this.bot.logger.error(
                         this.bot.isMobile,
                         'PUNCHCARD-BROWSER',
-                        `Quest failed | offerId=${parent.offerId} | ${String(error)}`
+                        `打卡任务失败 | offerId=${parent.offerId} | ${String(error)}`
                     )
                 }
             }
         } catch (error) {
             this.bot.recordActivity('punchcards', activityFailure(error))
             this.bot.signal.throwIfAborted()
-            this.bot.logger.error(
-                this.bot.isMobile,
-                'PUNCHCARD-BROWSER',
-                `Browser punchcards failed | ${String(error)}`
-            )
+            this.bot.logger.error(this.bot.isMobile, 'PUNCHCARD-BROWSER', `浏览器打卡失败 | ${String(error)}`)
         } finally {
             await task?.close()
         }
@@ -94,7 +94,7 @@ export class BrowserPunchCards extends BaseActivity {
             this.bot.logger.warn(
                 this.bot.isMobile,
                 'PUNCHCARD-BROWSER',
-                `Quest card disappeared before it could be opened | offerId=${parent.offerId}`
+                `打卡卡片在打开前消失 | offerId=${parent.offerId}`
             )
             return
         }
@@ -110,7 +110,7 @@ export class BrowserPunchCards extends BaseActivity {
         this.bot.logger.debug(
             this.bot.isMobile,
             'PUNCHCARD-BROWSER',
-            `Quest processed | offerId=${parent.offerId} | currentBalance=${newBalance}`
+            `Quest processed | offerId=${parent.offerId} | 现余额=${newBalance}`
         )
     }
 
@@ -162,6 +162,75 @@ export class BrowserPunchCards extends BaseActivity {
         return state
     }
 
+    private async crossDayBlocks(page: Page): Promise<string | null> {
+        try {
+            const details = this.bot.pageParser.snapshotQuestDetails(await page.content())
+            if (details.check.status !== 'deferred') return null
+            return details.rows
+                .filter(row => !row.complete && row.days && row.days.current < row.days.total)
+                .map(row => `${row.title}=${row.days!.current}/${row.days!.total}天`)
+                .join('；')
+        } catch {
+            return null
+        }
+    }
+
+    // 供 AUTORUN-VERIFY 使用：不执行任务，只逐卡读详情页汇总完成状态
+    async verify(): Promise<PunchCardCheck> {
+        const sourcePage = browserTaskPass.getStore()?.page ?? this.navigator.getActivePage()
+        if (!sourcePage || sourcePage.isClosed()) {
+            return { status: 'unknown', reason: '打卡复核需要有效的浏览器会话' }
+        }
+        try {
+            await this.navigator.openEarn(sourcePage)
+            const parents = await readPunchCardParents(sourcePage)
+            if (!parents.length) {
+                return { status: 'unknown', reason: '打卡列表未能完整读取，不能把空解析结果当成无任务' }
+            }
+            const eligible = parents.filter(
+                parent =>
+                    !isDesktopRewardsWeeklyQuest(parent.offerId) &&
+                    (!this.bot.config.skipNonPointTasks || parent.pointProgressMax > 0)
+            )
+            if (!eligible.length && parents.some(parent => isDesktopRewardsWeeklyQuest(parent.offerId))) {
+                return {
+                    status: 'deferred',
+                    reason: '桌面 Rewards 应用专属每周任务由独立提醒流程检测，需要在桌面应用手动完成'
+                }
+            }
+            if (!eligible.length) return { status: 'notApplicable', reason: '当前列表没有符合配置的积分打卡活动' }
+
+            const checks: PunchCardCheck[] = []
+            for (const parent of eligible) {
+                try {
+                    const html = await this.bot.mode.data.getPageHtml?.(
+                        URLs.rewards.quest(parent.offerId),
+                        `/earn/quest/${parent.offerId}`
+                    )
+                    const check = html
+                        ? this.bot.pageParser.snapshotQuestDetails(html).check
+                        : { status: 'unknown' as const, reason: '打卡详情页面读取失败' }
+                    checks.push({ ...check, reason: `${parent.title || parent.offerId}：${check.reason}` })
+                } catch {
+                    checks.push({ status: 'unknown', reason: `${parent.title || parent.offerId}：打卡详情复核失败` })
+                }
+            }
+            const status = checks.some(check => check.status === 'unknown')
+                ? 'unknown'
+                : checks.some(check => check.status === 'pending')
+                  ? 'pending'
+                  : checks.some(check => check.status === 'deferred')
+                    ? 'deferred'
+                    : 'complete'
+            return { status, reason: checks.map(check => check.reason).join('；') }
+        } catch (error) {
+            return {
+                status: 'unknown',
+                reason: `打卡复核失败 | ${error instanceof Error ? error.message : String(error)}`
+            }
+        }
+    }
+
     private stepKey(child: RenderedPunchCardStep): string {
         return (
             child.offerId ??
@@ -176,13 +245,23 @@ export class BrowserPunchCards extends BaseActivity {
     private async solveChildren(page: Page, parent: RenderedPunchCard): Promise<void> {
         const seen = new Set<string>()
         let state = await this.readQuest(page, parent)
+        // 跨天任务无法靠当日重复上报完成，读到 deferred 就不再尝试
+        const crossDay = await this.crossDayBlocks(page)
+        if (crossDay) {
+            this.bot.logger.info(
+                this.bot.isMobile,
+                'PUNCHCARD-BROWSER',
+                `Quest requires multiple days | offerId=${parent.offerId} | ${crossDay} | 本次不再重复上报`
+            )
+            return
+        }
         for (let pass = 0; pass < 30; pass++) {
             const progress = `${state.completed ?? '?'}/${state.total ?? '?'}`
             if (state.total && state.completed !== null && state.completed >= state.total) {
                 this.bot.logger.info(
                     this.bot.isMobile,
                     'PUNCHCARD-BROWSER',
-                    `Quest complete | offerId=${parent.offerId} | progress=${progress}`
+                    `打卡任务完成 | offerId=${parent.offerId} | progress=${progress}`
                 )
                 return
             }
@@ -200,9 +279,9 @@ export class BrowserPunchCards extends BaseActivity {
                 this.bot.logger.info(
                     this.bot.isMobile,
                     'PUNCHCARD-BROWSER',
-                    `No further available steps | offerId=${parent.offerId} | progress=${progress}` +
+                    `没有更多可执行步骤 | offerId=${parent.offerId} | progress=${progress}` +
                         ` | lockedOrDisabled=${state.steps.filter(step => !step.complete && step.disabled).length}` +
-                        ' | remaining steps will be checked on the next run'
+                        ' |，剩余步骤将在下次运行时检查'
                 )
                 return
             }
@@ -213,7 +292,7 @@ export class BrowserPunchCards extends BaseActivity {
                 this.bot.logger.info(
                     this.bot.isMobile,
                     'PUNCHCARD-BROWSER',
-                    `Reward is ready for manual redemption | quest=${parent.offerId} | step="${child.title}"`
+                    `奖励已可手动兑换 | quest=${parent.offerId} | step="${child.title}"`
                 )
                 continue
             }
@@ -255,7 +334,7 @@ export class BrowserPunchCards extends BaseActivity {
                         this.bot.logger.warn(
                             this.bot.isMobile,
                             'PUNCHCARD-BROWSER',
-                            `Step click failed; refreshing its state | step="${child.title}" | ${String(error)}`
+                            `步骤点击失败，刷新状态 | step="${child.title}" | ${String(error)}`
                         )
                     }
 
@@ -284,11 +363,7 @@ export class BrowserPunchCards extends BaseActivity {
                     ` | pointsGained=${result.pointsKnown ? result.pointsGained : 'unknown'}`
             )
         }
-        this.bot.logger.warn(
-            this.bot.isMobile,
-            'PUNCHCARD-BROWSER',
-            `Stopped at the step limit | offerId=${parent.offerId}`
-        )
+        this.bot.logger.warn(this.bot.isMobile, 'PUNCHCARD-BROWSER', `达到步骤上限，停止 | offerId=${parent.offerId}`)
     }
 
     private isClaimChild(child: RenderedPunchCardStep): boolean {

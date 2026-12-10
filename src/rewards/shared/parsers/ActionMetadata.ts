@@ -126,7 +126,7 @@ export class ActionMetadata {
             this.bot.logger.debug(
                 this.bot.isMobile,
                 'REACT-PARSE',
-                `Extracted action ids | named=${Object.keys(byName).length} | total=${all.size}`
+                `Extracted action ids | named=${Object.keys(byName).length} | 合计=${all.size}`
             )
         } catch (error) {
             this.bot.logger.error(

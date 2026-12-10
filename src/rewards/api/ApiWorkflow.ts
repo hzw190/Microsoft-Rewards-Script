@@ -59,9 +59,9 @@ export class ApiWorkflow implements AccountWorkflow {
             this.bot.logger.event(
                 'main',
                 'POINTS',
-                `Earnable today | Mobile: ${initialSearches.mobileQuotaKnown ? earnable.mobileSearchPoints : 'unknown'}` +
-                    ` | Browser: ${initialSearches.desktopQuotaKnown ? earnable.desktopSearchPoints : 'unknown'}` +
-                    ` | App: ${appWorkers ? 'pending app data' : 'disabled'} | ${account.email} | locale: ${this.bot.accountLocale.locale}`,
+                `今日可赚取 | 移动端: ${initialSearches.mobileQuotaKnown ? earnable.mobileSearchPoints : 'unknown'}` +
+                    ` | 浏览器: ${initialSearches.desktopQuotaKnown ? earnable.desktopSearchPoints : 'unknown'}` +
+                    ` | 应用: ${appWorkers ? 'pending app data' : 'disabled'} | ${account.email} | 语言: ${this.bot.accountLocale.locale}`,
                 {
                     kind: 'quota',
                     mobile: initialSearches.mobileQuotaKnown ? earnable.mobileSearchPoints : null,
@@ -125,7 +125,7 @@ export class ApiWorkflow implements AccountWorkflow {
             this.bot.logger.debug(
                 'main',
                 'FLOW',
-                `Points collected | pointsGained=${collectedPoints} | currentBalance=${finalPoints} | account=${account.email}`
+                `积分已收集 | 获得积分=${collectedPoints} | 现余额=${finalPoints} | 账户=${account.email}`
             )
 
             return { initialPoints, collectedPoints }

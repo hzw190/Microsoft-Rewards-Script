@@ -40,7 +40,7 @@ export class BrowserSearch extends BaseActivity {
 
     async search(page: Page, isMobile: boolean): Promise<number | null> {
         const startBalance = Number(this.bot.userData.currentPoints ?? 0)
-        this.bot.logger.info(isMobile, 'SEARCH-BING', `Starting Bing searches | currentBalance=${startBalance}`)
+        this.bot.logger.info(isMobile, 'SEARCH-BING', `开始 Bing 搜索 | 当前余额=${startBalance}`)
 
         const tracker = new PointsTracker(this.bot, isMobile)
         try {
@@ -50,7 +50,7 @@ export class BrowserSearch extends BaseActivity {
                 this.bot.logger.warn(
                     isMobile,
                     tracker.context,
-                    `Hit the ${tracker.maxSearches}-search ceiling with points still missing | ${tracker.progress()}`
+                    `已达到 ${tracker.maxSearches} 次搜索上限，但积分仍缺失 | ${tracker.progress()}`
                 )
             }
 
@@ -128,7 +128,7 @@ export class BrowserSearch extends BaseActivity {
                 this.bot.logger.warn(
                     isMobile,
                     tracker.context,
-                    `Bing search tab crashed; a fresh tab is required before continuing | url=${page.url()}`
+                    `Bing 搜索标签页崩溃，需要新标签页才能继续 | url=${page.url()}`
                 )
             )
             await this.bot.sessionState.synchronize('SEARCH-COOKIE-SEED')
@@ -138,7 +138,7 @@ export class BrowserSearch extends BaseActivity {
         }
         const replaceCrashedPage = async (): Promise<Page> => {
             const replacement = await createSearchPage()
-            this.bot.logger.info(isMobile, tracker.context, 'Replaced crashed Bing tab; continuing searches')
+            this.bot.logger.info(isMobile, tracker.context, '已替换崩溃的搜索标签页，继续搜索')
             return replacement
         }
 
@@ -149,7 +149,7 @@ export class BrowserSearch extends BaseActivity {
             const queryQueue = new SearchQueryQueue(this.bot)
             const topicCount = await queryQueue.prepare()
             if (!topicCount) {
-                this.bot.logger.warn(isMobile, tracker.context, 'No main search topics available, skipping')
+                this.bot.logger.warn(isMobile, tracker.context, '没有可用的搜索主题，跳过')
                 return stats
             }
 
@@ -161,7 +161,7 @@ export class BrowserSearch extends BaseActivity {
                 this.bot.signal.throwIfAborted()
                 const selected = await queryQueue.next()
                 if (!selected) {
-                    this.bot.logger.warn(isMobile, tracker.context, 'Query queue exhausted, stopping')
+                    this.bot.logger.warn(isMobile, tracker.context, '查询队列已耗尽，停止')
                     break
                 }
                 const query = selected.text
@@ -194,7 +194,7 @@ export class BrowserSearch extends BaseActivity {
                         this.bot.logger.success(
                             isMobile,
                             tracker.context,
-                            `batch pointsGained=${batchGained} | currentBalance=${this.bot.userData.currentPoints} | lastQuery="${query}" | ${tracker.progress()}`
+                            `batch pointsGained=${batchGained} | 现余额=${this.bot.userData.currentPoints} | lastQuery="${query}" | ${tracker.progress()}`
                         )
                     } else {
                         stats.stagnant++
@@ -220,7 +220,7 @@ export class BrowserSearch extends BaseActivity {
             this.bot.logger.error(
                 isMobile,
                 tracker.context,
-                `Search session error | ${error instanceof Error ? error.message : String(error)}`
+                `搜索会话错误 | ${error instanceof Error ? error.message : String(error)}`
             )
             throw error
         } finally {
@@ -272,7 +272,7 @@ export class BrowserSearch extends BaseActivity {
             this.bot.logger.warn(
                 isMobile,
                 'SEARCH-RANDOM-SCROLL',
-                `Skipped optional results scroll | ${error instanceof Error ? error.message : String(error)}`
+                `跳过可选的结果滚动 | ${error instanceof Error ? error.message : String(error)}`
             )
         }
     }
@@ -297,7 +297,7 @@ export class BrowserSearch extends BaseActivity {
                     this.bot.logger.warn(
                         isMobile,
                         'SEARCH-RANDOM-CLICK',
-                        `Search-result tab crashed; skipping optional visit | url=${resultPage.url()}`
+                        `搜索结果标签页崩溃，跳过可选访问 | url=${resultPage.url()}`
                     )
                     visit.abort(new Error('Search-result tab crashed'))
                 })
@@ -360,7 +360,7 @@ export class BrowserSearch extends BaseActivity {
                 this.bot.logger.warn(
                     isMobile,
                     'SEARCH-RANDOM-CLICK',
-                    `Skipped optional result visit | ${error instanceof Error ? error.message.split(/\r?\n/, 1)[0] : String(error)}`
+                    `跳过可选的结果访问 | ${error instanceof Error ? error.message.split(/\r?\n/, 1)[0] : String(error)}`
                 )
         } finally {
             try {
@@ -417,7 +417,7 @@ class PointsTracker implements SearchTracker {
         this.bot.logger.info(
             this.isMobile,
             this.context,
-            `Search points remaining | edge=${this.missing.edgePoints} | desktop=${this.missing.desktopPoints} | mobile=${this.missing.mobilePoints}`
+            `搜索剩余额度 | edge=${this.missing.edgePoints} | 桌面=${this.missing.desktopPoints} | mobile=${this.missing.mobilePoints}`
         )
 
         this.zeroPointRun = this.missing.totalPoints <= 0 && this.runOnZeroPoints
@@ -430,11 +430,7 @@ class PointsTracker implements SearchTracker {
                 )
                 return false
             }
-            this.bot.logger.info(
-                this.isMobile,
-                this.context,
-                'No search points reported, but runOnZeroPoints is enabled, searching anyway'
-            )
+            this.bot.logger.info(this.isMobile, this.context, '未报告搜索积分，但 runOnZeroPoints 已启用，仍继续搜索')
         }
         return true
     }

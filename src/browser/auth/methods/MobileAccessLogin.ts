@@ -41,7 +41,15 @@ export class MobileAccessLogin {
                 `Auth URL constructed: ${authorizeUrl.origin}${authorizeUrl.pathname}`
             )
 
-            const code = await this.resolveCodeViaBrowser(authorizeUrl)
+            let code = await this.resolveCodeViaRequest(authorizeUrl)
+            if (!code) {
+                this.bot.logger.debug(
+                    this.bot.isMobile,
+                    'LOGIN-APP',
+                    '基于请求的 OAuth 未返回代码，改用当前浏览器上下文重试'
+                )
+                code = await this.resolveCodeViaBrowser(authorizeUrl)
+            }
 
             if (!code) {
                 this.bot.logger.warn(
@@ -61,12 +69,52 @@ export class MobileAccessLogin {
             data.append('redirect_uri', this.redirectUrl)
             data.append('scope', this.scope)
 
-            const response = await this.bot.http.request<TokenResponse>({
-                url: this.tokenUrl,
-                method: 'POST',
-                headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-                data: data.toString()
-            })
+            let response: { data: TokenResponse } | null = null
+            let lastError: unknown
+
+            for (let attempt = 1; attempt <= 3; attempt++) {
+                try {
+                    response = await this.bot.http.request<TokenResponse>({
+                        url: this.tokenUrl,
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                        data: data.toString()
+                    })
+                    break
+                } catch (error) {
+                    lastError = error
+
+                    // 节点侧请求被重置时，用浏览器上下文补一次同样的 POST
+                    try {
+                        const fallback = await this.page.request.post(this.tokenUrl, {
+                            headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                            data: data.toString(),
+                            timeout: browserTimeout(this.bot, 'navigation'),
+                            failOnStatusCode: false
+                        })
+                        response = { data: (await fallback.json()) as TokenResponse }
+                        this.bot.logger.info(
+                            this.bot.isMobile,
+                            'LOGIN-APP',
+                            '节点请求失败，已改用浏览器上下文完成令牌交换'
+                        )
+                        break
+                    } catch (fallbackError) {
+                        lastError = fallbackError
+                    }
+
+                    if (attempt < 3) {
+                        this.bot.logger.warn(
+                            this.bot.isMobile,
+                            'LOGIN-APP',
+                            `移动令牌交换失败，第 ${attempt}/3 次，稍后重试 | 信息=${lastError instanceof Error ? lastError.message : String(lastError)}`
+                        )
+                        await new Promise(resolve => setTimeout(resolve, 1500 * attempt))
+                    }
+                }
+            }
+
+            if (!response) throw lastError
 
             const token = response?.data?.access_token ?? ''
             if (!token) {
@@ -87,6 +135,34 @@ export class MobileAccessLogin {
                 this.bot.isMobile,
                 'LOGIN-APP',
                 `App access error: ${error instanceof Error ? error.stack || error.message : String(error)}`
+            )
+            return ''
+        }
+    }
+
+    // 先用页面上下文发请求，避免为一个 OAuth 跳转打开额外标签页
+    private async resolveCodeViaRequest(authorizeUrl: URL): Promise<string> {
+        try {
+            this.bot.logger.debug(this.bot.isMobile, 'LOGIN-APP', '通过请求解析移动 OAuth 代码')
+
+            const response = await this.page.request.get(authorizeUrl.href, {
+                maxRedirects: 20,
+                timeout: browserTimeout(this.bot, 'navigation')
+            })
+            const finalUrl = response.url()
+
+            this.bot.logger.debug(
+                this.bot.isMobile,
+                'LOGIN-APP',
+                `OAuth 请求解析完成 → ${this.safeUrl(finalUrl)} (状态 ${response.status()})`
+            )
+
+            return this.extractCode(finalUrl)
+        } catch (error) {
+            this.bot.logger.debug(
+                this.bot.isMobile,
+                'LOGIN-APP',
+                `OAuth 代码请求失败: ${error instanceof Error ? error.message : String(error)}`
             )
             return ''
         }

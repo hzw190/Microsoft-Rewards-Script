@@ -66,7 +66,7 @@ export class EdgeBrowsing extends BaseActivity {
         if (signal?.aborted) return activityResult('unconfirmed', 'cancelled')
         const accessToken = this.bot.accessTokens.desktop
         if (!accessToken) {
-            this.bot.logger.warn(this.bot.isMobile, LOG_TAG, 'Skipping: desktop access token is unavailable')
+            this.bot.logger.warn(this.bot.isMobile, LOG_TAG, '跳过：桌面访问令牌不可用')
             return activityResult('unconfirmed', 'desktop-token-unavailable')
         }
 
@@ -116,7 +116,7 @@ export class EdgeBrowsing extends BaseActivity {
             this.bot.logger.info(
                 this.bot.isMobile,
                 LOG_TAG,
-                `Started background Edge browsing activity | offerId=${settings.offerId} | type=${settings.activityType}` +
+                `已启动后台 Edge 浏览活动 | offerId=${settings.offerId} | type=${settings.activityType}` +
                     ` | targetMinutes=${TARGET_DURATION_MINUTES} | reports=${reportCount}` +
                     ` | serverIntervalMinutes=${settings.reportIntervalMinutes}` +
                     ` | jitterSeconds=${REPORT_JITTER_MIN_MS / 1000}-${REPORT_JITTER_MAX_MS / 1000}` +
@@ -148,7 +148,7 @@ export class EdgeBrowsing extends BaseActivity {
                     this.bot.logger.warn(
                         this.bot.isMobile,
                         LOG_TAG,
-                        `Edge browsing report failed | report=${reportNumber}/${reportCount}` +
+                        `Edge 浏览上报失败 | 上报=${reportNumber}/${reportCount}` +
                             ` | status=${status ?? 'unknown'}` +
                             ` | message=${error instanceof Error ? error.message : String(error)}`
                     )
@@ -252,9 +252,7 @@ export class EdgeBrowsing extends BaseActivity {
             this.bot.logger.error(
                 this.bot.isMobile,
                 LOG_TAG,
-                `Background Edge browsing activity failed | message=${
-                    error instanceof Error ? error.message : String(error)
-                }`
+                `后台 Edge 浏览活动失败 | 信息=${error instanceof Error ? error.message : String(error)}`
             )
             return activityFailure(error)
         }
@@ -324,20 +322,12 @@ export class EdgeBrowsing extends BaseActivity {
                 return activationOutcome('unavailable', 'offer-not-yet-available', offer.offerId)
 
             if (!offer.hash) {
-                this.bot.logger.warn(
-                    this.bot.isMobile,
-                    LOG_TAG,
-                    `Activation offer present but missing a hash | offerId=${offer.offerId}`
-                )
+                this.bot.logger.warn(this.bot.isMobile, LOG_TAG, `激活活动存在但缺少 hash | offerId=${offer.offerId}`)
                 return activationOutcome('unconfirmed', 'activation-metadata-missing', offer.offerId)
             }
 
             if (!offer.reportable) {
-                this.bot.logger.warn(
-                    this.bot.isMobile,
-                    LOG_TAG,
-                    `Activation offer is not actionable | offerId=${offer.offerId}`
-                )
+                this.bot.logger.warn(this.bot.isMobile, LOG_TAG, `激活活动不可执行 | offerId=${offer.offerId}`)
                 return activationOutcome('unconfirmed', 'activation-metadata-missing', offer.offerId)
             }
 
@@ -412,7 +402,7 @@ export class EdgeBrowsing extends BaseActivity {
             this.bot.logger.warn(
                 this.bot.isMobile,
                 LOG_TAG,
-                `Activation not acknowledged | offerId=${offer.offerId} | status=${status}`
+                `激活未获确认 | offerId=${offer.offerId} | status=${status}`
             )
             return activationOutcome(
                 'unconfirmed',
@@ -425,7 +415,7 @@ export class EdgeBrowsing extends BaseActivity {
             this.bot.logger.warn(
                 this.bot.isMobile,
                 LOG_TAG,
-                `Activation error | offerId=${offer?.offerId ?? 'unknown'} | ${error instanceof Error ? error.message : String(error)}`
+                `激活出错 | offerId=${offer?.offerId ?? 'unknown'} | ${error instanceof Error ? error.message : String(error)}`
             )
             return activationException(error, offer?.offerId, attempted)
         } finally {
@@ -598,7 +588,7 @@ export class EdgeBrowsing extends BaseActivity {
         this.bot.logger.success(
             this.bot.isMobile,
             LOG_TAG,
-            `Microsoft reports Edge browsing activity complete | report=${reportNumber}/${reportCount}` +
+            `微软报告 Edge 浏览活动已完成 | 上报=${reportNumber}/${reportCount}` +
                 ` | accepted=${acceptedReports} | duplicates=${duplicateReports} | failed=${failedReports}`
         )
     }
@@ -606,11 +596,7 @@ export class EdgeBrowsing extends BaseActivity {
     private resolveSettings(profile: AppDashboardData): EdgeBrowsingSettings | null {
         const promotion = this.findPromotion(profile)
         if (!promotion) {
-            this.bot.logger.warn(
-                this.bot.isMobile,
-                LOG_TAG,
-                'Edge browsing promotion is missing from the refreshed profile; activity settings could not be verified'
-            )
+            this.bot.logger.warn(this.bot.isMobile, LOG_TAG, '刷新后的配置中缺少 Edge 浏览推广，无法确认活动设置')
             return null
         }
 
@@ -620,8 +606,7 @@ export class EdgeBrowsing extends BaseActivity {
             this.bot.logger.warn(
                 this.bot.isMobile,
                 LOG_TAG,
-                `Skipping: promotion metadata is incomplete | offerId=${offerId || 'missing'}` +
-                    ` | type=${activityType || 'missing'}`
+                `跳过：推广元数据不完整 | offerId=${offerId || 'missing'}` + ` | type=${activityType || 'missing'}`
             )
             return null
         }
@@ -637,7 +622,7 @@ export class EdgeBrowsing extends BaseActivity {
             this.bot.logger.warn(
                 this.bot.isMobile,
                 LOG_TAG,
-                `Invalid server report interval; using fallback | received=${
+                `服务端上报间隔无效，使用回退值 | 收到=${
                     promotion.attributes['report_per_minutes'] ?? 'missing'
                 } | fallbackMinutes=${DEFAULT_REPORT_INTERVAL_MINUTES}`
             )

@@ -394,12 +394,15 @@ export class QuerySources {
     }
 
     getLocalQueryList(language = 'en'): QueryTopic[] {
+        const lang = language.split('-')[0] || 'en'
+        // 中文账户使用独立的策展词库，并只保留真正含中日韩字符的条目
+        const chinese = lang === 'zh'
+        const fileName = chinese ? 'search-queries.zh-CN.json' : 'search-queries.json'
         try {
-            const file = path.join(__dirname, '../../../data/search-queries.json')
+            const file = path.join(__dirname, `../../../data/${fileName}`)
             const data: unknown = JSON.parse(fs.readFileSync(file, 'utf8'))
-            const lang = language.split('-')[0] || 'en'
             const queries: unknown = Array.isArray(data)
-                ? lang === 'en'
+                ? lang === 'en' || chinese
                     ? data
                     : []
                 : data && typeof data === 'object'
@@ -408,10 +411,11 @@ export class QuerySources {
             return Array.isArray(queries)
                 ? queries
                       .filter((query): query is string => typeof query === 'string')
+                      .filter(query => !chinese || /[\u4e00-\u9fff]/.test(query))
                       .map((text, sourceRank) => ({
                           text,
                           source: 'local',
-                          sourceUrl: 'src/data/search-queries.json',
+                          sourceUrl: `src/data/${fileName}`,
                           kind: 'evergreen',
                           language: lang,
                           sourceRank
@@ -421,7 +425,7 @@ export class QuerySources {
             this.bot.logger.debug(
                 this.bot.isMobile,
                 'SEARCH-LOCAL-QUERY-LIST',
-                `Failed reading search-queries.json | ${String(error)}`
+                `读取本地查询词库失败 | 文件=${fileName} | ${String(error)}`
             )
             return []
         }

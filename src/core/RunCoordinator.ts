@@ -39,7 +39,7 @@ export class RunCoordinator {
             this.bot.logger.info(
                 'main',
                 'RUN-START',
-                `Starting Microsoft Rewards Script | v${pkg.version} | Accounts: ${totalAccounts} | Clusters: ${this.bot.config.clusters}`
+                `启动微软奖励脚本 | v${pkg.version} | 账户数: ${totalAccounts} | 集群数: ${this.bot.config.clusters}`
             )
 
         if (this.bot.config.clusters > 1) {
@@ -201,7 +201,7 @@ export class RunCoordinator {
                 this.bot.logger.error(
                     'main',
                     'CLUSTER-WORKER-ERROR',
-                    `Worker task crash: ${error instanceof Error ? error.message : String(error)}`
+                    `工作进程任务崩溃: ${error instanceof Error ? error.message : String(error)}`
                 )
 
                 await flushRunResources()
@@ -238,7 +238,7 @@ export class RunCoordinator {
                 this.bot.logger.info(
                     'main',
                     'ACCOUNT-START',
-                    `Starting account: ${accountEmail} | geoLocale: ${account.geoLocale} | locale: ${this.bot.accountLocale.locale}${
+                    `开始处理账户: ${accountEmail} | 地区: ${account.geoLocale} | 语言: ${this.bot.accountLocale.locale}${
                         cachedRegion ? ` | cachedRegion: ${cachedRegion}` : ''
                     }`
                 )
@@ -280,7 +280,7 @@ export class RunCoordinator {
                         void this.bot.logger.error(
                             'main',
                             'FLOW',
-                            `Account flow failed for ${accountEmail}: ${error instanceof Error ? error.message : String(error)}`
+                            `账户流程失败: ${accountEmail}: ${error instanceof Error ? error.message : String(error)}`
                         )
                         return undefined
                     })
@@ -397,9 +397,9 @@ export class RunCoordinator {
         this.bot.logger.info(
             'main',
             'ACCOUNT-DELAY',
-            `Waiting ${(delayMs / 1000).toFixed(1)} seconds before starting the next account${
+            `等待 ${(delayMs / 1000).toFixed(1)} 秒后开始下一个账户${
                 nextEmail ? ` (${nextEmail})` : ''
-            } | waitMs=${delayMs}`
+            } | 等待毫秒=${delayMs}`
         )
         await delay(delayMs, undefined, { signal: this.bot.cancellation.signal })
     }

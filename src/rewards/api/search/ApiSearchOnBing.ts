@@ -26,7 +26,7 @@ export class ApiSearchOnBing extends BaseActivity {
         this.bot.logger.info(
             this.bot.isMobile,
             'SEARCH-ON-BING',
-            `Starting SearchOnBing | offerId=${offerId} | title="${promotion.title}" | currentBalance=${this.oldBalance}`
+            `Starting SearchOnBing | offerId=${offerId} | title="${promotion.title}" | 现余额=${this.oldBalance}`
         )
 
         const verifier = new OfferVerifier(this.bot, offerId)
@@ -61,7 +61,7 @@ export class ApiSearchOnBing extends BaseActivity {
                 'SEARCH-ON-BING',
                 `SearchOnBing verified | offerId=${offerId} | status=${result.status}` +
                     ` | pointsGained=${result.pointsKnown ? result.pointsGained : 'unknown'}` +
-                    ` | currentBalance=${this.bot.userData.currentPoints} | previousBalance=${this.oldBalance}`
+                    ` | 现余额=${this.bot.userData.currentPoints} | 原余额=${this.oldBalance}`
             )
             return result
         } catch (error) {
@@ -90,7 +90,7 @@ export class ApiSearchOnBing extends BaseActivity {
                     this.bot.logger.warn(
                         this.bot.isMobile,
                         'SEARCH-ON-BING-SEARCH',
-                        `No IG returned for query="${query}" - skipping this query`
+                        `No IG returned for query="${query}" - 跳过 this query`
                     )
                     return null
                 }

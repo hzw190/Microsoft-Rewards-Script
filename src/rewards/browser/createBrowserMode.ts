@@ -34,6 +34,7 @@ export function createBrowserMode(bot: BotContext): ModeServices {
             urlReward: (promotion, source) => url.run(promotion, source),
             punchCardsMobile: () => cards.run(),
             punchCardsDesktop: () => cards.run(),
+            verifyPunchCards: () => cards.verify(),
             claimBonusPoints: () => new ClaimBonusPoints(bot).run(),
             ensureStreakProtection: () => new EnsureStreakProtection(bot).run(),
             claimReward: async () => activityResult('skipped', 'direct-claim-unavailable-in-browser-mode'),

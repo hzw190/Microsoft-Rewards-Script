@@ -82,7 +82,7 @@ export class ClaimReward extends BaseActivity {
             'CLAIM-REWARD',
             `Quest reward verified | offerId=${offerId} | status=${verified.status}` +
                 ` | pointsGained=${verified.pointsKnown ? verified.pointsGained : 'unknown'}` +
-                ` | currentBalance=${this.bot.userData.currentPoints}`
+                ` | 现余额=${this.bot.userData.currentPoints}`
         )
         return verified
     }

@@ -7,6 +7,7 @@ import { ActionMetadata } from './ActionMetadata'
 import { mergeAccountInfo, normalizeAccountInfo } from './NormalizeRewards'
 import type { AccountInfo } from '../../types/RewardsState'
 import { observePunchCard } from '../PunchCardProgress'
+import { inspectQuestFlight } from './PunchCardStatus'
 
 export interface ParsedOffer {
     offerId: string
@@ -76,12 +77,45 @@ export interface StreakProtectionState {
 
 export type { AccountInfo as AccountState } from '../../types/RewardsState'
 
+export interface EarnCounterPair {
+    max: number
+    progress: number
+}
+
+export interface EarnSearchCounters {
+    desktop: EarnCounterPair | null
+    mobile: EarnCounterPair | null
+    boostActivated: boolean | null
+    dailyOffer: number | null
+    totalPoints: number | null
+}
+
 export interface PageSnapshot {
     offers: ParsedOffer[]
     reportable: ParsedOffer[]
     streaks: StreakState[]
     streakProtection: StreakProtectionState | null
     account: AccountInfo
+}
+
+function counterPair(value: unknown): EarnCounterPair | null {
+    if (!value || typeof value !== 'object' || Array.isArray(value)) return null
+    const record = value as Record<string, unknown>
+    const max = nonNegativeInteger(record.max ?? record.pointProgressMax)
+    const progress = nonNegativeInteger(record.progress ?? record.pointProgress)
+    if (max === null || progress === null) return null
+    return { max, progress: Math.min(max, progress) }
+}
+
+function booleanValue(value: unknown): boolean | null {
+    if (typeof value === 'boolean') return value
+    if (typeof value === 'string' && /^(true|false)$/i.test(value)) return value.toLowerCase() === 'true'
+    return null
+}
+
+function nonNegativeInteger(value: unknown): number | null {
+    const number = Number(value)
+    return Number.isSafeInteger(number) && number >= 0 ? number : null
 }
 
 export default class RewardsPageParser {
@@ -120,11 +154,11 @@ export default class RewardsPageParser {
         this.bot.logger.event(
             this.bot.isMobile,
             'REACT-PARSE',
-            `Snapshot complete | offers=${offers.length} | reportable=${reportable.length} | streaks=${streaks.length}` +
-                ` | streakProtectionEnabled=${streakProtection?.isProtectionOn ?? 'null'}` +
-                ` | streakProtectionRemainingDays=${streakProtection?.remainingDays ?? 'null'}` +
-                ` | streakCounter=${streakProtection?.streakCounter ?? 'null'} | level=${account.level}` +
-                ` | account=${accountEmail ?? 'null'}`,
+            `快照完成 | offers=${offers.length} | 可上报=${reportable.length} | 连续记录=${streaks.length}` +
+                ` | 连续保护已启用=${streakProtection?.isProtectionOn ?? 'null'}` +
+                ` | 连续保护剩余天数=${streakProtection?.remainingDays ?? 'null'}` +
+                ` | 连续计数=${streakProtection?.streakCounter ?? 'null'} | 等级=${account.level}` +
+                ` | 账户=${accountEmail ?? 'null'}`,
             {
                 kind: 'account-info',
                 ...account,
@@ -159,6 +193,51 @@ export default class RewardsPageParser {
         return this.parseStreakProtection(this.flight.concatFlightChunks(html))
     }
 
+    // 打卡详情：从渲染页 HTML 中解码 Flight 流，再解析任务行与跨天进度
+    snapshotQuestDetails(html: string) {
+        return inspectQuestFlight(this.flight.concatFlightChunks(html))
+    }
+
+    // 官网 /earn 的积分计数器与每日累计，与客户端显示同源；
+    // dashboard JSON 接口不可用时仍可读取。
+    earnSearchCounters(html: string): EarnSearchCounters | null {
+        const combined = this.flight.concatFlightChunks(html)
+        const carriers = this.flight
+            .extractObjects(combined, '"pointsCounters"')
+            .map(carrier => carrier.pointsCounters)
+            .filter(
+                (value): value is Record<string, unknown> =>
+                    !!value && typeof value === 'object' && !Array.isArray(value)
+            )
+        const unique = [...new Set(carriers.map(value => JSON.stringify(value)))]
+        if (unique.length !== 1) return null
+
+        const counters = JSON.parse(unique[0]!) as Record<string, unknown>
+        const result: EarnSearchCounters = {
+            desktop: counterPair(counters.pc),
+            mobile: counterPair(counters.mobile),
+            boostActivated: booleanValue(counters.boostActivated),
+            dailyOffer: nonNegativeInteger(counters.dailyOffer),
+            totalPoints: nonNegativeInteger(counters.totalPoints)
+        }
+        return result.desktop || result.mobile || result.boostActivated !== null ? result : null
+    }
+
+    dailyPointsFromPage(html: string): number | null {
+        const combined = this.flight.concatFlightChunks(html)
+        // 使用账户官方每日累计，绝不拿搜索额度或单个 offer 的积分替代
+        const values = this.flight.extractObjects(combined, '"pointsCounters"').map(carrier => {
+            const counters = carrier.pointsCounters as Record<string, unknown> | undefined
+            return counters?.totalPoints
+        })
+        if (
+            !values.length ||
+            values.some(value => typeof value !== 'number' || !Number.isSafeInteger(value) || value < 0)
+        )
+            return null
+        return new Set(values).size === 1 ? (values[0] as number) : null
+    }
+
     buildId(html: string): string | null {
         const combined = this.flight.concatFlightChunks(html)
         return (
@@ -180,6 +259,17 @@ export default class RewardsPageParser {
         const value = Number(match?.[1] ?? match?.[2])
 
         return Number.isSafeInteger(value) && value >= 0 ? value : null
+    }
+
+    // 页面余额：所有官方字段必须一致，冲突或缺失时保持 unknown
+    availablePointsFromPage(html: string): number | null {
+        const combined = this.flight.concatFlightChunks(html)
+        const values = this.flight
+            .extractObjects(combined, '"availablePoints"')
+            .map(carrier => nonNegativeInteger(carrier.availablePoints))
+            .filter((value): value is number => value !== null)
+        const unique = [...new Set(values)]
+        return unique.length === 1 ? unique[0]! : null
     }
 
     claimablePointsFromPayload(payload: string): number | null {
@@ -270,7 +360,7 @@ export default class RewardsPageParser {
             this.bot.logger.debug(
                 this.bot.isMobile,
                 'REACT-PARSE',
-                `Parsed offers | total=${unique.length} | reportable=${unique.filter(o => o.reportable).length}`
+                `Parsed offers | 合计=${unique.length} | 可上报=${unique.filter(o => o.reportable).length}`
             )
             this.bot.logger.debug(
                 this.bot.isMobile,
@@ -371,7 +461,7 @@ export default class RewardsPageParser {
             this.bot.logger.debug(
                 this.bot.isMobile,
                 'REACT-PARSE',
-                `Parsed streak protection | enabled=${state.isProtectionOn} | remainingDays=${state.remainingDays ?? 'null'} | streakCounter=${state.streakCounter}`
+                `Parsed streak protection | enabled=${state.isProtectionOn} | remainingDays=${state.remainingDays ?? 'null'} | 连续计数=${state.streakCounter}`
             )
 
             return state
@@ -403,7 +493,7 @@ export default class RewardsPageParser {
             this.bot.logger.debug(
                 this.bot.isMobile,
                 'REACT-PARSE',
-                `Parsed account | level=${account.level} | available=${account.availablePoints} | toGo=${account.pointsRemaining} | lifetime=${account.lifetimeEarn}`
+                `Parsed account | 等级=${account.level} | available=${account.availablePoints} | toGo=${account.pointsRemaining} | lifetime=${account.lifetimeEarn}`
             )
 
             if (account.level === null && account.availablePoints === null) {
@@ -455,7 +545,7 @@ export default class RewardsPageParser {
             this.bot.logger.debug(
                 this.bot.isMobile,
                 'REACT-PARSE',
-                `Quest snapshot | children=${children.length} | reportable=${children.filter(c => c.reportable).length}`
+                `Quest snapshot | children=${children.length} | 可上报=${children.filter(c => c.reportable).length}`
             )
 
             return children
@@ -507,7 +597,7 @@ export default class RewardsPageParser {
         this.bot.logger.debug(
             this.bot.isMobile,
             'REACT-PARSE',
-            `Parsed quest children | total=${out.length} | reportable=${out.filter(c => c.reportable).length}`
+            `Parsed quest children | 合计=${out.length} | 可上报=${out.filter(c => c.reportable).length}`
         )
 
         return out

@@ -234,7 +234,7 @@ export class LoginSession {
             this.bot.logger.debug(
                 this.bot.isMobile,
                 'GET-REWARD-SESSION',
-                `Context ready | actions=${actionsCount} | reportable=${reportableCount} | available=${availablePoints}`
+                `Context ready | actions=${actionsCount} | 可上报=${reportableCount} | available=${availablePoints}`
             )
         } catch (error) {
             const message = error instanceof Error ? error.message : String(error)

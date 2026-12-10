@@ -100,7 +100,7 @@ export class BrowserEarnTasks extends BaseActivity {
             this.bot.logger.debug(
                 this.bot.isMobile,
                 'EARN-TASKS',
-                `Read rendered /earn cards | dailySet=${daily.length} | more=${more.length} | explore=${more.filter(item => item.promotionSubtype === 'exploreOnBing').length}`
+                `Read rendered /earn cards | dailySet=${daily.length} | 更多推广=${more.length} | explore=${more.filter(item => item.promotionSubtype === 'exploreOnBing').length}`
             )
             return {
                 ...account,

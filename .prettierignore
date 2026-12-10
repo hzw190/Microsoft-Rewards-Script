@@ -2,3 +2,8 @@ dist/
 node_modules/
 sessions/
 diagnostics/
+pnpm-lock.yaml
+scripts/tests/legacy-v4/
+.automation/
+work/
+.zcode/

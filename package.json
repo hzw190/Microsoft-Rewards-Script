@@ -7,27 +7,38 @@
     "engines": {
         "node": ">=24.0.0"
     },
+    "packageManager": "pnpm@10.20.0",
+    "devEngines": {
+        "packageManager": {
+            "name": "pnpm",
+            "version": "^10.20.0",
+            "onFail": "error"
+        }
+    },
     "scripts": {
-        "pre-build": "npm ci --include=dev && npm run install:browser",
+        "preinstall": "node scripts/check-pnpm.cjs",
+        "pre-build": "pnpm install --frozen-lockfile && pnpm run install:browser",
         "install:browser": "patchright install chromium",
         "build": "rimraf dist && tsc && node ./scripts/main/copyAssets.js",
         "start": "node ./dist/index.js",
         "ts-start": "ts-node ./src/index.ts",
         "dev": "ts-node ./src/index.ts -dev",
         "api": "node ./dist/control-api/server.js",
-        "dev:api": "npm run build && node ./dist/control-api/server.js",
+        "dev:api": "pnpm run build && node ./dist/control-api/server.js",
         "kill-chrome-win": "node ./scripts/main/killBrowser.js",
         "create-docker": "docker build -t microsoft-rewards-script-docker .",
         "lint": "eslint .",
         "lint:fix": "eslint . --fix",
         "format": "prettier --write .",
         "format:check": "prettier --check .",
+        "test": "pnpm run build && node --test scripts/tests/*.test.js",
+        "test:autorun": "node --test scripts/autorun/report.test.cjs",
         "clear-diagnostics": "node ./scripts/main/clearDiagnostics.js",
         "clear-sessions": "node ./scripts/main/clearSessions.js",
         "manual-login": "node ./scripts/main/manualLogin.js",
         "open-session": "node ./scripts/main/browserSession.js",
         "check:api": "tsc -p tsconfig.control-api.json",
-        "check": "npm run build && npm run check:api && npm run lint && npm run format:check"
+        "check": "pnpm run build && pnpm run check:api && pnpm run lint && pnpm run format:check"
     },
     "keywords": [
         "Bing Rewards",

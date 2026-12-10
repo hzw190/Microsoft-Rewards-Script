@@ -49,7 +49,7 @@ export function resolveQueryLocale(bot: Pick<BotContext, 'config' | 'userData' |
 
 export function querySourceLocation(sourceUrl: string | undefined): string {
     if (!sourceUrl) return 'unknown'
-    if (sourceUrl === 'src/data/search-queries.json') return sourceUrl
+    if (/^src\/data\/search-queries.*\.json$/.test(sourceUrl)) return sourceUrl
     try {
         const url = new URL(sourceUrl)
         return `${url.origin}${url.pathname}`

@@ -3,6 +3,7 @@ import type { Page } from 'patchright'
 import type { BasePromotion, RewardsState } from './RewardsState'
 import type { PromotionSource } from './PromotionContext'
 import type { QuestChild } from '../shared/parsers/RewardsPageParser'
+import type { PunchCardCheck } from '../shared/parsers/PunchCardStatus'
 import type { TaskDataSource, AccountDataSource } from './DataSource'
 import type { VisualSearchDriver } from './VisualSearchTypes'
 import type { Promotion } from '../app/types/AppDashboardData'
@@ -15,6 +16,7 @@ export interface RewardsActions {
     urlReward(promotion: BasePromotion, source: PromotionSource): Promise<ActivityResult>
     punchCardsMobile(data: RewardsState): Promise<void>
     punchCardsDesktop(): Promise<void>
+    verifyPunchCards?(): Promise<PunchCardCheck>
     claimBonusPoints(): Promise<ActivityResult>
     ensureStreakProtection(): Promise<ActivityResult>
     claimReward(child: QuestChild, parentId: string): Promise<ActivityResult>

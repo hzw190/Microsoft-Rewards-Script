@@ -18,7 +18,7 @@ export class ApiPunchCards extends BaseActivity {
             this.bot.logger.error(
                 'main',
                 'PUNCHCARD',
-                `Mobile punchcards failed | ${error instanceof Error ? error.message : String(error)}`
+                `Mobile 打卡失败 | ${error instanceof Error ? error.message : String(error)}`
             )
         }
     }
@@ -48,7 +48,7 @@ export class ApiPunchCards extends BaseActivity {
             this.bot.logger.error(
                 'main',
                 'PUNCHCARD',
-                `Desktop punchcards failed | ${error instanceof Error ? error.message : String(error)}`
+                `Desktop 打卡失败 | ${error instanceof Error ? error.message : String(error)}`
             )
         }
     }
@@ -91,7 +91,7 @@ export class ApiPunchCards extends BaseActivity {
         this.bot.logger.info(
             this.bot.isMobile,
             'PUNCHCARD',
-            `Found ${pending.length} incomplete quest(s) | apiMatched=${pending.filter(parent => apiById.has(parent.offerId)).length}`
+            `Found ${pending.length} 个未完成打卡 | apiMatched=${pending.filter(parent => apiById.has(parent.offerId)).length}`
         )
 
         for (const parent of pending) {
@@ -110,7 +110,7 @@ export class ApiPunchCards extends BaseActivity {
             }
         }
 
-        this.bot.logger.info(this.bot.isMobile, 'PUNCHCARD', 'Finished processing quests')
+        this.bot.logger.info(this.bot.isMobile, 'PUNCHCARD', '完成处理打卡任务')
     }
 
     private async getParentQuests(): Promise<ParentQuest[] | null> {
@@ -183,7 +183,7 @@ export class ApiPunchCards extends BaseActivity {
         this.bot.logger.info(
             this.bot.isMobile,
             'PUNCHCARD',
-            `Solving "${title}" | children=${ordered.length} | reportable=${ordered.filter(child => child.reportable).length}`
+            `Solving "${title}" | children=${ordered.length} | 可上报=${ordered.filter(child => child.reportable).length}`
         )
 
         let reported = 0
@@ -247,7 +247,7 @@ export class ApiPunchCards extends BaseActivity {
             'PUNCHCARD',
             `Quest "${title}" processed | reported=${reported}` +
                 `${remaining ? ` | remaining=${remaining}` : ''}` +
-                ` | currentBalance=${this.bot.userData.currentPoints}` +
+                ` | 现余额=${this.bot.userData.currentPoints}` +
                 `${parent.pointProgressMax > 0 ? ` | targetPoints=${parent.pointProgressMax}` : ''}`
         )
     }

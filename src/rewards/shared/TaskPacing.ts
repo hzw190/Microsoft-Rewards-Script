@@ -22,9 +22,9 @@ export async function runTaskWithDelay<T>(
               : 'activity=task'
     bot.signal.throwIfAborted()
     const remaining = Math.max(0, (bot.accountState.taskReadyAt.get(platform) ?? 0) - Date.now())
-    bot.logger.debug(bot.isMobile, 'TASK-DELAY', `Task delay checked | ${context} | waitMs=${remaining}`)
+    bot.logger.debug(bot.isMobile, 'TASK-DELAY', `Task delay checked | ${context} | 等待毫秒=${remaining}`)
     if (remaining > 0) {
-        bot.logger.info(bot.isMobile, 'TASK-DELAY', `Waiting before next task | ${context} | waitMs=${remaining}`)
+        bot.logger.info(bot.isMobile, 'TASK-DELAY', `等待 before next task | ${context} | 等待毫秒=${remaining}`)
         await bot.utils.wait(remaining)
     }
     bot.signal.throwIfAborted()

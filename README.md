@@ -30,29 +30,48 @@ and [v4](https://github.com/TheNetsky/Microsoft-Rewards-Script/tree/v4).
 
 ## Setup
 
-Requires Node.js 24 or newer.
+Requires Node.js 24 or newer and pnpm 10 (`corepack enable` provides it).
 
 ```sh
-npm ci
-npm run install:browser
-npm run build
+pnpm install
+pnpm run install:browser
+pnpm run build
 cp env.example .env
 cp config.example.json config.json
 ```
 
 On Linux, install Chromium's system libraries with
-`npx patchright install --with-deps chromium`.
+`pnpm exec patchright install --with-deps chromium`.
 On Windows, copy the example files with File Explorer or PowerShell's `Copy-Item`.
 
 Set `ACCOUNT_1_EMAIL` and the relevant sign-in settings in `.env`, then run:
 
 ```sh
-npm start
+pnpm start
 ```
 
 Add another numbered account block for each account. Passwords are optional for
 passwordless accounts. See [env.example](env.example) for account variables and
 [Setup and usage](docs/usage.md#accounts-and-sessions) for login options.
+
+## Daily runs without a GUI
+
+This checkout has no desktop window. Runs are driven by `scripts/autorun`
+(Windows Task Scheduler entries `MicrosoftRewardsDaily` / `MicrosoftRewardsCatchUp`)
+or by invoking the same runner by hand:
+
+```sh
+scripts\autorun\Launch-Hidden.vbs             # today's run with retries and push report
+scripts\autorun\Launch-Hidden.vbs -RepairNotice  # rebuild the report and re-send the push
+scripts\autorun\Launch-Hidden.vbs -Force      # archive today's ledger and run again
+scripts\autorun\Launch-Hidden.vbs -CatchUp    # recovery pass only
+scripts\autorun\Launch-Hidden.vbs -CheckOnly  # verify dependencies without running
+```
+
+The runner sets `REWARDS_AUTORUN=1` and a worker subset for every attempt; keep
+those variables unset when invoking `pnpm start` by hand. `REWARDS_CONTROL_EVENTS`
+must stay unset for scheduled runs - it replaces the text log lines with JSON
+events and the push-report parser only understands the text format.
 
 ## Modes and settings
 
@@ -77,8 +96,8 @@ See the full [settings reference](docs/usage.md#settings-reference) for all opti
 To sign in manually on a desktop with a visible browser:
 
 ```sh
-npm run manual-login -- user@example.com --platform both
-npm run open-session -- --help
+pnpm run manual-login -- user@example.com --platform both
+pnpm run open-session -- --help
 ```
 
 Sessions are saved under `sessionPath`. Keep `.env`, local configuration,

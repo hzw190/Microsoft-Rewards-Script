@@ -49,7 +49,7 @@ export class AccountRunner {
                     'main',
                     'GET-DASHBOARD-DATA',
                     `User data loaded | source=${data.sourceInfo.source} | rewardsMode=${this.bot.config.rewardsMode}` +
-                        ` | currentBalance=${data.dashboard.userStatus.availablePoints}` +
+                        ` | 现余额=${data.dashboard.userStatus.availablePoints}` +
                         ` | warnings=${data.dashboard.userWarnings.map(warning => warning.name).join(',') || (data.sourceInfo.missingSections.includes('userWarnings') ? 'unavailable' : 'none')}`
                 )
                 this.bot.userData.initialPoints = data.dashboard.userStatus.availablePoints
@@ -65,9 +65,7 @@ export class AccountRunner {
                         this.bot.logger.warn(
                             'main',
                             'GEO-LOCALE',
-                            `Microsoft profile returned an invalid country; retaining ${
-                                this.bot.accountLocale.country ?? 'US fallback'
-                            }`
+                            `微软资料返回了无效国家，保留 ${this.bot.accountLocale.country ?? 'US fallback'}`
                         )
                     }
                 }

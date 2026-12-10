@@ -6,7 +6,16 @@ import tseslint from 'typescript-eslint'
 
 export default defineConfig(
     {
-        ignores: ['dist/**', 'node_modules/**', 'diagnostics/**', 'sessions/**']
+        ignores: [
+            'dist/**',
+            'node_modules/**',
+            'diagnostics/**',
+            'sessions/**',
+            '.automation/**',
+            'work/**',
+            '.zcode/**',
+            'scripts/tests/legacy-v4/**'
+        ]
     },
 
     {
@@ -39,6 +48,15 @@ export default defineConfig(
         files: ['scripts/**/*.cjs'],
         rules: {
             '@typescript-eslint/no-require-imports': 'off'
+        }
+    },
+
+    {
+        // 自动运行层要从日志里剥离 ANSI 颜色码并匹配历史文案，这两条规则不适用
+        files: ['scripts/autorun/**/*.cjs'],
+        rules: {
+            'no-control-regex': 'off',
+            'no-useless-escape': 'off'
         }
     },
 

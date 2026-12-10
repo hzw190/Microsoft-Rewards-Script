@@ -68,7 +68,7 @@ export class PasswordlessLogin {
         this.bot.logger.info(
             this.bot.isMobile,
             'LOGIN-PASSWORDLESS',
-            `Waiting for approval... (timeout after ${this.approvalTimeoutSeconds} seconds)`
+            `等待 for approval... (timeout after ${this.approvalTimeoutSeconds} seconds)`
         )
 
         for (let elapsed = 1; elapsed <= this.approvalTimeoutSeconds; elapsed++) {

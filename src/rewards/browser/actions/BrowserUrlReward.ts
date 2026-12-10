@@ -178,7 +178,7 @@ export class BrowserUrlReward extends BaseActivity {
             this.bot.logger.debug(
                 this.bot.isMobile,
                 'URL-REWARD-BROWSER',
-                `Clicking rendered Rewards card | offerId=${offerId} | source=${source} | surface=${surface} | currentBalance=${oldBalance}`
+                `Clicking rendered Rewards card | offerId=${offerId} | source=${source} | surface=${surface} | 现余额=${oldBalance}`
             )
 
             attempted = true
@@ -202,7 +202,7 @@ export class BrowserUrlReward extends BaseActivity {
                 'URL-REWARD-BROWSER',
                 `Browser card verified | offerId=${offerId} | status=${verified.status}` +
                     ` | pointsGained=${verified.pointsKnown ? verified.pointsGained : 'unknown'}` +
-                    ` | currentBalance=${this.bot.userData.currentPoints}`
+                    ` | 现余额=${this.bot.userData.currentPoints}`
             )
             return verified
         } catch (error) {

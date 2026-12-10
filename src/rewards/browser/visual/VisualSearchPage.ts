@@ -448,7 +448,7 @@ export class VisualSearchPage {
             'VISUAL-SEARCH-REPORT',
             `Bing reported "${candidate.query}" | source=rendered-control | status=${response.status}` +
                 ` | acknowledged=${response.acknowledged} | ig=${ig ?? 'n/a'} | bcid=${candidate.bcid.slice(0, 12)}` +
-                ` | sessionBalanceDelta=${report.sessionBalanceDelta ?? 'unknown'} | currentBalance=${report.balance ?? 'n/a'}` +
+                ` | sessionBalanceDelta=${report.sessionBalanceDelta ?? 'unknown'} | 现余额=${report.balance ?? 'n/a'}` +
                 ` | searchPts=${report.searchPointsEarned ?? 'n/a'}/${report.searchPointsLimit ?? 'n/a'}`
         )
 

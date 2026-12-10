@@ -46,17 +46,13 @@ export class ApiVisualSearch extends BaseActivity implements VisualSearchDriver 
             this.bot.logger.warn(
                 this.bot.isMobile,
                 'VISUAL-SEARCH',
-                `Activation offer present but missing a hash | offerId=${offer.offerId}`
+                `激活活动存在但缺少 hash | offerId=${offer.offerId}`
             )
             return activationOutcome('unconfirmed', 'activation-metadata-missing', offer.offerId)
         }
 
         if (!offer.reportable) {
-            this.bot.logger.warn(
-                this.bot.isMobile,
-                'VISUAL-SEARCH',
-                `Activation offer is not actionable | offerId=${offer.offerId}`
-            )
+            this.bot.logger.warn(this.bot.isMobile, 'VISUAL-SEARCH', `激活活动不可执行 | offerId=${offer.offerId}`)
             return activationOutcome('unconfirmed', 'activation-metadata-missing', offer.offerId)
         }
 
@@ -128,7 +124,7 @@ export class ApiVisualSearch extends BaseActivity implements VisualSearchDriver 
             this.bot.logger.warn(
                 this.bot.isMobile,
                 'VISUAL-SEARCH',
-                `Activation not acknowledged | offerId=${offer.offerId} | status=${status}`
+                `激活未获确认 | offerId=${offer.offerId} | status=${status}`
             )
             return activationOutcome(
                 'unconfirmed',
@@ -141,7 +137,7 @@ export class ApiVisualSearch extends BaseActivity implements VisualSearchDriver 
             this.bot.logger.warn(
                 this.bot.isMobile,
                 'VISUAL-SEARCH',
-                `Activation error | offerId=${offer.offerId} | ${error instanceof Error ? error.message : String(error)}`
+                `激活出错 | offerId=${offer.offerId} | ${error instanceof Error ? error.message : String(error)}`
             )
             return activationException(error, offer.offerId, true)
         }

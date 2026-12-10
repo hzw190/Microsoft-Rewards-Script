@@ -59,7 +59,7 @@ export class ApiUrlReward extends BaseActivity {
         this.bot.logger.debug(
             this.bot.isMobile,
             'URL-REWARD-API',
-            `Reporting Rewards offer | offerId=${offerId} | currentBalance=${oldBalance}`
+            `Reporting Rewards offer | offerId=${offerId} | 现余额=${oldBalance}`
         )
 
         let outcome: ActivityResult
@@ -140,7 +140,7 @@ export class ApiUrlReward extends BaseActivity {
             'URL-REWARD-API',
             `Flyout offer verified | offerId=${offerId} | status=${verified.status}` +
                 ` | pointsGained=${verified.pointsKnown ? verified.pointsGained : 'unknown'}` +
-                ` | currentBalance=${this.bot.userData.currentPoints}`
+                ` | 现余额=${this.bot.userData.currentPoints}`
         )
         return verified
     }

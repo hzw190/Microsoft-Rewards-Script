@@ -101,11 +101,7 @@ export class VisualSearch extends BaseActivity {
         )
 
         if (!streak.isEnabled) {
-            this.bot.logger.info(
-                this.bot.isMobile,
-                'VISUAL-SEARCH',
-                'Streak is present but not enabled - searches will not register until it is switched on'
-            )
+            this.bot.logger.info(this.bot.isMobile, 'VISUAL-SEARCH', '连续记录存在但未启用，开启前搜索不会登记')
         }
     }
 
@@ -139,11 +135,7 @@ export class VisualSearch extends BaseActivity {
         }
 
         if (offer.isLocked) {
-            this.bot.logger.info(
-                this.bot.isMobile,
-                'VISUAL-SEARCH',
-                `Activation offer is locked | offerId=${offer.offerId}`
-            )
+            this.bot.logger.info(this.bot.isMobile, 'VISUAL-SEARCH', `激活活动已锁定 | offerId=${offer.offerId}`)
             return activationOutcome('unavailable', 'offer-locked', offer.offerId)
         }
 
@@ -238,7 +230,7 @@ export class VisualSearch extends BaseActivity {
         this.bot.logger.info(
             this.bot.isMobile,
             'VISUAL-SEARCH',
-            `Starting daily Visual Search | maxAttempts=${this.attemptLimit} | maxAcquisitionFailuresPerAttempt=${this.acquisitionLimit}`
+            `开始每日视觉搜索 | 最大尝试=${this.attemptLimit} | maxAcquisitionFailuresPerAttempt=${this.acquisitionLimit}`
         )
 
         for (let attempt = 1; attempt <= this.attemptLimit; attempt++) {
@@ -249,15 +241,11 @@ export class VisualSearch extends BaseActivity {
                 this.bot.logger.success(
                     this.bot.isMobile,
                     'VISUAL-SEARCH',
-                    `Daily visual search registered before retry | attempt=${attempt}/${this.attemptLimit}`
+                    `重试前每日视觉搜索已登记 | 尝试=${attempt}/${this.attemptLimit}`
                 )
                 return null
             }
-            this.bot.logger.info(
-                this.bot.isMobile,
-                'VISUAL-SEARCH',
-                `Visual Search attempt ${attempt}/${this.attemptLimit}`
-            )
+            this.bot.logger.info(this.bot.isMobile, 'VISUAL-SEARCH', `视觉搜索尝试 ${attempt}/${this.attemptLimit}`)
 
             if (!candidateSeeds.length) {
                 const replenished = await this.driver.getSeedUrls()
@@ -342,8 +330,8 @@ export class VisualSearch extends BaseActivity {
                     this.bot.isMobile,
                     'VISUAL-SEARCH',
                     `Daily visual search registered | pointsGained=${pointsGained ?? 'unknown'}` +
-                        ` | currentBalance=${afterPoints?.dashboard.userStatus.availablePoints ?? 'unknown'}` +
-                        ` | previousBalance=${beforePoints?.dashboard.userStatus.availablePoints ?? 'unknown'}` +
+                        ` | 现余额=${afterPoints?.dashboard.userStatus.availablePoints ?? 'unknown'}` +
+                        ` | 原余额=${beforePoints?.dashboard.userStatus.availablePoints ?? 'unknown'}` +
                         ` | balanceDelta=${balanceDelta ?? 'unknown'} | searchPoints=${searchPoints ?? 'unknown'}` +
                         ` | expectedStreakPoints=${expectedReward ?? 'unknown'}` +
                         ` | backgroundRewardsActive=${backgroundActive || this.bot.accountState.backgroundRewardsActive}` +
@@ -356,13 +344,13 @@ export class VisualSearch extends BaseActivity {
                 this.bot.logger.warn(
                     this.bot.isMobile,
                     'VISUAL-SEARCH',
-                    `Visual search was reported but not credited (attempt ${attempt}/${this.attemptLimit}) | query="${visual.query}"`
+                    `视觉搜索已上报但未到账（尝试 ${attempt}/${this.attemptLimit}) | query="${visual.query}"`
                 )
             } else {
                 this.bot.logger.warn(
                     this.bot.isMobile,
                     'VISUAL-SEARCH',
-                    `No reportActivity acknowledgement (attempt ${attempt}/${this.attemptLimit}) | query="${visual.query}"`
+                    `未收到 reportActivity 确认（尝试 ${attempt}/${this.attemptLimit}) | query="${visual.query}"`
                 )
             }
 
@@ -380,7 +368,7 @@ export class VisualSearch extends BaseActivity {
         this.bot.logger.warn(
             this.bot.isMobile,
             'VISUAL-SEARCH',
-            `status=unconfirmed | Daily visual search was not confirmed | searchesReported=${searchesReported}` +
+            `status=unconfirmed | 每日视觉搜索未确认 | 已上报搜索=${searchesReported}` +
                 ` | candidatesRemaining=${candidateSeeds.length}`
         )
         return noSearchSubmitted ? 0 : null
@@ -404,7 +392,7 @@ export class VisualSearch extends BaseActivity {
                 this.bot.logger.warn(
                     this.bot.isMobile,
                     'VISUAL-SEARCH',
-                    `Could not obtain a visual search from one candidate (attempt ${attempt}/${this.attemptLimit})`
+                    `无法从候选中取得视觉搜索（尝试 ${attempt}/${this.attemptLimit})`
                 )
                 acquisitionFailures++
                 if (acquisitionFailures >= this.acquisitionLimit) return null
@@ -419,7 +407,7 @@ export class VisualSearch extends BaseActivity {
             this.bot.logger.warn(
                 this.bot.isMobile,
                 'VISUAL-SEARCH',
-                `Skipping already-tried bcid=${visual.bcid.slice(0, 14)} | candidatesRemaining=${candidateSeeds.length}`
+                `跳过已尝试的 bcid=${visual.bcid.slice(0, 14)} | candidatesRemaining=${candidateSeeds.length}`
             )
             await this.bot.utils.wait(this.bot.utils.randomDelay(1000, 2000))
         }
@@ -464,7 +452,7 @@ export class VisualSearch extends BaseActivity {
             this.bot.logger.warn(
                 this.bot.isMobile,
                 'VISUAL-SEARCH',
-                `Streak verification unavailable | ${error instanceof Error ? error.message : String(error)}`
+                `连续记录复核不可用 | ${error instanceof Error ? error.message : String(error)}`
             )
             return undefined
         }
@@ -481,7 +469,7 @@ export class VisualSearch extends BaseActivity {
             this.bot.logger.warn(
                 this.bot.isMobile,
                 'VISUAL-SEARCH',
-                `Point verification unavailable | ${error instanceof Error ? error.message : String(error)}`
+                `积分复核不可用 | ${error instanceof Error ? error.message : String(error)}`
             )
             return null
         }

@@ -10,10 +10,13 @@ export function applyEdgeBrowsing(state, entry) {
     const message = entry.message ?? ''
     const finalReports = message.startsWith('Finished background Edge browsing activity')
         ? numericField(message, 'reports')
-        : null
+        : message.startsWith('微软报告 Edge 浏览活动已完成')
+          ? numericField(message, '上报')
+          : null
     const progress =
         fractionField(message, 'reportsCompleted') ??
         fractionField(message, 'report') ??
+        fractionField(message, '上报') ??
         (finalReports != null ? { current: finalReports, total: finalReports } : null)
     const previous = account.edgeBrowsing ?? {
         status: 'pending',
@@ -33,7 +36,10 @@ export function applyEdgeBrowsing(state, entry) {
         updatedAt: null
     }
 
-    if (message.startsWith('Started background Edge browsing activity')) {
+    if (
+        message.startsWith('Started background Edge browsing activity') ||
+        message.startsWith('已启动后台 Edge 浏览活动')
+    ) {
         previous.status = 'running'
         previous.targetMinutes = numericField(message, 'targetMinutes')
         previous.serverIntervalMinutes = numericField(message, 'serverIntervalMinutes')
@@ -47,7 +53,10 @@ export function applyEdgeBrowsing(state, entry) {
     } else if (message.startsWith('Submitted Edge browsing report')) {
         previous.status = 'running'
         previous.nextReportInSeconds = null
-    } else if (message.startsWith('Finished background Edge browsing activity')) {
+    } else if (
+        message.startsWith('Finished background Edge browsing activity') ||
+        message.startsWith('微软报告 Edge 浏览活动已完成')
+    ) {
         const duplicates = numericField(message, 'duplicates') ?? previous.duplicates
         const failed = numericField(message, 'failed') ?? previous.failed
         const serverCompleteMatch = message.match(/(?:^| \| )serverComplete=(true|false)(?= \| |$)/)
@@ -69,12 +78,14 @@ export function applyEdgeBrowsing(state, entry) {
         previous.waitingForBackground = false
     } else if (
         message === 'Browsing Streak on Edge is not available for this account' ||
-        message.startsWith('Skipping:')
+        message.startsWith('Skipping:') ||
+        message.startsWith('跳过：')
     ) {
         previous.status = 'skipped'
         previous.waitingForBackground = false
     } else if (
         message.startsWith('Background Edge browsing activity failed') ||
+        message.startsWith('后台 Edge 浏览活动失败') ||
         message.startsWith('Unexpected background task failure')
     ) {
         previous.status = 'failed'

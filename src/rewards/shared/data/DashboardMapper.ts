@@ -48,11 +48,14 @@ export function mapFlyoutDashboard(data: RewardsFlyoutData): RewardsState {
     const userInfo = data?.userInfo
     const flyout = data?.flyoutResult
     const status = flyout?.userStatus
-    const rawProfile = userInfo?.profile
+    // 部分响应只在 flyoutResult 内携带 profile
+    const rawProfile = userInfo?.profile ?? flyout?.profile
     if (
         data?.isError ||
-        userInfo?.isRewardsUser !== true ||
-        status?.isRewardsUser !== true ||
+        !userInfo ||
+        !status ||
+        userInfo.isRewardsUser === false ||
+        status.isRewardsUser === false ||
         !rawProfile ||
         typeof rawProfile !== 'object' ||
         Array.isArray(rawProfile) ||

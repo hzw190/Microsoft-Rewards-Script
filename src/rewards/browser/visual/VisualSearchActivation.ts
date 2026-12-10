@@ -13,7 +13,7 @@ export class VisualSearchActivation extends BaseActivity {
     async click(target: ParsedOffer): Promise<ActivationOutcome> {
         const sourcePage = this.navigator.getActivePage()
         if (!sourcePage) {
-            this.bot.logger.warn(this.bot.isMobile, 'VISUAL-SEARCH-BROWSER', 'Browser page unavailable for activation')
+            this.bot.logger.warn(this.bot.isMobile, 'VISUAL-SEARCH-BROWSER', '浏览器页面不可用 for activation')
             return activationOutcome('unconfirmed', 'activation-page-unavailable', target.offerId)
         }
 

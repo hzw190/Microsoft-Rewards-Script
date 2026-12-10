@@ -48,7 +48,7 @@ export async function runSearchOnBingQueries(
         bot.isMobile,
         'SEARCH-ON-BING-SEARCH',
         `Starting search loop | queriesCount=${queries.length} | attemptsUsed=${attempted.size} | maxAttempts=${limit}` +
-            ` | targetPoints=${promotion.pointProgressMax} | currentBalance=${oldBalance}`
+            ` | targetPoints=${promotion.pointProgressMax} | 现余额=${oldBalance}`
     )
 
     let completed = false
@@ -72,7 +72,7 @@ export async function runSearchOnBingQueries(
             bot.logger.debug(
                 bot.isMobile,
                 'SEARCH-ON-BING-SEARCH',
-                `Progress check | query="${query}" | offerProgress=${offerProgress} | offerComplete=${offerComplete} | currentBalance=${balance}`
+                `Progress check | query="${query}" | offerProgress=${offerProgress} | offerComplete=${offerComplete} | 现余额=${balance}`
             )
             if (offerComplete) {
                 operations.confirm?.()
@@ -80,7 +80,7 @@ export async function runSearchOnBingQueries(
                 bot.logger.debug(
                     bot.isMobile,
                     'SEARCH-ON-BING-SEARCH',
-                    `SearchOnBing activity completed | currentBalance=${balance} | query="${query}" | offerProgress=${offerProgress}`
+                    `SearchOnBing activity completed | 现余额=${balance} | query="${query}" | offerProgress=${offerProgress}`
                 )
                 return true
             }
@@ -106,7 +106,7 @@ export async function runSearchOnBingQueries(
         bot.isMobile,
         'SEARCH-ON-BING-SEARCH',
         `Finished search attempts without completing the activity | queriesTried=${attempted.size} | maxAttempts=${limit}` +
-            ` | offerId=${offerId} | currentBalance=${bot.userData.currentPoints} | previousBalance=${oldBalance}`
+            ` | offerId=${offerId} | 现余额=${bot.userData.currentPoints} | 原余额=${oldBalance}`
     )
     if (attempted.size >= limit) {
         bot.logger.warn(

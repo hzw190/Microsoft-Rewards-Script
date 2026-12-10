@@ -92,7 +92,11 @@ export class QueryEngine {
 
     async getTopics(forceRefresh = false): Promise<QueryTopic[]> {
         const { language: langCode, country: geoLocale, mode } = resolveQueryLocale(this.bot)
-        const sourceOrder = this.bot.config.searchSettings.queryEngines
+        // 中文账户只用策展中文词库，避免把英文源（如 Hacker News）混入中文搜索
+        const configuredSources = this.bot.config.searchSettings.queryEngines
+        const sourceOrder = langCode.toLowerCase().startsWith('zh')
+            ? (['local'] as QueryEngineEntry[])
+            : configuredSources
         const cacheKey = JSON.stringify([mode, langCode, geoLocale, sourceOrder])
         let cache = this.bot.searchTopicsCache
         if (forceRefresh || cache?.key !== cacheKey) {

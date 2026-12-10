@@ -1,0 +1,96 @@
+{
+    "inspectedAt": "2026-10-14T01:32:33.771Z",
+    "channels": [
+        {
+            "channel": "SAIOS",
+            "status": 200,
+            "code": 0,
+            "balance": 4608,
+            "checkIns": [
+                {
+                    "name": "Gamification_Sapphire_DailyCheckIn_Promotion",
+                    "attributes": {
+                        "type": "checkin",
+                        "offerid": "Gamification_Sapphire_DailyCheckIn",
+                        "title": "Daily check-in",
+                        "progress": "0",
+                        "last_updated": "0001-01-01T00:00:00.0000000+00:00",
+                        "complete": "False",
+                        "max": "11760",
+                        "day_1_points": "5",
+                        "day_2_points": "5",
+                        "day_3_points": "10",
+                        "day_4_points": "10",
+                        "day_5_points": "15",
+                        "day_6_points": "15"
+                    }
+                }
+            ]
+        },
+        {
+            "channel": "SAAndroid",
+            "status": 200,
+            "code": 0,
+            "balance": 4608,
+            "checkIns": [
+                {
+                    "name": "Gamification_Sapphire_DailyCheckIn_Promotion",
+                    "attributes": {
+                        "type": "checkin",
+                        "offerid": "Gamification_Sapphire_DailyCheckIn",
+                        "title": "Daily check-in",
+                        "progress": "0",
+                        "last_updated": "0001-01-01T00:00:00.0000000+00:00",
+                        "complete": "False",
+                        "max": "11760",
+                        "day_1_points": "5",
+                        "day_2_points": "5",
+                        "day_3_points": "10",
+                        "day_4_points": "10",
+                        "day_5_points": "15",
+                        "day_6_points": "15"
+                    }
+                }
+            ]
+        }
+    ],
+    "website": {
+        "sectionIds": ["streaks", "levelup", "quests", "moreactivities", "microsoft", "levelup", "streaks"],
+        "streaks": [
+            {
+                "partner": "bing",
+                "activitiesCompleted": 1,
+                "activitiesTotal": 1,
+                "completedDays": 2,
+                "currentDay": 1,
+                "totalDays": 7,
+                "isCurrentDayCompleted": true,
+                "isEnabled": true,
+                "dailyPoints": [3, 3, 3, 3, 3, 3, 100]
+            },
+            {
+                "partner": "dailyset",
+                "activitiesCompleted": 3,
+                "activitiesTotal": 3,
+                "completedDays": 4,
+                "currentDay": 3,
+                "totalDays": 7,
+                "isCurrentDayCompleted": true,
+                "isEnabled": true,
+                "dailyPoints": [30, 30, 30, 30, 30, 30, 100]
+            },
+            {
+                "partner": "bingapp",
+                "activitiesCompleted": 1,
+                "activitiesTotal": 1,
+                "completedDays": 4,
+                "currentDay": 3,
+                "totalDays": 7,
+                "isCurrentDayCompleted": true,
+                "isEnabled": true,
+                "dailyPoints": [5, 5, 10, 10, 15, 15, 50]
+            }
+        ],
+        "relevantLabels": ["连续打卡任务"]
+    }
+}

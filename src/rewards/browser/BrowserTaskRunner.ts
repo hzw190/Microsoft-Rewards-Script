@@ -34,7 +34,7 @@ export class BrowserTaskRunner extends BaseActivity {
         try {
             flyoutTask = await BrowserTaskPage.create(source)
             result = await browserTaskPass.run({ surface: 'flyout', confirmed, page: flyoutTask.page }, async () => {
-                this.bot.logger.info(this.bot.isMobile, 'BROWSER-TASKS', 'Starting flyout task pass')
+                this.bot.logger.info(this.bot.isMobile, 'BROWSER-TASKS', '开始读取浮层 task pass')
                 let data = this.rememberCompletedOffers(await this.bot.rewards.getTaskData(), confirmed)
                 const daily = await this.runDailySet(data)
                 data = daily.data
@@ -60,7 +60,7 @@ export class BrowserTaskRunner extends BaseActivity {
             const page = earnTask.page
             const readEarn = () => earn.read(() => this.bot.rewards.getDashboardData(), page)
             result = await browserTaskPass.run({ surface: 'earn', confirmed, page, readEarn }, async () => {
-                this.bot.logger.info(this.bot.isMobile, 'BROWSER-TASKS', 'Starting /earn task pass for remaining tasks')
+                this.bot.logger.info(this.bot.isMobile, 'BROWSER-TASKS', '开始读取 /earn task pass for remaining tasks')
                 let data = this.rememberCompletedOffers(await readEarn(), confirmed)
                 const daily = await this.runDailySet(data)
                 data = daily.data

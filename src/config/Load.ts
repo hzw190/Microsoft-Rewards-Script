@@ -6,6 +6,7 @@ import type { Account } from '../core/Account'
 import type { Config } from './Config'
 import { validateAccounts } from './Validator'
 import { resolveConfigOverrides } from './ConfigEnvOverrides'
+import { applyAutorunRuntime } from './AutorunRuntime'
 import { logSystemMessage } from '../logging/LogEvent'
 
 let configCache: Config
@@ -44,9 +45,9 @@ export function loadConfig(): Config {
         ensureEnvLoaded()
         const configData = resolveConfigOverrides(unverifiedConfig)
 
-        configCache = configData
+        configCache = applyAutorunRuntime(configData)
 
-        return configData
+        return configCache
     } catch (error) {
         if (error instanceof Error) throw error
         throw new Error(String(error))

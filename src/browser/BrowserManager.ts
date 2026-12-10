@@ -87,7 +87,7 @@ class BrowserManager {
             this.bot.logger.debug(
                 this.bot.isMobile,
                 'BROWSER',
-                `Reusing Chromium process | platform=${process.platform}/${process.arch} | account=${account.email}`
+                `Reusing Chromium process | platform=${process.platform}/${process.arch} | 账户=${account.email}`
             )
         }
 

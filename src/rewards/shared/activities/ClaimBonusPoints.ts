@@ -25,7 +25,7 @@ export class ClaimBonusPoints extends BaseActivity {
                 this.bot.logger.info(
                     this.bot.isMobile,
                     'CLAIM-BONUS-POINTS',
-                    `Nothing to claim | claimablePoints=0 | pointsGained=0 | currentBalance=${oldBalance}`
+                    `Nothing to claim | claimablePoints=0 | pointsGained=0 | 现余额=${oldBalance}`
                 )
                 return activityResult('skipped', 'no-claimable-bonus')
             }
@@ -43,19 +43,35 @@ export class ClaimBonusPoints extends BaseActivity {
                 this.bot.isMobile,
                 'CLAIM-BONUS-POINTS',
                 `Starting ClaimBonusPoints | transport=api | rewardsMode=${this.bot.config.rewardsMode}` +
-                    ` | claimablePoints=${before.claimable ?? 'unknown'} | currentBalance=${oldBalance}`
+                    ` | claimablePoints=${before.claimable ?? 'unknown'} | 现余额=${oldBalance}`
             )
             const backgroundActive = this.bot.accountState.backgroundRewardsActive
             const server = new ServerActions(this.bot)
             let response: { status: number; acknowledged: boolean; availablePoints: number | null } | undefined
-            try {
-                response = await server.reportClaimAllPoints(before.html, page)
-            } catch (error) {
-                this.bot.signal.throwIfAborted()
+            let lastError: unknown
+            // 领取请求可能因瞬时网络抖动失败；重试三次并退避，避免整轮漏领
+            for (let attempt = 1; attempt <= 3; attempt++) {
+                try {
+                    response = await server.reportClaimAllPoints(before.html, page)
+                    break
+                } catch (error) {
+                    this.bot.signal.throwIfAborted()
+                    lastError = error
+                    if (attempt < 3) {
+                        this.bot.logger.warn(
+                            this.bot.isMobile,
+                            'CLAIM-BONUS-POINTS',
+                            `领取请求失败，第 ${attempt}/3 次，稍后重试 | 信息=${error instanceof Error ? error.message : String(error)}`
+                        )
+                        await this.bot.utils.wait(this.bot.utils.randomDelay(8000, 15000))
+                    }
+                }
+            }
+            if (!response && lastError) {
                 this.bot.logger.warn(
                     this.bot.isMobile,
                     'CLAIM-BONUS-POINTS',
-                    `Claim submission uncertain; verifying without resubmitting | ${String(error)}`
+                    `领取提交三次均失败，只校验到账状态 | 信息=${lastError instanceof Error ? lastError.message : String(lastError)}`
                 )
             }
 
@@ -107,8 +123,8 @@ export class ClaimBonusPoints extends BaseActivity {
                 this.bot.logger.debug(
                     this.bot.isMobile,
                     'CLAIM-BONUS-POINTS',
-                    `Claim verification | attempt=${attempt + 1}/4 | previousBalance=${oldBalance}` +
-                        ` | currentBalance=${verifiedBalance ?? 'unknown'} | balanceDelta=${balanceDelta ?? 'unknown'}` +
+                    `Claim verification | attempt=${attempt + 1}/4 | 原余额=${oldBalance}` +
+                        ` | 现余额=${verifiedBalance ?? 'unknown'} | balanceDelta=${balanceDelta ?? 'unknown'}` +
                         ` | claimableAfter=${after?.claimable ?? 'unknown'} | stateConfirmed=${stateConfirmed()}` +
                         ` | balanceConfirmed=${balanceConfirmed()}`
                 )

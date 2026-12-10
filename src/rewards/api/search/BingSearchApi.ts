@@ -90,7 +90,7 @@ export class BingSearchApi {
             context,
             `Reported "${query}" | transport=node-http | ig=${ig} | sessionBalanceDelta=${report.sessionBalanceDelta ?? 'unknown'}` +
                 (options.bcid ? ` | bcid=${options.bcid.slice(0, 12)}` : '') +
-                ` | currentBalance=${report.balance ?? 'n/a'}` +
+                ` | 现余额=${report.balance ?? 'n/a'}` +
                 ` | searchPts=${report.searchPointsEarned ?? 'n/a'}/${report.searchPointsLimit ?? 'n/a'}`
         )
 

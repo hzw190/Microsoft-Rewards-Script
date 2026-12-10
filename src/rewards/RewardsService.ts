@@ -135,8 +135,23 @@ export default class RewardsService {
     }
 
     async getCurrentPoints(): Promise<number> {
-        const data = await this.getDashboardData()
-        return data.dashboard.userStatus.availablePoints
+        try {
+            const data = await this.getDashboardData()
+            return data.dashboard.userStatus.availablePoints
+        } catch (error) {
+            this.bot.signal.throwIfAborted()
+            // 仪表板接口失败时退回官网页面余额：与客户端显示同源的 availablePoints，
+            // 不会把搜索额度或单个 offer 的积分当成余额
+            const html = await this.getRewardsPageHtml(URLs.rewards.earn, '/earn').catch(() => null)
+            const balance = html ? this.bot.pageParser.availablePointsFromPage(html) : null
+            if (balance === null) throw error
+            this.bot.logger.warn(
+                this.bot.isMobile,
+                'GET-CURRENT-POINTS',
+                `仪表板余额读取失败，已改用官网页面余额 | 现余额=${balance}`
+            )
+            return balance
+        }
     }
 
     async resolveOffer(offerId: string): Promise<ParsedOffer | null> {

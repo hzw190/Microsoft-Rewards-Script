@@ -1,6 +1,6 @@
 import { setTimeout as delay } from 'node:timers/promises'
 import { HttpError } from './HttpError'
-import { Impit } from 'impit'
+import { ConnectError, Impit } from 'impit'
 import type { HttpMethod, ImpitResponse, RequestInit as ImpitRequestInit } from 'impit'
 import type { AccountProxy } from '../core/Account'
 import { parseBrowserProxyUrl } from '../../scripts/lib/proxy.cjs'
@@ -9,6 +9,43 @@ import type { RequestHeaders } from './RequestHeaders'
 const DEFAULT_TIMEOUT = 20000
 const MAX_RETRIES = 3
 const RETRY_BASE_DELAY = 1000
+const PROXY_ENV_KEYS = ['HTTP_PROXY', 'HTTPS_PROXY', 'ALL_PROXY', 'http_proxy', 'https_proxy', 'all_proxy']
+
+function createImpit(proxyUrl?: string): Impit {
+    const options = { browser: 'chrome' as const, proxyUrl, timeout: DEFAULT_TIMEOUT }
+    if (proxyUrl) return new Impit(options)
+
+    // Impit 即使在 proxyUrl 为空时也会在构造阶段快照环境代理变量。
+    // 直连请求必须与浏览器路由一致，所以构造期间临时移除代理环境变量。
+    const saved = PROXY_ENV_KEYS.map(key => process.env[key])
+    try {
+        for (const key of PROXY_ENV_KEYS) delete process.env[key]
+        return new Impit(options)
+    } finally {
+        PROXY_ENV_KEYS.forEach((key, index) => {
+            const value = saved[index]
+            if (value === undefined) delete process.env[key]
+            else process.env[key] = value
+        })
+    }
+}
+
+// TLS 握手在发出 HTTP 请求前失败时，用原生 fetch 重试一次。
+// 仅用于直连账户：绝不能让已配置代理的账户静默改走直连，也绝不重放读超时或 HTTP 拒绝后的请求。
+function isTlsHandshakeEof(error: unknown): boolean {
+    return error instanceof ConnectError && /tls handshake eof/i.test(error.message)
+}
+
+async function fetchNative(url: string, init: ImpitRequestInit): Promise<ImpitResponse> {
+    const response = await fetch(url, {
+        method: init.method,
+        headers: init.headers as Record<string, string>,
+        body: init.body as BodyInit | undefined,
+        redirect: init.redirect,
+        signal: init.signal
+    })
+    return response as unknown as ImpitResponse
+}
 
 export interface HttpRequestConfig {
     signal?: AbortSignal
@@ -84,13 +121,15 @@ function toInit(config: HttpRequestConfig): { url: string; init: ImpitRequestIni
         }
     }
 
+    const method = (config.method ?? 'GET').toUpperCase() as HttpMethod
     const init: ImpitRequestInit = {
         signal: config.signal,
-        method: (config.method ?? 'GET').toUpperCase() as HttpMethod,
+        method,
         headers,
         body,
         timeout: config.timeout ?? DEFAULT_TIMEOUT,
-        ...(config.redirect ? { redirect: config.redirect } : {})
+        // 不跟随 POST/PUT 等写操作的重定向，避免重定向目标连不上时重放原始写请求
+        redirect: config.redirect ?? (['GET', 'HEAD'].includes(method) ? 'follow' : 'error')
     }
 
     return { url, init }
@@ -156,7 +195,11 @@ async function toResponse<T>(res: ImpitResponse, config: HttpRequestConfig): Pro
     }
 }
 
-async function send<T>(instance: Impit, config: HttpRequestConfig): Promise<HttpResponse<T>> {
+async function send<T>(
+    instance: Impit,
+    config: HttpRequestConfig,
+    allowNativeFallback = false
+): Promise<HttpResponse<T>> {
     const method = (config.method ?? 'GET').toUpperCase()
     const safeToRetry = ['GET', 'HEAD', 'OPTIONS'].includes(method)
     const retries = safeToRetry ? (config.retries ?? MAX_RETRIES) : 0
@@ -180,6 +223,12 @@ async function send<T>(instance: Impit, config: HttpRequestConfig): Promise<Http
                 throw new HttpError(out.status, out)
             } catch (error) {
                 signal.throwIfAborted()
+                if (allowNativeFallback && isTlsHandshakeEof(error)) {
+                    const out = await toResponse<T>(await fetchNative(url, init), attemptConfig)
+                    if (out.status >= 200 && out.status < 300) return out
+                    if (config.redirect === 'manual' && out.status >= 300 && out.status < 400) return out
+                    throw new HttpError(out.status, out)
+                }
                 const retryable =
                     error instanceof HttpError
                         ? [408, 425, 500, 502, 503, 504].includes(error.status)
@@ -217,7 +266,7 @@ class HttpClient {
 
         const proxyUrl = this.account.url && this.account.proxyHttp ? this.buildProxyUrl(this.account) : undefined
 
-        this.instance = new Impit({ browser: 'chrome', proxyUrl, timeout: DEFAULT_TIMEOUT })
+        this.instance = createImpit(proxyUrl)
     }
 
     setDefaultHeaders(headers: RequestHeaders): void {
@@ -234,8 +283,8 @@ class HttpClient {
             headers: mergeRequestHeaders(this.defaultHeaders, config.headers)
         }
         try {
-            if (!useProxy) this.direct ??= new Impit({ browser: 'chrome', timeout: DEFAULT_TIMEOUT })
-            return await send<T>(useProxy ? this.instance : this.direct!, requestConfig)
+            if (!useProxy) this.direct ??= createImpit()
+            return await send<T>(useProxy ? this.instance : this.direct!, requestConfig, !useProxy)
         } catch (error) {
             if (error instanceof HttpError) this.options.onError?.(error, config)
             throw error
@@ -262,8 +311,8 @@ class HttpClient {
 let sharedInstance: Impit | undefined
 
 export async function httpRequest<T = unknown>(config: HttpRequestConfig): Promise<HttpResponse<T>> {
-    if (!sharedInstance) sharedInstance = new Impit({ browser: 'chrome', timeout: DEFAULT_TIMEOUT })
-    return send<T>(sharedInstance, config)
+    if (!sharedInstance) sharedInstance = createImpit()
+    return send<T>(sharedInstance, config, true)
 }
 
 export default HttpClient

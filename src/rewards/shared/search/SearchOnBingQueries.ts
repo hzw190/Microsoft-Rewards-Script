@@ -155,6 +155,16 @@ function localeChoices(bot: QueryContext): string[] {
 
 export async function getSearchOnBingQueries(bot: QueryContext, promotion: BasePromotion): Promise<string[]> {
     bot.signal.throwIfAborted()
+    // 中文账户直接用本地化标题与描述生成查询词：远程精选题库以英文为主
+    if ((bot.userData.langCode ?? '').toLowerCase().startsWith('zh')) {
+        const localized = fallbackQueries(promotion, true)
+        bot.logger.debug(
+            bot.isMobile,
+            'SEARCH-ON-BING-QUERY',
+            `中文账户使用标题与描述生成查询词 | offerId=${promotion.offerId} | queries=${localized.length}`
+        )
+        return localized
+    }
     const local = readBundled()
     const remote = bot.config.searchOnBingLocalQueries
         ? { entries: [], source: 'local' as const }
@@ -218,4 +228,29 @@ export async function getSearchOnBingQueries(bot: QueryContext, promotion: BaseP
         `No queries available for topic | offerId=${promotion.offerId} | topic=${reference.id ?? category ?? 'legacy'} | requestedLocale=${locales[0]}`
     )
     return []
+}
+
+function fallbackQueries(promotion: BasePromotion, chineseOnly = false): string[] {
+    const title = (promotion.title ?? '').trim()
+    const description = (promotion.description ?? '').trim()
+    const derived = extractSearchTerm(description)
+    const queries = [...new Set([derived, title, description].map(value => value.trim()).filter(Boolean))]
+    if (!chineseOnly) return queries
+    const localized = queries.filter(query => /[\u4e00-\u9fff]/.test(query))
+    return localized.length ? localized : queries.slice(0, 1)
+}
+
+// 中英文的“搜索引导前缀”都要剥离，否则会把整句指令当成查询词
+function extractSearchTerm(description: string): string {
+    if (!description) return ''
+
+    return description
+        .trim()
+        .replace(
+            /^\s*(?:(?:search(?:\s+on\s+bing|\s+bing|\s+the\s+web)?\s+for|look\s+up|find|explore|discover)\b|(?:在必应上?搜索|搜索(?:一下)?|查找|了解))\s*[:：]?\s*/i,
+            ''
+        )
+        .replace(/^["'“”‘’]+|["'“”‘’]+$/g, '')
+        .replace(/[.!?]+$/g, '')
+        .trim()
 }

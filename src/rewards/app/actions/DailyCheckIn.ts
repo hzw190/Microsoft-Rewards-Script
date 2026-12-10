@@ -85,7 +85,7 @@ export class DailyCheckIn extends BaseActivity {
                 this.bot.isMobile,
                 'DAILY-CHECK-IN',
                 `Daily Check-In request sent; verifying completion | type=103 | channel=${channel} | status=${submission.status}` +
-                    ` | previousBalance=${previousBalance} | responseBalance=${Number.isFinite(responseBalance) ? responseBalance : 'unknown'}`
+                    ` | 原余额=${previousBalance} | responseBalance=${Number.isFinite(responseBalance) ? responseBalance : 'unknown'}`
             )
         } catch (error) {
             this.bot.signal.throwIfAborted()

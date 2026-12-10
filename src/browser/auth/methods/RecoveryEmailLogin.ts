@@ -48,7 +48,7 @@ export class RecoveryLogin {
                     throw new Error('Email input field not found')
                 }
 
-                this.bot.logger.debug(this.bot.isMobile, 'LOGIN-RECOVERY', 'Waiting for page response')
+                this.bot.logger.debug(this.bot.isMobile, 'LOGIN-RECOVERY', '等待 for page response')
                 await waitForInputResponse(page, this.textInputSelector, browserTimeout(this.bot))
 
                 const errorMessage = await getErrorMessage(page)
@@ -137,7 +137,7 @@ export class RecoveryLogin {
                     continue
                 }
 
-                this.bot.logger.debug(this.bot.isMobile, 'LOGIN-RECOVERY', 'Waiting for page response')
+                this.bot.logger.debug(this.bot.isMobile, 'LOGIN-RECOVERY', '等待 for page response')
                 await waitForInputResponse(page, this.textInputSelector, browserTimeout(this.bot))
 
                 const errorMessage = await getErrorMessage(page)
@@ -167,7 +167,7 @@ export class RecoveryLogin {
             throw new Error(`Email input failed after ${this.maxManualAttempts} attempts`)
         } catch (error) {
             const errorMsg = error instanceof Error ? error.message : String(error)
-            this.bot.logger.error(this.bot.isMobile, 'LOGIN-RECOVERY', `Fatal error: ${errorMsg}`)
+            this.bot.logger.error(this.bot.isMobile, 'LOGIN-RECOVERY', `致命错误: ${errorMsg}`)
             throw error
         }
     }

@@ -31,7 +31,7 @@ export class ApiReadToEarn extends BaseActivity {
             'READ-TO-EARN',
             `Starting Read to Earn | transport=api | offerId=${offerId}` +
                 ` | progress=${startProgress ?? 'unknown'}/${pointMax ?? 'unknown'}` +
-                ` | currentBalance=${currentBalance}`
+                ` | 现余额=${currentBalance}`
         )
 
         for (let report = 1; report <= MAX_READ_REPORTS_PER_RUN; report++) {
@@ -119,7 +119,7 @@ export class ApiReadToEarn extends BaseActivity {
                 `Read report processed | report=${report}` +
                     ` | status=${verified.status} | reason=${verified.reason}` +
                     ` | progress=${beforeProgress ?? 'unknown'}->${afterProgress ?? 'unknown'}` +
-                    ` | previousBalance=${beforeBalance} | currentBalance=${currentBalance}` +
+                    ` | 原余额=${beforeBalance} | 现余额=${currentBalance}` +
                     ` | pointsGained=${verified.pointsKnown === false ? 'unknown' : verified.pointsGained}`
             )
 
@@ -168,7 +168,7 @@ export class ApiReadToEarn extends BaseActivity {
                 this.bot.logger.info(
                     this.bot.isMobile,
                     'READ-DELAY',
-                    `Waiting before next read report | activity=read-to-earn | report=${report} | waitMs=${delay}`
+                    `等待 before next read report | activity=read-to-earn | report=${report} | 等待毫秒=${delay}`
                 )
                 await this.bot.utils.wait(delay)
             }

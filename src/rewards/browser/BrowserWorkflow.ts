@@ -9,6 +9,8 @@ import { executionContext } from '../../core/ExecutionContext'
 import { markConfirmedBrowserOffers } from './BrowserTaskPass'
 import { EdgeTask } from '../shared/edge/EdgeTask'
 import { BrowserSearchApiReport } from './search/BrowserSearchApiReport'
+import { verifyAutorunTasks } from '../AutorunVerification'
+import { URLs } from '../../constants/urls'
 
 interface MobileResult {
     mobilePoints: number | null
@@ -39,9 +41,9 @@ export class BrowserWorkflow implements AccountWorkflow {
             this.bot.logger.event(
                 'main',
                 'POINTS',
-                `Earnable today | Mobile: ${earnable.mobileSearchAvailable ? earnable.mobileSearchPoints : 'unknown'}` +
-                    ` | Browser: ${earnable.desktopSearchAvailable ? earnable.desktopSearchPoints : 'unknown'}` +
-                    ` | App: ${appWorkers ? 'pending mobile sign-in' : 'disabled'} | ${account.email} | locale: ${this.bot.accountLocale.locale}`,
+                `今日可赚取 | 移动端: ${earnable.mobileSearchAvailable ? earnable.mobileSearchPoints : 'unknown'}` +
+                    ` | 浏览器: ${earnable.desktopSearchAvailable ? earnable.desktopSearchPoints : 'unknown'}` +
+                    ` | 应用: ${appWorkers ? '等待移动端登录' : 'disabled'} | ${account.email} | 语言: ${this.bot.accountLocale.locale}`,
                 {
                     kind: 'quota',
                     mobile: earnable.mobileSearchAvailable ? earnable.mobileSearchPoints : null,
@@ -58,8 +60,8 @@ export class BrowserWorkflow implements AccountWorkflow {
                 'main',
                 'BROWSER-MODE',
                 parallel
-                    ? 'Parallel searching: desktop searches while mobile runs app tasks, remaining tasks and searches'
-                    : 'Sequential sessions: finish and close desktop before opening mobile'
+                    ? '并行搜索：桌面端搜索的同时，移动端执行 App 任务、剩余任务与搜索'
+                    : '串行会话：先完成并关闭桌面端，再打开移动端'
             )
 
             const runDesktop = async (): Promise<void> => {
@@ -105,11 +107,7 @@ export class BrowserWorkflow implements AccountWorkflow {
                         finalPoints = await this.finishBalance()
                     })
                 } else {
-                    this.bot.logger.debug(
-                        'main',
-                        'BROWSER-MODE',
-                        'Mobile skipped: no remaining tasks, mobile searches or app work'
-                    )
+                    this.bot.logger.debug('main', 'BROWSER-MODE', '跳过移动端：没有剩余任务、移动搜索或 App 工作')
                 }
             }
 
@@ -119,11 +117,58 @@ export class BrowserWorkflow implements AccountWorkflow {
                 bonus: mobile.bonusPoints,
                 ...(apiReportPoints !== undefined ? { apiReport: apiReportPoints } : {})
             })
+
+            // autorun：设备可能在首轮之后才暴露新卡片，本轮内先补跑再结算余额
+            if (process.env.REWARDS_AUTORUN === '1' && this.bot.config.workers.doMorePromotions) {
+                await this.finalWebSweep(account)
+                finalPoints = await this.bot.rewards.getCurrentPoints().catch(() => finalPoints)
+            }
+
+            try {
+                await verifyAutorunTasks(this.bot)
+            } catch (error) {
+                this.bot.logger.warn(
+                    'main',
+                    'AUTORUN-VERIFY',
+                    `最终任务复核失败，不影响任务执行结果 | 信息=${error instanceof Error ? error.message : String(error)}`
+                )
+            }
+
+            if (process.env.REWARDS_AUTORUN === '1') {
+                const chinaDay = (): string =>
+                    new Intl.DateTimeFormat('en-CA', {
+                        timeZone: 'Asia/Shanghai',
+                        year: 'numeric',
+                        month: '2-digit',
+                        day: '2-digit'
+                    }).format(new Date())
+                const beforeDay = chinaDay()
+                let earned: number | null = null
+                try {
+                    const html = await this.bot.rewards.getRewardsPageHtml(URLs.rewards.earn, '/earn')
+                    if (html) earned = this.bot.pageParser.dailyPointsFromPage(html)
+                } catch {
+                    // 数据缺失保持 unknown，绝不回退成余额差值
+                }
+                const day = chinaDay()
+                if (beforeDay !== day) earned = null
+                this.bot.logger.info(
+                    'main',
+                    'DAILY-POINTS',
+                    JSON.stringify({
+                        day,
+                        earned,
+                        source: 'rewards-earn-pointsCounters',
+                        checkedAt: new Date().toISOString()
+                    })
+                )
+            }
+
             const collectedPoints = finalPoints - initialPoints
             this.bot.logger.debug(
                 'main',
                 'FLOW',
-                `Points collected | pointsGained=${collectedPoints} | currentBalance=${finalPoints} | account=${account.email}`
+                `积分已收集 | 获得积分=${collectedPoints} | 现余额=${finalPoints} | 账户=${account.email}`
             )
             return { initialPoints, collectedPoints }
         } finally {
@@ -147,7 +192,7 @@ export class BrowserWorkflow implements AccountWorkflow {
                 this.bot.logger.info(
                     'main',
                     'BROWSER-MODE',
-                    `Mobile opened for: ${plan.mobileSessionReasons.join(', ')}`
+                    `已打开移动端会话：${plan.mobileSessionReasons.join(', ')}`
                 )
                 await this.runAppTasks()
                 await this.runWebTasks(data)
@@ -186,6 +231,25 @@ export class BrowserWorkflow implements AccountWorkflow {
         const app = new AppActivityRunner(this.bot)
         const prepared = await app.prepare()
         await app.run(prepared)
+    }
+
+    // 移动端与桌面端各再跑一次更多推广：设备可能在首轮之后才渲染出新卡片
+    private async finalWebSweep(account: Account): Promise<void> {
+        const sweep = async (isMobile: boolean): Promise<void> => {
+            try {
+                await executionContext.run({ isMobile, account }, async () => {
+                    await this.bot.activities.runMorePromotions(await this.bot.rewards.getDashboardData())
+                })
+            } catch (error) {
+                this.bot.logger.warn(
+                    'main',
+                    'MORE-PROMOTIONS',
+                    `最终${isMobile ? '移动' : '桌面'}仪表板复核失败，保留此前任务结果 | 信息=${error instanceof Error ? error.message : String(error)}`
+                )
+            }
+        }
+        await sweep(true)
+        await sweep(false)
     }
 
     private async finishBalance(): Promise<number> {

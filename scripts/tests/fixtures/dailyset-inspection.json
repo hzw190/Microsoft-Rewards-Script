@@ -1,0 +1,112 @@
+{
+    "checkedAt": "2026-10-14T01:16:08.317Z",
+    "pages": [
+        {
+            "requested": "https://rewards.bing.com/earn",
+            "finalPath": "/earn",
+            "sections": ["streaks", "levelup", "quests", "moreactivities", "microsoft", "streaks"],
+            "dailyStreaks": [
+                {
+                    "partner": "dailyset",
+                    "activitiesCompleted": 3,
+                    "activitiesTotal": 3,
+                    "completedDays": 4,
+                    "currentDay": 3,
+                    "totalDays": 7,
+                    "isCurrentDayCompleted": true,
+                    "isEnabled": true,
+                    "dailyPoints": [30, 30, 30, 30, 30, 30, 100],
+                    "activationOfferId": null,
+                    "activationHash": null,
+                    "activationActivityType": null,
+                    "destinationUrl": "/dashboard?section=dailyset"
+                }
+            ],
+            "dailyOffers": [
+                {
+                    "offerId": "Gamification_DailySet_ZHCN_20261014_Child1",
+                    "title": "里斯本阳光秋日魅力",
+                    "points": 10,
+                    "isCompleted": true,
+                    "date": "2026-10-14"
+                },
+                {
+                    "offerId": "Gamification_DailySet_ZHCN_20261014_Child2",
+                    "title": "迪拜凉爽沙漠理想之地",
+                    "points": 10,
+                    "isCompleted": true,
+                    "date": "2026-10-14"
+                },
+                {
+                    "offerId": "Gamification_DailySet_ZHCN_20261014_Child3",
+                    "title": "袋熊奇观",
+                    "points": 10,
+                    "isCompleted": true,
+                    "date": "2026-10-14"
+                }
+            ],
+            "dailyLinks": []
+        },
+        {
+            "requested": "https://rewards.bing.com/dashboard",
+            "finalPath": "/dashboard",
+            "sections": [
+                "offers",
+                "snapshot",
+                "dailyset",
+                "streaks",
+                "redeem",
+                "achievements",
+                "offers",
+                "streaks",
+                "snapshot"
+            ],
+            "dailyStreaks": [
+                {
+                    "partner": "dailyset",
+                    "activitiesCompleted": 3,
+                    "activitiesTotal": 3,
+                    "completedDays": 4,
+                    "currentDay": 3,
+                    "totalDays": 7,
+                    "isCurrentDayCompleted": true,
+                    "isEnabled": true,
+                    "dailyPoints": [30, 30, 30, 30, 30, 30, 100],
+                    "activationOfferId": null,
+                    "activationHash": null,
+                    "activationActivityType": null,
+                    "destinationUrl": "/dashboard?section=dailyset"
+                }
+            ],
+            "dailyOffers": [
+                {
+                    "offerId": "Gamification_DailySet_ZHCN_20261014_Child1",
+                    "title": "里斯本阳光秋日魅力",
+                    "points": 10,
+                    "isCompleted": true,
+                    "date": "2026-10-14"
+                },
+                {
+                    "offerId": "Gamification_DailySet_ZHCN_20261014_Child2",
+                    "title": "迪拜凉爽沙漠理想之地",
+                    "points": 10,
+                    "isCompleted": true,
+                    "date": "2026-10-14"
+                },
+                {
+                    "offerId": "Gamification_DailySet_ZHCN_20261014_Child3",
+                    "title": "袋熊奇观",
+                    "points": 10,
+                    "isCompleted": true,
+                    "date": "2026-10-14"
+                }
+            ],
+            "dailyLinks": [
+                {
+                    "text": "里斯本阳光秋日魅力温暖的白天与充满灵魂的法多之夜10已完成",
+                    "href": "https://www.bing.com/search?q=%e9%87%8c%e6%96%af%e6%9c%ac%e4%b9%8b%e6%97%85&FORM=tgrew4&filters=sid%3A%22d8105772-7323-42e8-9275-2a4b94318977%22+BTEPOKey%3A%22REWARDSQUIZ_DailySet_UrlOffer%22+BTDSUOID%3A%22Gamification_DailySet_ZHCN_20261014_Child1%22&rnoreward=1"
+                }
+            ]
+        }
+    ]
+}

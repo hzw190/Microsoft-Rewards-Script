@@ -53,7 +53,7 @@ export class EnsureStreakProtection extends BaseActivity {
                     this.bot.logger.debug(
                         this.bot.isMobile,
                         'ENABLE-STREAK-PROTECTION',
-                        `Waiting for fresh protection state | waitMs=${VERIFY_DELAY}`
+                        `等待 for fresh protection state | 等待毫秒=${VERIFY_DELAY}`
                     )
                     await this.bot.utils.wait(VERIFY_DELAY)
                 }

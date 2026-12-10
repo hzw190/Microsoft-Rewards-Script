@@ -139,7 +139,7 @@ export class AccountData implements AccountDataSource {
         this.bot.logger.event(
             this.bot.isMobile,
             'ACCOUNT-INFO',
-            `Account information observed | level=${data.account.level} | pointsProgress=${data.account.pointsProgress}` +
+            `Account information observed | 等级=${data.account.level} | pointsProgress=${data.account.pointsProgress}` +
                 ` | pointsRemaining=${data.account.pointsRemaining} | lifetimeEarn=${data.account.lifetimeEarn}`,
             {
                 kind: 'account-info',
@@ -150,7 +150,7 @@ export class AccountData implements AccountDataSource {
         this.bot.logger.event(
             this.bot.isMobile,
             'ACCOUNT-BALANCE',
-            `Account balance observed | currentBalance=${data.dashboard.userStatus.availablePoints} | initialPoints=${this.bot.userData.initialPoints}`,
+            `Account balance observed | 现余额=${data.dashboard.userStatus.availablePoints} | initialPoints=${this.bot.userData.initialPoints}`,
             {
                 kind: 'balance',
                 currentBalance: data.dashboard.userStatus.availablePoints,
@@ -162,7 +162,7 @@ export class AccountData implements AccountDataSource {
             this.bot.isMobile,
             'GET-DASHBOARD-DATA',
             `User data received | source=${data.sourceInfo.source} | via=${response.via} | session=${this.bot.isMobile ? 'mobile' : 'desktop'}` +
-                ` | currentBalance=${data.dashboard.userStatus.availablePoints}` +
+                ` | 现余额=${data.dashboard.userStatus.availablePoints}` +
                 ` | warnings=${data.dashboard.userWarnings.map(warning => warning.name).join(',') || (missingWarnings ? 'unavailable' : 'none')}`
         )
         return data

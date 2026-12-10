@@ -4,25 +4,29 @@ import { numericField, jsonStringField } from './fields.js'
 import { applyEdgeBrowsing } from './edgeProgress.js'
 import { normalizeAccountLevel } from '../../rewards/shared/parsers/NormalizeRewards.js'
 
+// 生命周期日志同时接受英文原文与中文输出，历史日志仍可解析
 const RE = {
-    runStart: /^Starting Microsoft Rewards Script \| v(\S+) \| Accounts: (\d+) \| Clusters: (\d+)/,
+    runStart:
+        /^(?:Starting Microsoft Rewards Script|启动微软奖励脚本) \| v(\S+) \| (?:Accounts|账户数): (\d+) \| (?:Clusters|集群数): (\d+)/,
     accountStart:
-        /^Starting account: (\S+) \| geoLocale: ([^|]+?)(?: \| locale: (\S+))?(?: \| cachedRegion: (\S+))?\s*$/,
+        /^(?:Starting account|开始处理账户): (\S+) \| (?:geoLocale|地区): ([^|]+?)(?: \| (?:locale|语言): (\S+))?(?: \| cachedRegion: (\S+))?\s*$/,
     earnable:
-        /^Earnable today \| Mobile: (\d+|unknown|null) \| Browser: (\d+|unknown|null) \| App: (\d+|unknown|null|pending mobile sign-in|pending app data|unavailable|disabled) \| (\S+) \| locale: (\S+)\s*$/,
+        /^(?:Earnable today|今日可赚取) \| (?:Mobile|移动端): (\d+|unknown|null) \| (?:Browser|浏览器): (\d+|unknown|null) \| (?:App|应用): (\d+|unknown|null|pending mobile sign-in|等待移动端登录|pending app data|unavailable|disabled) \| (\S+) \| (?:locale|语言): (\S+)\s*$/,
     searchSummary:
-        /^Search summary \| mobile=(-?\d+(?:\.\d+)?|unknown) \| desktop=(-?\d+(?:\.\d+)?|unknown) \| bonus=(-?\d+(?:\.\d+)?|unknown)(?: \| apiReport=(-?\d+(?:\.\d+)?|unknown))? \| total=(-?\d+(?:\.\d+)?|unknown)(?= \| |$)/,
+        /^(?:Search summary|搜索汇总) \| (?:mobile|移动端)=(-?\d+(?:\.\d+)?|unknown) \| (?:desktop|桌面)=(-?\d+(?:\.\d+)?|unknown) \| (?:bonus|奖励)=(-?\d+(?:\.\d+)?|unknown)(?: \| (?:apiReport|API上报)=(-?\d+(?:\.\d+)?|unknown))? \| (?:total|合计)=(-?\d+(?:\.\d+)?|unknown)(?= \| |$)/,
     streakProtection:
-        /^Snapshot complete \| offers=(\d+) \| reportable=(\d+) \| streaks=(\d+) \| streakProtectionEnabled=(true|false|null) \| streakProtectionRemainingDays=(\d+|null) \| streakCounter=(\d+|null) \| level=([^|]+) \| account=(\S+@\S+)$/,
+        /^(?:Snapshot complete|快照完成) \| offers=(\d+) \| (?:reportable|可上报)=(\d+) \| (?:streaks|连续记录)=(\d+) \| (?:streakProtectionEnabled|连续保护已启用)=(true|false|null) \| (?:streakProtectionRemainingDays|连续保护剩余天数)=(\d+|null) \| (?:streakCounter|连续计数)=(\d+|null) \| (?:level|等级)=([^|]+) \| (?:account|账户)=(\S+@\S+)$/,
     accountEnd:
-        /^(?:Completed|Finished) account: (\S+) \| pointsGained=(-?\d+(?:\.\d+)?|unknown) \| previousBalance=(\d+(?:\.\d+)?) \| currentBalance=(\d+(?:\.\d+)?) \| durationSeconds=(\d+(?:\.\d+)?)(?= \| |$)/,
-    runEnd: /^(?:Completed all accounts|Run interrupted) \| accountsProcessed=(\d+) \| pointsGained=(-?\d+(?:\.\d+)?|unknown) \| previousBalance=(\d+(?:\.\d+)?) \| currentBalance=(\d+(?:\.\d+)?) \| runtimeMinutes=(\d+(?:\.\d+)?)(?= \| |$)/,
-    accountError: /^(\S+@\S+): ([\s\S]+)$/,
-    flowFailed: /flow failed for (\S+@\S+):/i,
-    accountDelay: /^Waiting ([\d.]+) seconds before starting the next account(?: \((\S+@\S+)\))?(?: \| waitMs=(\d+))?$/,
+        /^(?:(?:Completed|Finished) account|账户完成): (\S+) \| pointsGained=(-?\d+(?:\.\d+)?|unknown) \| (?:previousBalance|原余额)=(\d+(?:\.\d+)?) \| (?:currentBalance|现余额)=(\d+(?:\.\d+)?) \| (?:durationSeconds|持续秒数)=(\d+(?:\.\d+)?)(?= \| |$)/,
+    runEnd: /^(?:Completed all accounts|Run interrupted|全部账户完成|运行中断) \| (?:accountsProcessed|处理账户数)=(\d+) \| pointsGained=(-?\d+(?:\.\d+)?|unknown) \| (?:previousBalance|原余额)=(\d+(?:\.\d+)?) \| (?:currentBalance|现余额)=(\d+(?:\.\d+)?) \| (?:runtimeMinutes|运行分钟)=(\d+(?:\.\d+)?)(?= \| |$)/,
+    accountError: /^(?:账户流程失败: )?(\S+@\S+): ([\s\S]+)$/,
+    flowFailed: /(?:flow failed for|账户流程失败: ) ?(\S+@\S+):/i,
+    accountDelay:
+        /^(?:Waiting |等待 )([\d.]+) (?:seconds before starting the next account|秒后开始下一个账户)(?: \((\S+@\S+)\))?(?: \| (?:waitMs|等待毫秒)=(\d+))?$/,
 
-    searchStart: /^Starting Bing searches \| currentBalance=(\d+)/,
-    flowCollected: /^Points collected \| pointsGained=(-?\d+|unknown) \| currentBalance=(\d+) \| account=(\S+@\S+)/
+    searchStart: /^(?:Starting Bing searches \| currentBalance=|开始 Bing 搜索 \| 当前余额=)(\d+)/,
+    flowCollected:
+        /^(?:Points collected \| pointsGained=|积分已收集 \| (?:获得积分|pointsGained))=(-?\d+|unknown) \| (?:currentBalance|现余额)=(\d+) \| (?:account|账户)=(\S+@\S+)/
 }
 
 function pointEventSource(title, message) {

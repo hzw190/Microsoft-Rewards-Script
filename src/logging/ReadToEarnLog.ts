@@ -9,7 +9,7 @@ export function logReadToEarnCredit(bot: ReadLogContext, read: number, result: A
         bot.isMobile,
         'READ-TO-EARN',
         `Read to Earn points earned | read=${read} | pointsGained=${result.pointsGained}` +
-            ` | currentBalance=${bot.userData.currentPoints}`
+            ` | 现余额=${bot.userData.currentPoints}`
     )
 }
 

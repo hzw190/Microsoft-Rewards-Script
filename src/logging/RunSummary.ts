@@ -28,8 +28,8 @@ export function logRunResult(
     logger.event(
         'main',
         'RUN-END',
-        `${status === 'interrupted' ? 'Run interrupted' : 'Completed all accounts'} | accountsProcessed=${stats.length} | pointsGained=${pointsKnown ? pointsGained : 'unknown'}` +
-            ` | previousBalance=${initialPoints} | currentBalance=${currentBalance} | runtimeMinutes=${runtimeMinutes} | status=${status}`,
+        `${status === 'interrupted' ? '运行中断' : '全部账户完成'} | 处理账户数=${stats.length} | pointsGained=${pointsKnown ? pointsGained : 'unknown'}` +
+            ` | 原余额=${initialPoints} | 现余额=${currentBalance} | 运行分钟=${runtimeMinutes} | status=${status}`,
         {
             kind: 'run',
             status,
@@ -63,11 +63,11 @@ export function logAccountResult(context: SummaryContext, stats: AccountStats): 
     context.logger.event(
         'main',
         status === 'skipped' ? 'ACCOUNT-SKIP' : 'ACCOUNT-END',
-        `Finished account: ${stats.email} | pointsGained=${pointsKnown ? stats.collectedPoints : 'unknown'}` +
-            ` | previousBalance=${stats.initialPoints} | currentBalance=${stats.finalPoints}` +
-            ` | durationSeconds=${stats.duration} | status=${status}` +
+        `账户完成: ${stats.email} | pointsGained=${pointsKnown ? stats.collectedPoints : 'unknown'}` +
+            ` | 原余额=${stats.initialPoints} | 现余额=${stats.finalPoints}` +
+            ` | 持续秒数=${stats.duration} | status=${status}` +
             (reason ? ` | reason=${JSON.stringify(reason)}` : '') +
-            ` | activities: ${counts.completed} completed, ${counts.incomplete} incomplete, ${counts.unavailable} unavailable, ${counts.notApplicable} not applicable`,
+            ` | 活动: ${counts.completed} 完成, ${counts.incomplete} 未完成, ${counts.unavailable} 不可用, ${counts.notApplicable} 不适用`,
         {
             kind: 'account',
             email: stats.email,

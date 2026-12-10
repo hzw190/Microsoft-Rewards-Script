@@ -113,7 +113,7 @@ export class BrowserSearchApiReport extends BaseActivity {
                     false,
                     'SEARCH-API-REPORT',
                     `Search report verification | check=${check}/3 | counterGain=${counterGain ?? 'unknown'}` +
-                        ` | pointsGained=${gained ?? 'unknown'} | currentBalance=${after.dashboard.userStatus.availablePoints}`
+                        ` | pointsGained=${gained ?? 'unknown'} | 现余额=${after.dashboard.userStatus.availablePoints}`
                 )
             }
             if (isStreakCompleteToday(afterStreak)) break

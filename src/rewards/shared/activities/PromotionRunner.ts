@@ -27,7 +27,7 @@ export class PromotionRunner extends BaseActivity {
                 this.bot.logger.error(
                     this.bot.isMobile,
                     'ACTIVITY',
-                    `Error while solving activity "${promotion.title}" | message=${
+                    `执行活动出错 "${promotion.title}" | message=${
                         error instanceof Error ? error.message : String(error)
                     }`
                 )
@@ -49,7 +49,7 @@ export class PromotionRunner extends BaseActivity {
         this.bot.logger.debug(
             this.bot.isMobile,
             'ACTIVITY',
-            `Processing activity | title="${promotion.title}" | offerId=${offerId} | type=${type}`
+            `处理活动 | 标题="${promotion.title}" | offerId=${offerId} | type=${type}`
         )
 
         const isSearchOnBing = isSearchOnBingPromotion(promotion)
@@ -66,7 +66,7 @@ export class PromotionRunner extends BaseActivity {
             this.bot.logger.debug(
                 this.bot.isMobile,
                 'ACTIVITY',
-                `Skipped activity "${promotion.title}" | offerId=${offerId} | reason=unsupported type "${
+                `跳过活动 "${promotion.title}" | offerId=${offerId} | reason=unsupported type "${
                     promotion.promotionType
                 }"`
             )

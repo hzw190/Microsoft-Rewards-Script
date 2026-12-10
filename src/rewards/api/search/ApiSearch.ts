@@ -18,7 +18,7 @@ export class ApiSearch extends BaseActivity {
     async search(isMobile: boolean): Promise<number | null> {
         const startBalance = Number(this.bot.userData.currentPoints ?? 0)
 
-        this.bot.logger.info(isMobile, 'SEARCH-BING', `Starting Bing searches | currentBalance=${startBalance}`)
+        this.bot.logger.info(isMobile, 'SEARCH-BING', `开始 Bing 搜索 | 当前余额=${startBalance}`)
 
         try {
             const missing = await this.searchProgress.getMissing(isMobile)
@@ -26,7 +26,7 @@ export class ApiSearch extends BaseActivity {
             this.bot.logger.info(
                 isMobile,
                 'SEARCH-BING',
-                `Search points remaining | edge=${missing.edgePoints} | desktop=${missing.desktopPoints} | mobile=${missing.mobilePoints}`
+                `搜索剩余额度 | edge=${missing.edgePoints} | 桌面=${missing.desktopPoints} | mobile=${missing.mobilePoints}`
             )
             const zeroPointRun = missing.totalPoints <= 0 && this.bot.config.searchSettings.runOnZeroPoints
             if (missing.totalPoints <= 0 && !zeroPointRun) {
@@ -41,7 +41,7 @@ export class ApiSearch extends BaseActivity {
             const topicCount = await queryQueue.prepare()
             if (!topicCount) {
                 this.bot.recordActivity('search', activityResult('unconfirmed', 'query-source-unavailable'))
-                this.bot.logger.warn(isMobile, 'SEARCH-BING', 'No main search topics available, skipping')
+                this.bot.logger.warn(isMobile, 'SEARCH-BING', '没有可用的搜索主题，跳过')
                 return 0
             }
 
@@ -54,7 +54,7 @@ export class ApiSearch extends BaseActivity {
                 this.bot.signal.throwIfAborted()
                 const selected = await queryQueue.next()
                 if (!selected) {
-                    this.bot.logger.warn(isMobile, 'SEARCH-BING', 'Query queue exhausted, stopping')
+                    this.bot.logger.warn(isMobile, 'SEARCH-BING', '查询队列已耗尽，停止')
                     break
                 }
                 const query = selected.text
@@ -70,7 +70,7 @@ export class ApiSearch extends BaseActivity {
                 searchesSinceMeasurement++
 
                 if (!res.ig) {
-                    this.bot.logger.warn(isMobile, 'SEARCH-BING', `No IG for query="${query}" - skipping`)
+                    this.bot.logger.warn(isMobile, 'SEARCH-BING', `查询无 IG，跳过 query="${query}" - 跳过`)
                     continue
                 }
 
@@ -130,7 +130,7 @@ export class ApiSearch extends BaseActivity {
                         isMobile,
                         'SEARCH-BING',
                         `${measuredSearches > 1 ? 'batch ' : ''}pointsGained=${gained ?? 'unknown'}` +
-                            ` | currentBalance=${this.bot.userData.currentPoints} | query="${query}"` +
+                            ` | 现余额=${this.bot.userData.currentPoints} | query="${query}"` +
                             ` | searchesMeasured=${measuredSearches} | searchCounterIncrease=${responseProgress}` +
                             ` | remaining=${remainingPoints} | searchPts=${cap}`
                     )
@@ -155,11 +155,7 @@ export class ApiSearch extends BaseActivity {
                 }
 
                 if (stagnant >= STAGNANT_LIMIT) {
-                    this.bot.logger.warn(
-                        isMobile,
-                        'SEARCH-BING',
-                        `No confirmed progress for ${STAGNANT_LIMIT} searches in a row, stopping`
-                    )
+                    this.bot.logger.warn(isMobile, 'SEARCH-BING', `连续未确认进展 ${STAGNANT_LIMIT} 次搜索，停止`)
                     break
                 }
 
@@ -215,7 +211,7 @@ export class ApiSearch extends BaseActivity {
             const queryQueue = new SearchQueryQueue(this.bot)
             const topicCount = await queryQueue.prepare()
             if (!topicCount) {
-                this.bot.logger.warn(isMobile, tracker.context, 'No main search topics available, skipping')
+                this.bot.logger.warn(isMobile, tracker.context, '没有可用的搜索主题，跳过')
                 return 0
             }
 
@@ -223,7 +219,7 @@ export class ApiSearch extends BaseActivity {
                 this.bot.signal.throwIfAborted()
                 const selected = await queryQueue.next()
                 if (!selected) {
-                    this.bot.logger.warn(isMobile, tracker.context, 'Query queue exhausted, stopping')
+                    this.bot.logger.warn(isMobile, tracker.context, '查询队列已耗尽，停止')
                     break
                 }
                 const query = selected.text
@@ -238,7 +234,7 @@ export class ApiSearch extends BaseActivity {
                 performed++
 
                 if (!res.ig) {
-                    this.bot.logger.warn(isMobile, tracker.context, `No IG for query="${query}" - skipping`)
+                    this.bot.logger.warn(isMobile, tracker.context, `查询无 IG，跳过 query="${query}" - 跳过`)
                     continue
                 }
 
@@ -248,7 +244,7 @@ export class ApiSearch extends BaseActivity {
                     this.bot.logger.success(
                         isMobile,
                         tracker.context,
-                        `pointsGained=${gained} | currentBalance=${this.bot.userData.currentPoints} | query="${query}" | ${tracker.progress()}`
+                        `pointsGained=${gained} | 现余额=${this.bot.userData.currentPoints} | query="${query}" | ${tracker.progress()}`
                     )
                 } else {
                     stagnant++
@@ -265,7 +261,7 @@ export class ApiSearch extends BaseActivity {
             this.bot.logger.error(
                 isMobile,
                 tracker.context,
-                `Bonus session error | ${error instanceof Error ? error.message : String(error)}`
+                `奖励搜索会话错误 | ${error instanceof Error ? error.message : String(error)}`
             )
         }
 
