@@ -72,3 +72,13 @@ export const URLs = {
 } as const
 
 export const REWARDS_BASE_URL = URLs.rewards.origin
+
+// Bing 在中国区会重定向到 cn.bing.com 等子域，域名判断必须接受所有 bing.com 子域
+export function isBingHost(value: URL | string): boolean {
+    try {
+        const host = (typeof value === 'string' ? new URL(value) : value).hostname.toLowerCase()
+        return host === 'bing.com' || host.endsWith('.bing.com')
+    } catch {
+        return false
+    }
+}

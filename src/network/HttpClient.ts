@@ -255,6 +255,7 @@ class HttpClient {
     private direct?: Impit
     private account: AccountProxy
     private defaultHeaders: RequestHeaders
+    private readonly hasProxy: boolean
 
     constructor(
         account: AccountProxy,
@@ -266,6 +267,7 @@ class HttpClient {
 
         const proxyUrl = this.account.url && this.account.proxyHttp ? this.buildProxyUrl(this.account) : undefined
 
+        this.hasProxy = Boolean(proxyUrl)
         this.instance = createImpit(proxyUrl)
     }
 
@@ -284,7 +286,8 @@ class HttpClient {
         }
         try {
             if (!useProxy) this.direct ??= createImpit()
-            return await send<T>(useProxy ? this.instance : this.direct!, requestConfig, !useProxy)
+            // 只有真正配置了代理的账户才禁止直连回退；无代理账户遇到 TLS 握手 EOF 时允许原生 fetch 兜底
+            return await send<T>(useProxy ? this.instance : this.direct!, requestConfig, !useProxy || !this.hasProxy)
         } catch (error) {
             if (error instanceof HttpError) this.options.onError?.(error, config)
             throw error

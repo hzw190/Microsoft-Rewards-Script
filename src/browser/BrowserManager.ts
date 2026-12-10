@@ -113,8 +113,11 @@ class BrowserManager {
             const reuseFingerprint =
                 savedFingerprint && profileMatches && fingerprintMatchesLocale(savedFingerprint, this.bot.accountLocale)
 
-            const restoredStorageState =
-                !fresh && session?.storageState && reuseFingerprint ? session.storageState : null
+            // 旧版本会话可能没有保存指纹：Cookie 仍然有效时照样复用，只重新生成指纹，
+            // 避免一次版本迁移把可用会话变成必须人工登录
+            const reusableState =
+                !fresh && !!session?.storageState?.cookies.length && (reuseFingerprint || !savedFingerprint)
+            const restoredStorageState = reusableState ? session!.storageState : null
 
             if (restoredStorageState && session) {
                 const ageMinutes = Math.max(0, Math.floor((Date.now() - session.updatedAt) / 60000))
