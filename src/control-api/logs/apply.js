@@ -42,7 +42,10 @@ function pointEventSource(title, message) {
                 ? 'checkIn'
                 : null
         case 'CLAIM-BONUS-POINTS':
-            return message.startsWith('Completed ClaimBonusPoints ') || message.startsWith('Nothing claimed ')
+            return message.startsWith('Completed ClaimBonusPoints ') ||
+                message.startsWith('Nothing claimed ') ||
+                message.startsWith('领取奖励积分完成') ||
+                message.startsWith('没有可领取的积分')
                 ? 'claimBonus'
                 : null
         case 'CLAIM-BONUS-POINTS-BROWSER':

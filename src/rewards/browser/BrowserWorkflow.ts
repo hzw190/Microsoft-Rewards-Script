@@ -20,12 +20,15 @@ interface MobileResult {
 export class BrowserWorkflow implements AccountWorkflow {
     private readonly confirmed = new Set<string>()
     private readonly edgeBrowsing: EdgeTask
+    // autorun 需要在收尾阶段继续用浏览器做网页复核，因此把会话保留到最后
+    private keepSessions = false
 
     constructor(private readonly bot: BotContext) {
         this.edgeBrowsing = new EdgeTask(bot)
     }
 
     async run(account: Account, initialData: RewardsState): Promise<AccountRunResult> {
+        this.keepSessions = process.env.REWARDS_AUTORUN === '1'
         const initialPoints = initialData.dashboard.userStatus.availablePoints
         const parallel = this.bot.config.searchSettings.parallelSearching
         let desktopPoints: number | null = 0
@@ -86,7 +89,7 @@ export class BrowserWorkflow implements AccountWorkflow {
                     await this.edgeBrowsing.wait()
                     finalPoints = await this.finishBalance()
                 }
-                await this.bot.sessions.closePlatform(account, false)
+                if (!this.keepSessions) await this.bot.sessions.closePlatform(account, false)
             } else {
                 await runDesktop()
                 const afterDesktop = await this.finishPhase()
@@ -99,7 +102,7 @@ export class BrowserWorkflow implements AccountWorkflow {
                     }
                 }
                 await this.edgeBrowsing.desktopReleased()
-                await this.bot.sessions.closePlatform(account, false)
+                if (!this.keepSessions) await this.bot.sessions.closePlatform(account, false)
 
                 if (mobilePlan.needsMobileSession) {
                     mobile = await this.runMobile(account, mobilePlan, afterDesktop, async () => {
@@ -118,23 +121,23 @@ export class BrowserWorkflow implements AccountWorkflow {
                 ...(apiReportPoints !== undefined ? { apiReport: apiReportPoints } : {})
             })
 
-            // autorun：设备可能在首轮之后才暴露新卡片，本轮内先补跑再结算余额
-            if (process.env.REWARDS_AUTORUN === '1' && this.bot.config.workers.doMorePromotions) {
-                await this.finalWebSweep(account)
-                finalPoints = await this.bot.rewards.getCurrentPoints().catch(() => finalPoints)
-            }
+            // autorun：会话保留到复核结束，设备可能在本轮之后才渲染出新卡片
+            if (this.keepSessions) {
+                if (this.bot.config.workers.doMorePromotions) {
+                    await this.finalWebSweep(account)
+                    finalPoints = await this.bot.rewards.getCurrentPoints().catch(() => finalPoints)
+                }
 
-            try {
-                await verifyAutorunTasks(this.bot)
-            } catch (error) {
-                this.bot.logger.warn(
-                    'main',
-                    'AUTORUN-VERIFY',
-                    `最终任务复核失败，不影响任务执行结果 | 信息=${error instanceof Error ? error.message : String(error)}`
-                )
-            }
+                try {
+                    await verifyAutorunTasks(this.bot)
+                } catch (error) {
+                    this.bot.logger.warn(
+                        'main',
+                        'AUTORUN-VERIFY',
+                        `最终任务复核失败，不影响任务执行结果 | 信息=${error instanceof Error ? error.message : String(error)}`
+                    )
+                }
 
-            if (process.env.REWARDS_AUTORUN === '1') {
                 const chinaDay = (): string =>
                     new Intl.DateTimeFormat('en-CA', {
                         timeZone: 'Asia/Shanghai',
@@ -162,6 +165,10 @@ export class BrowserWorkflow implements AccountWorkflow {
                         checkedAt: new Date().toISOString()
                     })
                 )
+
+                // 复核结束后再释放浏览器
+                await this.bot.sessions.closePlatform(account, false).catch(() => undefined)
+                await this.bot.sessions.closePlatform(account, true).catch(() => undefined)
             }
 
             const collectedPoints = finalPoints - initialPoints
@@ -204,7 +211,7 @@ export class BrowserWorkflow implements AccountWorkflow {
                 await finish?.()
                 return result
             } finally {
-                await this.bot.sessions.closePlatform(account, true)
+                if (!this.keepSessions) await this.bot.sessions.closePlatform(account, true)
             }
         })
     }

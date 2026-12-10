@@ -113,10 +113,11 @@ class BrowserManager {
             const reuseFingerprint =
                 savedFingerprint && profileMatches && fingerprintMatchesLocale(savedFingerprint, this.bot.accountLocale)
 
-            // 旧版本会话可能没有保存指纹：Cookie 仍然有效时照样复用，只重新生成指纹，
-            // 避免一次版本迁移把可用会话变成必须人工登录
-            const reusableState =
-                !fresh && !!session?.storageState?.cookies.length && (reuseFingerprint || !savedFingerprint)
+            // Cookie 复用与指纹解耦：只要保存的登录态还有效就复用，
+            // 指纹只在完全匹配时沿用，否则重新生成。
+            // v5 在 signIn 之后才按 dashboard 修正 accountLocale，若把 Cookie 绑定在
+            // 指纹 locale 上，地区修正后每次运行都会丢弃有效登录态并强制人工登录。
+            const reusableState = !fresh && !!session?.storageState?.cookies.length
             const restoredStorageState = reusableState ? session!.storageState : null
 
             if (restoredStorageState && session) {
@@ -124,19 +125,13 @@ class BrowserManager {
                 this.bot.logger.debug(
                     this.bot.isMobile,
                     'SESSION',
-                    `Restoring saved browser session | cookies=${restoredStorageState.cookies.length} | origins=${restoredStorageState.origins.length} | ageMinutes=${ageMinutes}` +
+                    `恢复已保存会话 | cookies=${restoredStorageState.cookies.length} | origins=${restoredStorageState.origins.length} | ageMinutes=${ageMinutes} | reuseFingerprint=${Boolean(reuseFingerprint)}` +
                         (session.expiredCookiesRemoved
                             ? ` | expiredCookiesRemoved=${session.expiredCookiesRemoved}`
                             : '')
                 )
             } else if (fresh) {
                 this.bot.logger.info(this.bot.isMobile, 'SESSION', '未使用已保存 Cookie，开始全新登录')
-            } else if (session?.storageState) {
-                this.bot.logger.warn(
-                    this.bot.isMobile,
-                    'SESSION',
-                    `已保存的指纹不可用或不兼容，丢弃保存的 Cookie | shouldUseFingerprint=${shouldUseFingerprint} | savedFingerprintPresent=${!!session.fingerprint} | profileMatch=${profileMatches} | localeMatch=${!!savedFingerprint && fingerprintMatchesLocale(savedFingerprint, this.bot.accountLocale)}`
-                )
             } else {
                 this.bot.logger.info(this.bot.isMobile, 'SESSION', '未找到已保存的浏览器会话，可能需要登录')
             }

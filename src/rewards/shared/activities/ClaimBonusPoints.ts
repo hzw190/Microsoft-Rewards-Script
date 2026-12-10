@@ -25,7 +25,7 @@ export class ClaimBonusPoints extends BaseActivity {
                 this.bot.logger.info(
                     this.bot.isMobile,
                     'CLAIM-BONUS-POINTS',
-                    `Nothing to claim | claimablePoints=0 | pointsGained=0 | 现余额=${oldBalance}`
+                    `没有可领取的积分 | claimablePoints=0 | pointsGained=0 | 现余额=${oldBalance}`
                 )
                 return activityResult('skipped', 'no-claimable-bonus')
             }
@@ -154,7 +154,7 @@ export class ClaimBonusPoints extends BaseActivity {
                     ? 'claim-request-failed'
                     : 'claim-not-confirmed'
             const message =
-                `${confirmed ? 'Completed ClaimBonusPoints' : 'Nothing claimed'}` +
+                `${confirmed ? '领取奖励积分完成' : '没有可领取的积分'}` +
                 ` | status=${response?.status ?? 'unknown'} | acknowledged=${response?.acknowledged ?? false}` +
                 ` | claimableBefore=${before.claimable ?? 'unknown'} | claimableAfter=${after?.claimable ?? 'unknown'}` +
                 ` | previousBalance=${oldBalance} | currentBalance=${newBalance}` +
