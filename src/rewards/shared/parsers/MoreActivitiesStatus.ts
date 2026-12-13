@@ -163,9 +163,12 @@ export function checkMoreActivitiesDom(dom: MoreActivitiesDom): MoreActivitiesCh
         return unknown('更多推广网页缺少有效积分总进度，无法核实完成')
     }
     if (progress.total === 0) {
+        // 0/0 时页面仍可能挂着兑换广告、壁纸或历史已完成卡片，它们自带徽标/完成标记。
+        // 只把“带积分但未完成”的卡片视为与 0 分矛盾；没有积分卡片即视为今日无任务。
+        const scoreCards = dom.cards.filter(card => !card.redeem && (card.points ?? 0) > 0)
         if (
             (progress.value !== null && progress.value !== progress.min) ||
-            dom.cards.some(card => !card.visible || !card.title || card.rewardMarker || card.points !== null)
+            scoreCards.some(card => !card.visible || !card.title)
         ) {
             return unknown('更多推广显示 0/0 分，但卡片或进度标记存在矛盾，无法确认无积分任务')
         }

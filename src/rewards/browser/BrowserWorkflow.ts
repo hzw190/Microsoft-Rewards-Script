@@ -123,6 +123,10 @@ export class BrowserWorkflow implements AccountWorkflow {
 
             // autorun：会话保留到复核结束，设备可能在本轮之后才渲染出新卡片
             if (this.keepSessions) {
+                // 双端网页复核需要移动端会话；本轮未打开时补开一次（复用已保存登录态）
+                if (this.bot.config.workers.doMorePromotions || this.bot.config.workers.doMobileSearch) {
+                    await this.ensureMobileSession(account)
+                }
                 if (this.bot.config.workers.doMorePromotions) {
                     await this.finalWebSweep(account)
                     finalPoints = await this.bot.rewards.getCurrentPoints().catch(() => finalPoints)
@@ -238,6 +242,21 @@ export class BrowserWorkflow implements AccountWorkflow {
         const app = new AppActivityRunner(this.bot)
         const prepared = await app.prepare()
         await app.run(prepared)
+    }
+
+    // autorun 的双端网页复核需要移动端会话；本轮未打开时补开一次，复用已保存登录态
+    private async ensureMobileSession(account: Account): Promise<void> {
+        const page = this.bot.mainMobilePage
+        if (page && !page.isClosed()) return
+        try {
+            await this.bot.sessions.signIn(account, true, false)
+        } catch (error) {
+            this.bot.logger.debug(
+                'main',
+                'BROWSER-MODE',
+                `补开移动端复核会话失败 | 信息=${error instanceof Error ? error.message : String(error)}`
+            )
+        }
     }
 
     // 移动端与桌面端各再跑一次更多推广：设备可能在首轮之后才渲染出新卡片

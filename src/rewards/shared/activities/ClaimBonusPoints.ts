@@ -31,12 +31,14 @@ export class ClaimBonusPoints extends BaseActivity {
             }
 
             if (expectedPoints === null || expectedPoints <= 0) {
-                this.bot.logger.warn(
+                // 可领取积分数读不到时按“无需领取”处理：历史上该账号从未出现可领取项，
+                // 且发送领取请求反而可能计入一次无效操作
+                this.bot.logger.info(
                     this.bot.isMobile,
                     'CLAIM-BONUS-POINTS',
-                    'Claimable bonus points could not be verified; skipping claim request'
+                    '没有可领取的积分 | 可领取积分数未能读取，跳过领取请求'
                 )
-                return activityResult('unconfirmed', 'claimable-bonus-unknown')
+                return activityResult('skipped', 'claimable-bonus-unknown')
             }
 
             this.bot.logger.debug(
