@@ -48,7 +48,7 @@ export class AccountData implements AccountDataSource {
                 this.bot.logger.warn(
                     this.bot.isMobile,
                     'GET-DASHBOARD-DATA',
-                    `Dashboard data fetch failed; retrying | round=${round}/${DASHBOARD_FETCH_ROUNDS} | message=${this.errorMessage(error)}`
+                    `仪表板数据抓取失败，正在重试 | 轮次=${round}/${DASHBOARD_FETCH_ROUNDS} | 信息=${this.errorMessage(error)}`
                 )
                 await delay(DASHBOARD_RETRY_DELAY_MS, undefined, { signal: this.bot.signal })
             }
@@ -80,14 +80,14 @@ export class AccountData implements AccountDataSource {
                 this.bot.logger.warn(
                     this.bot.isMobile,
                     'GET-DASHBOARD-DATA',
-                    `User data source unavailable | via=${via} | path=${new URL(url).pathname}` +
-                        ` | attempt=${index + 1}/${attempts.length} | elapsedMs=${Date.now() - started}` +
-                        ` | remainingMs=${Math.max(0, deadline - Date.now())} | message=${this.errorMessage(error)}`
+                    `用户数据源不可用 | 传输=${via} | 路径=${new URL(url).pathname}` +
+                        ` | 尝试=${index + 1}/${attempts.length} | 已用毫秒=${Date.now() - started}` +
+                        ` | 剩余毫秒=${Math.max(0, deadline - Date.now())} | 信息=${this.errorMessage(error)}`
                 )
             }
         }
 
-        const message = `Rewards user data unavailable | ${failures.join(' | ')}`
+        const message = `奖励用户数据不可用 | ${failures.join(' | ')}`
         if (reportFailure) this.bot.logger.error(this.bot.isMobile, 'GET-DASHBOARD-DATA', message)
         throw new AggregateError(errors, message)
     }
