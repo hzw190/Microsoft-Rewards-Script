@@ -637,25 +637,31 @@ test('a no-task desktop punchcard log does not hide an earlier mobile failure', 
 test('the real Node Load entry honors autorun flags without modifying config.json', () => {
     const root = path.resolve(__dirname, '../..')
     const config = path.join(root, 'config.json')
-    const before = fs.readFileSync(config)
-    const child = spawnSync(
-        process.execPath,
-        [
-            '-e',
-            'const c=require("./dist/config/Load").loadConfig(); console.log(JSON.stringify({headless:c.headless,workers:c.workers}));'
-        ],
-        {
-            cwd: root,
-            encoding: 'utf8',
-            env: { ...process.env, REWARDS_AUTORUN: '1', REWARDS_AUTORUN_WORKERS: '["doReadToEarn"]' }
-        }
-    )
-    assert.equal(child.status, 0, child.stderr)
-    const result = JSON.parse(child.stdout)
-    assert.equal(result.headless, true)
-    assert.equal(result.workers.doDailySet, false)
-    assert.equal(result.workers.doReadToEarn, true)
-    assert.deepEqual(fs.readFileSync(config), before)
+    const created = !fs.existsSync(config)
+    if (created) fs.copyFileSync(path.join(root, 'config.example.json'), config)
+    try {
+        const before = fs.readFileSync(config)
+        const child = spawnSync(
+            process.execPath,
+            [
+                '-e',
+                'const c=require("./dist/config/Load").loadConfig(); console.log(JSON.stringify({headless:c.headless,workers:c.workers}));'
+            ],
+            {
+                cwd: root,
+                encoding: 'utf8',
+                env: { ...process.env, REWARDS_AUTORUN: '1', REWARDS_AUTORUN_WORKERS: '["doReadToEarn"]' }
+            }
+        )
+        assert.equal(child.status, 0, child.stderr)
+        const result = JSON.parse(child.stdout)
+        assert.equal(result.headless, true)
+        assert.equal(result.workers.doDailySet, false)
+        assert.equal(result.workers.doReadToEarn, true)
+        assert.deepEqual(fs.readFileSync(config), before)
+    } finally {
+        if (created) fs.rmSync(config, { force: true })
+    }
 })
 
 test('importing the bot for read-only verification does not start rewards or open a browser', () => {

@@ -13,8 +13,7 @@ export default defineConfig(
             'sessions/**',
             '.automation/**',
             'work/**',
-            '.zcode/**',
-            'scripts/tests/legacy-v4/**'
+            '.zcode/**'
         ]
     },
 
