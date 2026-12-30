@@ -54,24 +54,14 @@ Add another numbered account block for each account. Passwords are optional for
 passwordless accounts. See [env.example](env.example) for account variables and
 [Setup and usage](docs/usage.md#accounts-and-sessions) for login options.
 
-## Daily runs without a GUI
+## Windows scheduled tasks
 
-This checkout has no desktop window. Runs are driven by `scripts/autorun`
-(Windows Task Scheduler entries `MicrosoftRewardsDaily` / `MicrosoftRewardsCatchUp`)
-or by invoking the same runner by hand:
-
-```sh
-scripts\autorun\Launch-Hidden.vbs             # today's run with retries and push report
-scripts\autorun\Launch-Hidden.vbs -RepairNotice  # rebuild the report and re-send the push
-scripts\autorun\Launch-Hidden.vbs -Force      # archive today's ledger and run again
-scripts\autorun\Launch-Hidden.vbs -CatchUp    # recovery pass only
-scripts\autorun\Launch-Hidden.vbs -CheckOnly  # verify dependencies without running
-```
-
-The runner sets `REWARDS_AUTORUN=1` and a worker subset for every attempt; keep
-those variables unset when invoking `pnpm start` by hand. `REWARDS_CONTROL_EVENTS`
-must stay unset for scheduled runs - it replaces the text log lines with JSON
-events and the push-report parser only understands the text format.
+No desktop window is included. The Windows Task Scheduler tasks
+(`MicrosoftRewardsDaily`, `MicrosoftRewardsCatchUp`) are installed with
+`scripts\autorun\Run-Daily.ps1 -Install`. See
+[Setup and usage → Windows scheduled tasks](docs/usage.md#windows-scheduled-tasks)
+for the task schedule, manual runner commands, Node.js path configuration and
+ServerChan push setup.
 
 ## Modes and settings
 

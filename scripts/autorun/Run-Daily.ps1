@@ -8,7 +8,6 @@ $LogRoot = Join-Path $Automation 'logs'
 $ReportRoot = Join-Path $Automation 'reports'
 $StateRoot = Join-Path $Automation 'states'
 $SecretPath = Join-Path $MainAutomation 'serverchan.key'
-$Node = 'E:\Program Files\nodejs\node.exe'
 $Parser = Join-Path $PSScriptRoot 'report.cjs'
 $Utf8 = [Text.UTF8Encoding]::new($true, $true)
 $ChinaZone = [TimeZoneInfo]::FindSystemTimeZoneById('China Standard Time')
@@ -16,6 +15,21 @@ $ChinaZone = [TimeZoneInfo]::FindSystemTimeZoneById('China Standard Time')
 function Get-ChinaNow { return [TimeZoneInfo]::ConvertTimeFromUtc([DateTime]::UtcNow, $ChinaZone) }
 function Get-RepairStamp { return (Get-ChinaNow).ToString('yyyyMMdd-HHmmss') + '-' + [Guid]::NewGuid().ToString('N').Substring(0,8) }
 function Read-Json([string]$Path) { return ([IO.File]::ReadAllText($Path, [Text.Encoding]::UTF8) | ConvertFrom-Json) }
+function Resolve-NodePath {
+    $configPath = Join-Path $MainAutomation 'runner.json'
+    if (Test-Path -LiteralPath $configPath) {
+        $config = Read-Json $configPath
+        if ($config.PSObject.Properties['nodePath'] -and -not [string]::IsNullOrWhiteSpace([string]$config.nodePath)) {
+            $configured = [string]$config.nodePath
+            if (Test-Path -LiteralPath $configured -PathType Leaf) { return (Resolve-Path -LiteralPath $configured).Path }
+            throw "找不到 Node.js 可执行文件（runner.json 配置）：$configured"
+        }
+    }
+    $command = Get-Command node.exe -CommandType Application -ErrorAction SilentlyContinue | Select-Object -First 1
+    if (-not $command) { $command = Get-Command node -CommandType Application -ErrorAction SilentlyContinue | Select-Object -First 1 }
+    if ($command -and $command.Path) { return $command.Path }
+    throw '找不到 Node.js：请把 node 加入 PATH，或在 .automation/runner.json 中设置 nodePath。'
+}
 function Write-JsonAtomic([string]$Path, $Value) {
     $temporary = $Path + '.' + [Guid]::NewGuid().ToString('N') + '.tmp'
     try {
@@ -166,6 +180,7 @@ function Send-PendingNotice($State) {
 }
 
 if ($CheckOnly) {
+    $Node = Resolve-NodePath
     foreach ($path in @($Node, $Parser, (Join-Path $Root 'dist\index.js'), (Join-Path $Root 'config.json'))) {
         if (-not (Test-Path -LiteralPath $path)) { throw "找不到运行依赖：$path" }
     }
@@ -210,6 +225,7 @@ if ($RemindersOnly -and ($RepairNotice -or $Force)) {
 
 $day = (Get-ChinaNow).ToString('yyyy-MM-dd')
 if (-not $TestRun -and -not $RemindersOnly -and -not $RepairNotice -and (Get-ChinaNow).TimeOfDay -lt [TimeSpan]::FromMinutes(22 * 60)) { exit 0 }
+$Node = Resolve-NodePath
 New-Item -ItemType Directory -Path $MainAutomation, $Automation, $LogRoot, $ReportRoot, $StateRoot -Force | Out-Null
 try { $lock = [IO.File]::Open((Join-Path $MainAutomation 'runner.lock'), [IO.FileMode]::OpenOrCreate, [IO.FileAccess]::ReadWrite, [IO.FileShare]::None) }
 catch [IO.IOException] { exit 0 }

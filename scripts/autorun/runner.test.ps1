@@ -1,7 +1,10 @@
 ﻿$ErrorActionPreference = 'Stop'
 $Source = $PSScriptRoot
 $Sandbox = Join-Path ([IO.Path]::GetTempPath()) ('RewardsAutorunAudit-' + [Guid]::NewGuid().ToString('N'))
-$Node = 'E:\Program Files\nodejs\node.exe'
+$nodeCommand = Get-Command node.exe -CommandType Application -ErrorAction SilentlyContinue | Select-Object -First 1
+if (-not $nodeCommand) { $nodeCommand = Get-Command node -CommandType Application -ErrorAction SilentlyContinue | Select-Object -First 1 }
+if (-not $nodeCommand) { throw 'Node.js executable not found on PATH.' }
+$Node = $nodeCommand.Path
 $WindowsPowerShell = Join-Path $env:WINDIR 'System32\WindowsPowerShell\v1.0\powershell.exe'
 $Utf8Bom = [Text.UTF8Encoding]::new($true)
 $Day = [TimeZoneInfo]::ConvertTimeFromUtc([DateTime]::UtcNow,[TimeZoneInfo]::FindSystemTimeZoneById('China Standard Time')).ToString('yyyy-MM-dd')

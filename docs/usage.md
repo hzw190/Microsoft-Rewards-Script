@@ -5,6 +5,7 @@
 ## Contents
 
 - [Quick setup](#local-setup): local Node.js, [Nix](#nix) or [Docker](#docker).
+- [Windows scheduled tasks](#windows-scheduled-tasks): silent scheduled runs, retries and push reports.
 - [Account setup and login sessions](#accounts-and-sessions).
 - [Configuration examples](#configuration-examples) and [settings reference](#settings-reference).
 - [Commands](#commands) and [updating/troubleshooting](#updating-and-troubleshooting).
@@ -98,6 +99,36 @@ image: ghcr.io/thenetsky/microsoft-rewards-script:5
 ```
 
 Then use `docker compose pull` and `docker compose up -d`. Pin an exact `5.x.y`
+
+## Windows scheduled tasks
+
+`scripts/autorun` contains the Windows Task Scheduler integration. It runs in the background without a visible window and keeps state, logs, reports and secrets in the ignored `.automation/` directory.
+
+Install or refresh the tasks from PowerShell:
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts\autorun\Run-Daily.ps1 -Install
+```
+
+| Task                      | Schedule                                             | Purpose                                                                                             |
+| ------------------------- | ---------------------------------------------------- | --------------------------------------------------------------------------------------------------- |
+| `MicrosoftRewardsDaily`   | Daily 22:00–22:30 China Standard Time (random delay) | Runs the enabled workers, retries unfinished categories up to 3 attempts and sends the push report. |
+| `MicrosoftRewardsCatchUp` | 23:05, 23:15, 23:25 and at logon (+2 minutes)        | Recovers missed, failed or unpushed runs; reward jobs only run after 22:00.                         |
+
+- The scheduled action starts `scripts/autorun/Launch-Hidden.vbs`, which runs `Run-Daily.ps1` and `node dist/index.js` with `REWARDS_AUTORUN=1`, a worker subset and `TZ=Asia/Shanghai`.
+- `Run-Daily.ps1` finds `node.exe` on `PATH`. To use a different executable, create `.automation/runner.json` (ignored by Git):
+
+```json
+{ "nodePath": "C:\\Program Files\\nodejs\\node.exe" }
+```
+
+- **Notifications:** the summary push uses a ServerChan SendKey in `.automation/serverchan.key` (one line starting with `SCT`; never commit it). If the key is missing or invalid, no message is sent; failed pushes are retried by the catch-up task up to 3 times. The optional Rewards desktop app task reminder uses the same key. Rebuild the notice and reset its push state after changing the key with `scripts\autorun\Launch-Hidden.vbs -RepairNotice`.
+- **Manual entry points:**
+    - `scripts\autorun\Launch-Hidden.vbs [ -CatchUp | -RepairNotice | -Force | -CheckOnly ]` runs the same hidden runner. `-Force` archives today's ledger and reruns only after 22:00; `-CheckOnly` verifies Node.js, `dist/index.js` and `config.json` without running rewards or pushing.
+    - `powershell -NoProfile -ExecutionPolicy Bypass -File scripts\autorun\Run-Daily.ps1 -TestRun` runs one full test pass in `.automation/manual-tests/` without changing today's formal ledger (the test record is still pushed when a key is configured).
+    - `-RemindersOnly` checks the Rewards desktop app weekly task and only pushes when an unlocked task is still incomplete.
+- Do not set `REWARDS_CONTROL_EVENTS=1` for scheduled runs: it replaces text log lines with JSON events and the push-report parser only reads text lines.
+- Keep `REWARDS_AUTORUN` unset when running `pnpm start` by hand.
 
 ## Accounts and sessions
 
