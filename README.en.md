@@ -22,21 +22,21 @@ Run Microsoft Rewards tasks in Chromium, reuse saved sign-ins across multiple ac
 
 ## What it can do
 
-### 🎁 Bing Wallpaper · Daily first-search bonus
+| Task                                              | What it does                                                                                                                                                                                                                                                |
+| ------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Daily Set**                                     | Checks today's set, handles unfinished activities, and verifies completion.                                                                                                                                                                                 |
+| **Punch Cards**                                   | Checks available cards and progress on their subtasks. Claiming card rewards has a separate switch.                                                                                                                                                         |
+| **App promotions**                                | Checks and handles Bing app promotions currently available to the account.                                                                                                                                                                                  |
+| **Bing app check-in streak**                      | Checks existing check-in progress and skips the task if today's check-in is complete.                                                                                                                                                                       |
+| **Read to Earn**                                  | Handles available reading activities in the Bing app and verifies points progress.                                                                                                                                                                          |
+| **Desktop Bing search**                           | Handles today's remaining desktop searches based on the account's desktop search points progress.                                                                                                                                                           |
+| **Mobile Bing search**                            | Handles today's remaining mobile searches based on the account's mobile search points progress.                                                                                                                                                             |
+| **Explore on Bing**                               | Handles exploration activities currently available to the account and verifies completion.                                                                                                                                                                  |
+| **Additional activities and claimable points**    | Checks available additional activities and attempts to claim points when available.                                                                                                                                                                         |
+| **Microsoft Rewards desktop app exclusive tasks** | Handles unlocked weekly search tasks and verifies completion. Windows reminders can flag tasks that still need attention. On by default. Configure `workers.doRewardsAppSearchBonus`.                                                                       |
+| **Bing Wallpaper desktop app exclusive task**     | Checks the daily first-search bonus, skips it if it has already been earned, and verifies progress or points afterward. The offer often shows **30 points**. Check your account for the actual amount. Off by default. Enable `workers.doDailySearchBonus`. |
 
-**Desktop exclusive · Off by default.** Checks for the Wallpaper widget offer, skips it when already earned, and verifies progress or points after running. The offer often shows **30 points**. Check your account for the actual amount. Enable `workers.doDailySearchBonus`.
-
-### 🗓️ Microsoft Rewards desktop app · Weekly exclusive tasks
-
-**Desktop exclusive · On by default.** Processes unlocked search tasks and verifies their completion. Windows reminders can flag work that still needs attention. Configure `workers.doRewardsAppSearchBonus`.
-
-### 🔎 Everyday activities
-
-Runs desktop and mobile Bing searches, Daily Set, Explore on Bing, additional promotions, and punch cards. Available bonus points can be claimed automatically, and punch-card claims have a separate switch.
-
-### 📱 Bing app activities
-
-Supports Daily Check-In, Read to Earn, and other eligible app promotions. Check-in examines existing progress before submitting so a completed activity can be skipped.
+**The last two rows are desktop app exclusive tasks added in this project.**
 
 ### 👥 Multiple accounts and sessions
 
