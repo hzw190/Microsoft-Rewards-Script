@@ -4,7 +4,6 @@ export const defaultConfig: Config = {
     sessionPath: 'sessions',
     headless: false,
     clusters: 1,
-    rewardsMode: 'browser',
     errorDiagnostics: false,
     ensureStreakProtection: true,
     autoClaimPunchcardRewards: false,
@@ -45,7 +44,7 @@ export const defaultConfig: Config = {
         searchDelay: { min: '30sec', max: '1min' },
         readDelay: { min: '30sec', max: '1min' }
     },
-    experimental: { blockMedia: false, edgeBrowsing: false, browserSearchApiReport: false },
+    experimental: { blockMedia: false, browserSearchApiReport: false },
     debugLogs: false,
     consoleLogFilter: {
         enabled: false,

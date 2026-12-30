@@ -11,7 +11,6 @@ import { VisualSearch } from '../visual/VisualSearch'
 import { DailyCheckIn } from '../../app/actions/DailyCheckIn'
 import { AppReward } from '../../app/actions/AppReward'
 import { AppPromotions } from '../../app/actions/AppPromotions'
-import { EdgeBrowsing } from '../edge/EdgeBrowsing'
 import { DailySearchBonus } from '../../browser/actions/DailySearchBonus'
 import { RewardsAppSearchBonus } from '../../browser/actions/RewardsAppSearchBonus'
 import { runTaskWithDelay } from '../TaskPacing'
@@ -77,10 +76,6 @@ export default class Activities {
 
     runVisualSearch(data: RewardsState) {
         return runTaskWithDelay(this.bot, () => new VisualSearch(this.bot).run(data), 'visual-search')
-    }
-
-    runEdgeBrowsing(data: RewardsState, signal?: AbortSignal, onActivated?: () => void) {
-        return withActivityBalance(this.bot, () => new EdgeBrowsing(this.bot).run(data, signal, onActivated))
     }
 
     dailySearchBonus() {

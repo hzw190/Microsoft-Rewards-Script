@@ -1,4 +1,4 @@
-import type { ActivityResult } from '../rewards/types/ActivityResult'
+import type { ActivityResult } from '../rewards/shared/ActivityResult'
 
 export { sanitizeLogMessage, sanitizeLogData } from '../../scripts/lib/logging.cjs'
 

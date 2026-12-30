@@ -2,7 +2,6 @@ export interface Config {
     sessionPath: string
     headless: boolean
     clusters: number
-    rewardsMode: RewardsMode
     errorDiagnostics: boolean
     ensureStreakProtection: boolean
     autoClaimPunchcardRewards: boolean
@@ -21,8 +20,6 @@ export interface Config {
     consoleLogFilter: LogFilter
     webhook: ConfigWebhook
 }
-
-export type RewardsMode = 'api' | 'browser'
 
 export type QueryEngine = 'google' | 'wikipedia' | 'wikirandom' | 'hackernews' | 'reddit' | 'local'
 
@@ -51,7 +48,6 @@ export interface ConfigDelay {
 
 export interface ConfigExperimental {
     blockMedia: boolean
-    edgeBrowsing: boolean
     browserSearchApiReport: boolean
 }
 

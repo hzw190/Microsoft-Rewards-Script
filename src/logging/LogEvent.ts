@@ -1,5 +1,5 @@
-import type { ActivityResult } from '../rewards/types/ActivityResult'
-import { sanitizeLogMessage, sanitizeLogData } from './LogMessage'
+import type { ActivityResult } from '../rewards/shared/ActivityResult'
+import { sanitizeLogMessage } from './LogMessage'
 import type { CompletionCategory, AccountCompletion, RunCompletion } from '../rewards/shared/ActivityCompletion'
 import { resolveLogColor, type LogColor } from './LogStyle'
 import { formatLogLine, writeConsoleLog } from '../../scripts/lib/logging.cjs'
@@ -84,22 +84,6 @@ export interface LogEvent {
     data?: DomainEvent
 }
 
-export function emitControlEvent(event: LogEvent): boolean {
-    if (process.env.REWARDS_CONTROL_EVENTS !== '1') return false
-    const data = event.data ? sanitizeLogData(event.data) : undefined
-    console.log(
-        '__REWARDS_EVENT__ ' +
-            JSON.stringify({
-                version: 2,
-                runId: process.env.REWARDS_RUN_ID,
-                ...event,
-                message: sanitizeLogMessage(event.message),
-                data
-            })
-    )
-    return true
-}
-
 export function logSystemMessage(level: LogEvent['level'], title: string, message: string): void {
     const event: LogEvent = {
         ts: new Date().toISOString(),
@@ -110,7 +94,7 @@ export function logSystemMessage(level: LogEvent['level'], title: string, messag
         title,
         message: sanitizeLogMessage(message)
     }
-    if (!emitControlEvent(event)) writeConsoleLog(level, formatLogLine(event))
+    writeConsoleLog(level, formatLogLine(event))
 }
 
 export function logConfigWarning(message: string): void {

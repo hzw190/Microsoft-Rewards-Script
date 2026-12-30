@@ -1,5 +1,5 @@
 import type { Config } from '../config/Config'
-import type { ActivityResult } from '../rewards/types/ActivityResult'
+import type { ActivityResult } from '../rewards/shared/ActivityResult'
 import type { RewardsState } from '../rewards/types/RewardsState'
 import { activityLabel, activityReason } from '../logging/LogMessage'
 import { activityKey } from '../rewards/shared/ActivityCompletion'

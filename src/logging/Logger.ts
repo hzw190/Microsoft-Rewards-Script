@@ -3,7 +3,7 @@ import { sendNotifications } from './Notifications'
 import type { BotContext } from '../core/BotContext'
 import { errorDiagnostic } from '../util/ErrorDiagnostic'
 import type { LogFilter } from '../config/Config'
-import { emitControlEvent, type DomainEvent } from './LogEvent'
+import type { DomainEvent } from './LogEvent'
 import { sanitizeLogMessage } from './LogMessage'
 import { resolveLogColor, type LogColor } from './LogStyle'
 import { formatLogLine, writeConsoleLog } from '../../scripts/lib/logging.cjs'
@@ -111,18 +111,7 @@ export class Logger {
         const webhookAllowed = this.passesFilter(config.webhook.webhookLogFilter, level, cleanMsg)
         const logColor = resolveLogColor(level, data, color)
 
-        const machineChannel = emitControlEvent({
-            ts: now,
-            user: userName,
-            platform: platformText(isMobile),
-            level,
-            title,
-            message: formatted,
-            consoleAllowed,
-            color: logColor,
-            data
-        })
-        if (consoleAllowed && !machineChannel) {
+        if (consoleAllowed) {
             writeConsoleLog(level, cleanMsg, logColor)
         }
 

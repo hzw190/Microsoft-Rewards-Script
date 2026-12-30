@@ -1,7 +1,7 @@
 import { activityFailure, activityResult } from '../../shared/ActivityResult'
 import { observeActivityBalance } from '../../shared/ActivityBalance'
 import { BaseActivity } from '../../shared/activities/BaseActivity'
-import type { ActivityResult } from '../../types/ActivityResult'
+import type { ActivityResult } from '../../shared/ActivityResult'
 import { DailySearchBonusClient } from '../search/DailySearchBonusClient'
 
 const LOG_TAG = 'DAILY-SEARCH-BONUS'

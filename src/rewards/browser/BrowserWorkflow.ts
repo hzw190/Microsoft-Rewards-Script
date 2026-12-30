@@ -7,7 +7,6 @@ import { AppActivityRunner } from '../app/AppActivityRunner'
 import { createBrowserPlan, type BrowserPlan } from './BrowserPlan'
 import { executionContext } from '../../core/ExecutionContext'
 import { markConfirmedBrowserOffers } from './BrowserTaskPass'
-import { EdgeTask } from '../shared/edge/EdgeTask'
 import { BrowserSearchApiReport } from './search/BrowserSearchApiReport'
 import { verifyAutorunTasks } from '../AutorunVerification'
 import { URLs } from '../../constants/urls'
@@ -19,13 +18,10 @@ interface MobileResult {
 
 export class BrowserWorkflow implements AccountWorkflow {
     private readonly confirmed = new Set<string>()
-    private readonly edgeBrowsing: EdgeTask
     // autorun 需要在收尾阶段继续用浏览器做网页复核，因此把会话保留到最后
     private keepSessions = false
 
-    constructor(private readonly bot: BotContext) {
-        this.edgeBrowsing = new EdgeTask(bot)
-    }
+    constructor(private readonly bot: BotContext) {}
 
     async run(account: Account, initialData: RewardsState): Promise<AccountRunResult> {
         this.keepSessions = process.env.REWARDS_AUTORUN === '1'
@@ -56,7 +52,6 @@ export class BrowserWorkflow implements AccountWorkflow {
                     locale: this.bot.accountLocale.locale
                 }
             )
-            this.edgeBrowsing.start(initialData)
             const taskData = await this.runWebTasks(initialData)
             const plan = await this.plan(taskData)
             this.bot.logger.debug(
@@ -93,28 +88,19 @@ export class BrowserWorkflow implements AccountWorkflow {
                 const failed = results.find(result => result.status === 'rejected')
                 if (failed?.status === 'rejected') throw failed.reason
                 finalPoints = await this.finishBalance()
-                if (this.edgeBrowsing.running) {
-                    await this.edgeBrowsing.wait()
-                    finalPoints = await this.finishBalance()
-                }
                 if (!this.keepSessions) await this.bot.sessions.closePlatform(account, false)
             } else {
                 await runDesktop()
                 const afterDesktop = await this.finishPhase()
                 const mobilePlan = await this.plan(afterDesktop)
                 finalPoints = afterDesktop.dashboard.userStatus.availablePoints
-                if (!mobilePlan.needsMobileSession) {
-                    if (this.edgeBrowsing.running || apiReportPoints !== undefined) {
-                        await this.edgeBrowsing.wait()
-                        finalPoints = await this.finishBalance()
-                    }
+                if (!mobilePlan.needsMobileSession && apiReportPoints !== undefined) {
+                    finalPoints = await this.finishBalance()
                 }
-                await this.edgeBrowsing.desktopReleased()
                 if (!this.keepSessions) await this.bot.sessions.closePlatform(account, false)
 
                 if (mobilePlan.needsMobileSession) {
                     mobile = await this.runMobile(account, mobilePlan, afterDesktop, async () => {
-                        await this.edgeBrowsing.wait()
                         finalPoints = await this.finishBalance()
                     })
                 } else {
@@ -191,11 +177,7 @@ export class BrowserWorkflow implements AccountWorkflow {
             )
             return { initialPoints, collectedPoints }
         } finally {
-            try {
-                if (!this.bot.signal.aborted) await apiSearchReport.run(account)
-            } finally {
-                await this.edgeBrowsing.cancel()
-            }
+            if (!this.bot.signal.aborted) await apiSearchReport.run(account)
         }
     }
 

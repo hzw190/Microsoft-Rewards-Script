@@ -1,6 +1,6 @@
 import type { Account } from '../../../core/Account'
 import { executionContext } from '../../../core/ExecutionContext'
-import { BingSearchApi } from '../../api/search/BingSearchApi'
+import { BingSearchApi } from './BingSearchApi'
 import { activityResult, type ActivityResult } from '../../shared/ActivityResult'
 import { BaseActivity } from '../../shared/activities/BaseActivity'
 import { creditedPoints, findPointOffer } from '../../shared/PointAccounting'
@@ -15,12 +15,7 @@ export class BrowserSearchApiReport extends BaseActivity {
     private attempted = false
 
     run(account: Account): Promise<number | null | undefined> {
-        if (
-            this.attempted ||
-            this.bot.config.rewardsMode !== 'browser' ||
-            !this.bot.config.experimental.browserSearchApiReport
-        )
-            return Promise.resolve(undefined)
+        if (this.attempted || !this.bot.config.experimental.browserSearchApiReport) return Promise.resolve(undefined)
         this.attempted = true
         return executionContext.run({ account, isMobile: false }, () => this.report(account))
     }

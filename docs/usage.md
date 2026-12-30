@@ -1,10 +1,10 @@
 # Setup and usage
 
-[Overview](../README.md) · [Control API](control-api.md)
+[Overview](../README.md)
 
 ## Contents
 
-- [Quick setup](#local-setup): local Node.js, [Nix](#nix) or [Docker](#docker).
+- [Quick setup](#local-setup): local Node.js setup.
 - [Windows scheduled tasks](#windows-scheduled-tasks): silent scheduled runs, retries and push reports.
 - [Account setup and login sessions](#accounts-and-sessions).
 - [Configuration examples](#configuration-examples) and [settings reference](#settings-reference).
@@ -42,64 +42,6 @@ pnpm start
 - Linux dependency install: `pnpm exec patchright install --with-deps chromium`.
 - A visible browser needs a graphical desktop. Linux without a display runs headlessly.
 
-### Nix
-
-Enable Nix flakes and run commands from the project directory.
-
-1. Copy `env.example` to `.env` and add your accounts.
-2. Keep your existing `config.json`, or use a [configuration example](#configuration-examples) below.
-3. Run the launcher; a separate Node.js installation is unnecessary.
-
-| Command                                                                 | Starts                                  |
-| ----------------------------------------------------------------------- | --------------------------------------- |
-| `bash scripts/nix/run.sh`                                               | Rewards bot, using the configured mode. |
-| `bash scripts/nix/run.sh api`                                           | Control API.                            |
-| `bash scripts/nix/run.sh manual-login user@example.com --platform both` | Interactive sign-in.                    |
-
-The launcher installs pinned dependencies and Chromium, then builds. It supplies Chromium libraries on Linux; macOS uses the native runtime.
-
-## Docker
-
-1. Copy `env.example` to `.env` and add your accounts.
-2. Edit the existing service in `compose.yaml`.
-3. Start it:
-
-```bash
-docker compose up -d --build
-docker compose logs -f
-```
-
-| Option in Compose `environment` | Example            | Meaning                                                |
-| ------------------------------- | ------------------ | ------------------------------------------------------ |
-| `TZ`                            | `Europe/Amsterdam` | Scheduler timezone.                                    |
-| `CRON_SCHEDULE`                 | `0 7 * * *`        | Run daily at 07:00.                                    |
-| `RUN_ON_START`                  | `false`            | Run immediately when the container starts.             |
-| `SKIP_RANDOM_SLEEP`             | `false`            | Skip the random delay before scheduled runs when true. |
-| `MIN_SLEEP_MINUTES`             | `5` (default)      | Minimum scheduled-run delay.                           |
-| `MAX_SLEEP_MINUTES`             | `50` (default)     | Maximum scheduled-run delay.                           |
-| `STUCK_PROCESS_TIMEOUT_HOURS`   | `8` (default)      | Timeout for an existing process.                       |
-| `CONFIG_REWARDS_MODE`           | `browser`          | Rewards task transport: `browser` or `api`.            |
-| `API_MODE`                      | `true`             | Enable the Control API alongside the scheduler.        |
-| `CONFIG_AUTO_SYNC`              | `true`             | Add missing config defaults at startup.                |
-
-- Docker runs headlessly in both rewards modes.
-- Settings live at **`config/config.json` on the host**.
-- First startup creates that file from built-in defaults.
-- To reuse a local config, place it at `config/config.json` before starting.
-- Keep the supplied `config`, `sessions` and `diagnostics` volume mounts.
-- Saved schedules override `CRON_SCHEDULE`; see [API scheduling](control-api.md#scheduling).
-- For manual API-only runs, disable the saved schedule, set `RUN_ON_START=false` and clear `CRON_SCHEDULE`.
-
-Connect a dashboard using the [Docker API setup](control-api.md#docker).
-
-To use a published v5 image, replace the service's `build:` block and `image:` with:
-
-```yaml
-image: ghcr.io/thenetsky/microsoft-rewards-script:5
-```
-
-Then use `docker compose pull` and `docker compose up -d`. Pin an exact `5.x.y`
-
 ## Windows scheduled tasks
 
 `scripts/autorun` contains the Windows Task Scheduler integration. It runs in the background without a visible window and keeps state, logs, reports and secrets in the ignored `.automation/` directory.
@@ -127,7 +69,6 @@ powershell -NoProfile -ExecutionPolicy Bypass -File scripts\autorun\Run-Daily.ps
     - `scripts\autorun\Launch-Hidden.vbs [ -CatchUp | -RepairNotice | -Force | -CheckOnly ]` runs the same hidden runner. `-Force` archives today's ledger and reruns only after 22:00; `-CheckOnly` verifies Node.js, `dist/index.js` and `config.json` without running rewards or pushing.
     - `powershell -NoProfile -ExecutionPolicy Bypass -File scripts\autorun\Run-Daily.ps1 -TestRun` runs one full test pass in `.automation/manual-tests/` without changing today's formal ledger (the test record is still pushed when a key is configured).
     - `-RemindersOnly` checks the Rewards desktop app weekly task and only pushes when an unlocked task is still incomplete.
-- Do not set `REWARDS_CONTROL_EVENTS=1` for scheduled runs: it replaces text log lines with JSON events and the push-report parser only reads text lines.
 - Keep `REWARDS_AUTORUN` unset when running `pnpm start` by hand.
 
 ## Accounts and sessions
@@ -173,12 +114,10 @@ Replace `N` with the account slot number.
 - `auto` caches the Microsoft profile country once available.
 - Browser language applies to new tabs, popups and manual sessions; site language settings can take precedence.
 - Query language is separate: `useAccountLocale=true` derives it from the account country.
-- The browser supplies the rewards runtime timezone; Docker scheduling uses `TZ`.
+- The browser supplies the rewards runtime timezone.
 - HTTP, HTTPS and unauthenticated SOCKS proxies are supported.
 
 ### Sign in without reward tasks
-
-**Through the API:** [Regenerate sessions](control-api.md#regenerate-sessions) for all accounts or one slot.
 
 **On a graphical desktop:**
 
@@ -199,8 +138,7 @@ pnpm run manual-login -- user@example.com --platform both --fresh
 
 - Failed verification or cancellation preserves existing saved sessions.
 - Automated runs reuse compatible sessions and sign in again when needed.
-- API-mode browsers close before reward tasks run.
-- Background API/Docker jobs cannot prompt for email codes through stdin; use manual login for that interaction.
+- Background jobs cannot prompt for email codes through stdin; use manual login for that interaction.
 - Stop active runs before deleting sessions.
 
 ## Configuration examples
@@ -213,22 +151,7 @@ For a new `config.json`, a snippet can be the whole starting file. Missing setti
 
 ```json
 {
-    "rewardsMode": "browser",
     "headless": false,
-    "clusters": 1,
-    "searchSettings": {
-        "parallelSearching": false,
-        "maxSearchOnBingAttempts": 3
-    }
-}
-```
-
-### API, sequential sessions
-
-```json
-{
-    "rewardsMode": "api",
-    "headless": true,
     "clusters": 1,
     "searchSettings": {
         "parallelSearching": false,
@@ -263,15 +186,12 @@ Disables regular, bonus and Explore search workers, Visual Search and optional s
         "searchOnBing": false
     },
     "experimental": {
-        "edgeBrowsing": false,
         "browserSearchApiReport": false
     }
 }
 ```
 
 ### Longer pauses
-
-Combine with either rewards mode.
 
 ```json
 {
@@ -286,7 +206,7 @@ Combine with either rewards mode.
 
 ## Settings reference
 
-Defaults below come from the built-in configuration. Environment columns work in `.env` or Compose `environment:`.
+Defaults below come from the built-in configuration. Environment columns work in `.env` or the process environment.
 
 - Edit `config.json`; changes apply to the **next run**.
 - Durations accept strings such as `"30sec"` or numbers in milliseconds.
@@ -297,7 +217,6 @@ Defaults below come from the built-in configuration. Environment columns work in
 
 | Setting                     | Default       | Purpose                                                   | Environment override                                    |
 | --------------------------- | ------------- | --------------------------------------------------------- | ------------------------------------------------------- |
-| `rewardsMode`               | `"browser"`   | Rendered controls or `"api"` HTTP tasks.                  | `CONFIG_REWARDS_MODE`                                   |
 | `sessionPath`               | `"sessions"`  | Saved-session directory.                                  | -                                                       |
 | `headless`                  | `false`       | Hide the browser window.                                  | `CONFIG_HEADLESS`                                       |
 | `clusters`                  | `1`           | Concurrent accounts; positive whole number.               | `CONFIG_CLUSTERS`                                       |
@@ -312,7 +231,7 @@ Defaults below come from the built-in configuration. Environment columns work in
 | `debugLogs`                 | `false`       | Extra diagnostic output.                                  | `CONFIG_DEBUG_LOGS`                                     |
 | `errorDiagnostics`          | `false`       | Save available sanitized diagnostics.                     | `CONFIG_ERROR_DIAGNOSTICS`                              |
 
-Streak protection is checked once per account over the API in both modes. If it cannot be enabled
+Streak protection is checked once per account over the API. If it cannot be enabled
 or verified, including when no protection days remain, a warning is recorded and other tasks continue.
 
 **Task pacing**
@@ -420,14 +339,12 @@ Set experiment fields inside `experimental`; all default to `false`.
 | Setting                  | Behavior                                                                                             | Environment override                            |
 | ------------------------ | ---------------------------------------------------------------------------------------------------- | ----------------------------------------------- |
 | `blockMedia`             | Block browser image/video/audio requests.                                                            | `CONFIG_EXPERIMENTAL_BLOCK_MEDIA`               |
-| `edgeBrowsing`           | Run the background Edge API worker in either rewards mode.                                           | `CONFIG_EXPERIMENTAL_EDGE_BROWSING`             |
 | `browserSearchApiReport` | Check today's Bing Search Streak; send one desktop API search/report if completion is not confirmed. | `CONFIG_EXPERIMENTAL_BROWSER_SEARCH_API_REPORT` |
 
 - The report runs after the desktop search phase, including full quotas or a disabled desktop search worker.
 - A fresh Bing Search Streak check skips today's completed streak, including after a restart.
   Otherwise, at most one request is sent. Verification does not resubmit it.
 - Cancelled/deferred accounts stop without more work.
-- API rewards mode ignores this experiment.
 
 Inside `proxy`:
 
@@ -438,7 +355,7 @@ Inside `proxy`:
 
 ### Logs and notifications
 
-Completed Bing Search, Daily Set, Edge Browsing, Bing App, and Visual Search streaks produce green completion logs.
+Completed Bing Search, Daily Set, Bing App, and Visual Search streaks produce green completion logs.
 When Rewards supplies the cycle count, the message includes `streak=4/7` (completed days / total days).
 The same completion is not repeated on every snapshot poll; logging resets for each account run.
 Browser mode refreshes streaks before closing its active browser. Unavailable or incomplete streaks are not logged as completed.
@@ -453,7 +370,6 @@ Browser mode refreshes streaks before closing its active browser. Unavailable or
 - Green logs show confirmed completions or verified credit.
 - Read to Earn shows each verified credit; pending checks are informational.
 - Missing point evidence shows `unknown`, not a guessed reward amount.
-- The API separates incomplete work from unavailable/not-applicable activities.
 - Popups opened by rewards, result visits and MSN reads are cleaned up per click.
 - Diagnostics are saved under `diagnostics/`; review them before sharing.
 
@@ -528,7 +444,6 @@ CONFIG_NTFY_TOPIC=your-topic
 `CONFIG_*` values in `.env` or the process environment override JSON settings.
 
 ```dotenv
-CONFIG_REWARDS_MODE=browser
 CONFIG_GLOBAL_TIMEOUT=60sec
 CONFIG_TASK_DELAY_MIN=15sec
 CONFIG_TASK_DELAY_MAX=30sec
@@ -540,9 +455,7 @@ CONFIG_SEARCH_QUERY_ENGINES=google,local,wikipedia,rss.googleNews
 - Arrays use comma-separated values.
 - For automated runs, `FORCE_HEADLESS=true` forces a hidden browser.
 - Put regex filters in JSON.
-- Compose `environment:` values take precedence over `env_file` values.
-- Restart the API after changing account/environment values; recreate Docker containers for environment changes.
-- An API config write cannot override an active `CONFIG_*` value.
+- Restart the bot after changing account/environment values.
 
 List every supported override:
 
@@ -558,8 +471,6 @@ node dist/config/ConfigEnvOverrides.js list --format env
 | `pnpm start`                                                   | Run the compiled bot once.                                   |
 | `pnpm run ts-start`                                            | Run directly from TypeScript.                                |
 | `pnpm run dev`                                                 | TypeScript run with debug logs.                              |
-| `pnpm run api`                                                 | Start the Control API.                                       |
-| `pnpm run dev:api`                                             | Build and start the API.                                     |
 | `pnpm run manual-login -- user@example.com --platform both`    | Create sessions without tasks.                               |
 | `pnpm run open-session -- user@example.com --platform desktop` | Inspect a saved session.                                     |
 | `pnpm run clear-sessions -- list`                              | List saved sessions.                                         |
@@ -570,9 +481,7 @@ node dist/config/ConfigEnvOverrides.js list --format env
 | `pnpm run install:browser`                                     | Install matching Chromium.                                   |
 | `pnpm run build`                                               | Compile and copy runtime assets.                             |
 | `pnpm run pre-build`                                           | Install lockfile dependencies and matching Chromium.         |
-| `pnpm run create-docker`                                       | Build the Docker image.                                      |
-| `pnpm run check`                                               | Build, API type checks, lint and formatting.                 |
-| `pnpm run check:api`                                           | Type-check the API JavaScript.                               |
+| `pnpm run check`                                               | Build, lint and formatting.                                  |
 | `pnpm run lint` / `pnpm run lint:fix`                          | Check/fix code style.                                        |
 | `pnpm run format:check` / `pnpm run format`                    | Check/apply formatting.                                      |
 
@@ -589,17 +498,16 @@ pnpm run build
 node dist/config/ConfigSync.js sync --patch
 ```
 
-4. Restart the bot/API. For Docker, run `docker compose up -d --build`.
+4. Restart the bot.
 
 Config sync uses built-in defaults and backs up an existing config when patching it.
 
-| Problem                      | Next step                                                                       |
-| ---------------------------- | ------------------------------------------------------------------------------- |
-| Chromium executable missing  | Run `pnpm run install:browser`.                                                 |
-| Login needs interaction      | Create sessions with `manual-login`.                                            |
-| Saved sign-in is broken      | Delete that account's sessions, then sign in again.                             |
-| Task is unavailable          | Check its category/reason; unavailable skips are informational.                 |
-| Task remains incomplete      | Inspect its reason and logs; request success alone does not confirm completion. |
-| Page/request times out       | Increase `globalTimeout`; enable debug logs if needed.                          |
-| Repeated renderer crashes    | Check host RAM and container limits; search-tab recovery is automatic.          |
-| API/dashboard cannot connect | Check host, port and token in the [API guide](control-api.md).                  |
+| Problem                     | Next step                                                                       |
+| --------------------------- | ------------------------------------------------------------------------------- |
+| Chromium executable missing | Run `pnpm run install:browser`.                                                 |
+| Login needs interaction     | Create sessions with `manual-login`.                                            |
+| Saved sign-in is broken     | Delete that account's sessions, then sign in again.                             |
+| Task is unavailable         | Check its category/reason; unavailable skips are informational.                 |
+| Task remains incomplete     | Inspect its reason and logs; request success alone does not confirm completion. |
+| Page/request times out      | Increase `globalTimeout`; enable debug logs if needed.                          |
+| Repeated renderer crashes   | Check host RAM and container limits; search-tab recovery is automatic.          |

@@ -50,16 +50,6 @@ export default class RewardsService {
         return this.mode.data.getPageHtml(url, route)
     }
 
-    async reportServerAction(
-        actionId: string,
-        body: unknown[],
-        opts?: { url?: string; referer?: string; routerStateTree?: string }
-    ): Promise<{ status: number; acknowledged: boolean; availablePoints: number | null }> {
-        if (!this.mode.serverActions)
-            throw new Error('Direct Rewards server actions are disabled while rewardsMode="browser"')
-        return this.mode.serverActions.reportServerAction(actionId, body, opts)
-    }
-
     async reportStreakProtection(
         html: string
     ): Promise<{ status: number; acknowledged: boolean; availablePoints: number | null }> {

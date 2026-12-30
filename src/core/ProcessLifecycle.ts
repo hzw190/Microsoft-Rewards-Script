@@ -55,7 +55,7 @@ export function installProcessLifecycle(bot: BotContext): void {
     })
     process.on('message', message => {
         if (message && typeof message === 'object' && '__control' in message && message.__control === 'stop') {
-            void shutdown(143, 'Control API requested stop')
+            void shutdown(143, 'Stop requested')
         }
     })
     process.on('uncaughtException', error => {

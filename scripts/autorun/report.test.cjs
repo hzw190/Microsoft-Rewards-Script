@@ -554,7 +554,7 @@ test('autorun selection is honored in memory and browser is headless without mod
         workers: { doReadToEarn: true, doDailySet: true, doBonusSearches: false },
         consoleLogFilter: { enabled: true },
         ensureStreakProtection: true,
-        experimental: { edgeBrowsing: true }
+        experimental: { blockMedia: true }
     }
     const result = applyAutorunRuntime(config, {
         REWARDS_AUTORUN: '1',
@@ -568,8 +568,8 @@ test('autorun selection is honored in memory and browser is headless without mod
     assert.equal(config.workers.doDailySet, true)
     assert.equal(config.consoleLogFilter.enabled, true)
     assert.equal(result.ensureStreakProtection, false)
-    assert.equal(result.experimental.edgeBrowsing, false)
-    assert.equal(config.experimental.edgeBrowsing, true)
+    assert.equal(result.experimental.blockMedia, true)
+    assert.equal(config.experimental.blockMedia, true)
     assert.throws(() => applyAutorunRuntime(config, { REWARDS_AUTORUN: '1', REWARDS_AUTORUN_WORKERS: '["bogus"]' }))
 })
 test('live check-in proof needs same full calendar date; app no-points log does not replace server status', async () => {
@@ -697,17 +697,16 @@ test('first attempt overrides concurrency in memory while retries and desktop ke
         workers: { doReadToEarn: true },
         consoleLogFilter: { enabled: true },
         searchSettings: { parallelSearching: true, clusterSearch: true },
-        experimental: { edgeBrowsing: true, apiSearch: false }
+        experimental: { blockMedia: true }
     }
     const first = applyAutorunRuntime(config, { REWARDS_AUTORUN: '1', REWARDS_AUTORUN_ATTEMPT: '1' })
     assert.equal(first.searchSettings.parallelSearching, false)
-    assert.equal(first.experimental.edgeBrowsing, false)
     assert.equal(first.searchSettings.clusterSearch, true)
-    assert.equal(first.experimental.apiSearch, false)
+    assert.equal(first.experimental.blockMedia, true)
     const retry = applyAutorunRuntime(config, { REWARDS_AUTORUN: '1', REWARDS_AUTORUN_ATTEMPT: '2' })
     assert.equal(retry.searchSettings.parallelSearching, true)
     assert.equal(config.searchSettings.parallelSearching, true)
-    assert.equal(config.experimental.edgeBrowsing, true)
+    assert.equal(config.experimental.blockMedia, true)
     assert.equal(applyAutorunRuntime(config, {}), config)
 })
 

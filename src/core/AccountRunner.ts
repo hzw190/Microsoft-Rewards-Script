@@ -34,12 +34,8 @@ export class AccountRunner {
 
         try {
             return await executionContext.run({ isMobile: false, account }, async () => {
-                await this.bot.sessions.signIn(account, false, this.bot.config.experimental.edgeBrowsing)
-                this.bot.logger.debug(
-                    'main',
-                    'FLOW',
-                    `Desktop signed in; session saved | rewardsMode=${this.bot.config.rewardsMode}`
-                )
+                await this.bot.sessions.signIn(account, false, false)
+                this.bot.logger.debug('main', 'FLOW', 'Desktop signed in; session saved')
 
                 const workflow = this.createWorkflow(this.bot)
                 await workflow.afterLogin?.(account)
@@ -48,7 +44,7 @@ export class AccountRunner {
                 this.bot.logger.debug(
                     'main',
                     'GET-DASHBOARD-DATA',
-                    `User data loaded | 来源=${data.sourceInfo.source} | rewardsMode=${this.bot.config.rewardsMode}` +
+                    `User data loaded | 来源=${data.sourceInfo.source}` +
                         ` | 现余额=${data.dashboard.userStatus.availablePoints}` +
                         ` | warnings=${data.dashboard.userWarnings.map(warning => warning.name).join(',') || (data.sourceInfo.missingSections.includes('userWarnings') ? 'unavailable' : 'none')}`
                 )

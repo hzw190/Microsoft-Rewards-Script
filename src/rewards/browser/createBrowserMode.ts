@@ -13,7 +13,7 @@ import { BrowserVisualSearch } from './visual/BrowserVisualSearch'
 import { BrowserTaskRunner } from './BrowserTaskRunner'
 import { ClaimBonusPoints } from '../shared/activities/ClaimBonusPoints'
 import { BrowserReadToEarn } from './actions/BrowserReadToEarn'
-import { EnsureStreakProtection } from '../api/actions/EnsureStreakProtection'
+import { EnsureStreakProtection } from '../shared/activities/EnsureStreakProtection'
 
 export function createBrowserMode(bot: BotContext): ModeServices {
     const { accountData, serverActions } = createAccountData(bot)

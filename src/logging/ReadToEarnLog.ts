@@ -1,5 +1,5 @@
 import type { BotContext } from '../core/BotContext'
-import type { ActivityResult } from '../rewards/types/ActivityResult'
+import type { ActivityResult } from '../rewards/shared/ActivityResult'
 
 type ReadLogContext = Pick<BotContext, 'isMobile' | 'logger' | 'userData'>
 

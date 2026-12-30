@@ -1,6 +1,6 @@
 import { AsyncLocalStorage } from 'node:async_hooks'
 import type { BotContext } from '../../core/BotContext'
-import type { ActivityResult } from '../types/ActivityResult'
+import type { ActivityResult } from './ActivityResult'
 import { pointValue } from './PointAccounting'
 
 interface BalanceScope {

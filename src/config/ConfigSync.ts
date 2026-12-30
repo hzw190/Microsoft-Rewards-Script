@@ -178,11 +178,7 @@ Examples:
         } else {
             logSystemMessage('warn', 'CONFIG-SYNC', `${report.addedKeys.length} missing default key(s) in config.json:`)
             report.addedKeys.forEach(k => logSystemMessage('warn', 'CONFIG-SYNC', `+ ${k}`))
-            logSystemMessage(
-                'warn',
-                'CONFIG-SYNC',
-                'Run sync --patch to add them, or set CONFIG_AUTO_SYNC=true in Docker.'
-            )
+            logSystemMessage('warn', 'CONFIG-SYNC', 'Run sync --patch to add them.')
         }
         process.exit(0)
     } catch (err) {

@@ -30,16 +30,14 @@ export function applyAutorunRuntime(config: Config, env: NodeJS.ProcessEnv = pro
         for (const key of Object.keys(config.workers) as Worker[]) {
             result.workers[key] = config.workers[key] && selected.includes(key)
         }
-        // 只跑部分任务时，连续保护与 Edge 浏览没有可靠的完成证明，一并关闭
+        // 只跑部分任务时，连续保护没有可靠的完成证明，一并关闭
         if ((Object.keys(config.workers) as Worker[]).some(key => config.workers[key] && !selected.includes(key))) {
             result.ensureStreakProtection = false
-            result.experimental = { ...config.experimental, edgeBrowsing: false }
         }
     }
 
     if (isFirstAutorun(env)) {
         result.searchSettings = { ...config.searchSettings, parallelSearching: false }
-        result.experimental = { ...result.experimental, edgeBrowsing: false }
     }
 
     return result

@@ -123,7 +123,6 @@ const ConfigSchema = z.strictObject({
     sessionPath: z.string(),
     headless: z.boolean(),
     clusters: z.number().int().positive(),
-    rewardsMode: z.enum(['api', 'browser']).default(defaultConfig.rewardsMode),
     errorDiagnostics: z.boolean(),
     ensureStreakProtection: z.boolean(),
     autoClaimPunchcardRewards: z.boolean(),
@@ -181,7 +180,6 @@ const ConfigSchema = z.strictObject({
     experimental: z
         .strictObject({
             blockMedia: z.boolean().default(defaultConfig.experimental.blockMedia),
-            edgeBrowsing: z.boolean().default(defaultConfig.experimental.edgeBrowsing),
             browserSearchApiReport: z.boolean().default(defaultConfig.experimental.browserSearchApiReport)
         })
         .default(defaultConfig.experimental),
@@ -256,21 +254,6 @@ function fillMissing(data: unknown, fallback: unknown, warn: (message: string) =
 export function validateConfig(data: unknown, { onWarning = logConfigWarning }: ConfigValidationOptions = {}): Config {
     if (!isPlainObject(data)) throw new Error('Config must be a JSON object')
     const input = { ...data }
-    if (isPlainObject(input.experimental)) {
-        const experimental = { ...input.experimental }
-        input.experimental = experimental
-        for (const key of ['apiSearch', 'apiSearchOnBing']) {
-            if (key in experimental) {
-                onWarning(`Obsolete config | key=experimental.${key} | ignored; search transport follows rewardsMode`)
-                delete experimental[key]
-            }
-        }
-    }
-    if (input.contintueOnBotWarning !== undefined) {
-        if (input.continueOnBotWarning === undefined) input.continueOnBotWarning = input.contintueOnBotWarning
-        onWarning('Deprecated config | key=contintueOnBotWarning | replacement=continueOnBotWarning')
-        delete input.contintueOnBotWarning
-    }
     const normalized = fillMissing(input, defaultConfig, onWarning) as Record<string, unknown>
 
     for (let pass = 0; pass < 10; pass++) {

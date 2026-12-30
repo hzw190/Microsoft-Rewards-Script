@@ -78,7 +78,7 @@ export class ServerActions {
             this.bot.logger.debug(
                 this.bot.isMobile,
                 'BOOTSTRAP',
-                `Context ready | rewardsMode=${this.bot.config.rewardsMode} | actions=${Object.keys(this.bot.nextActions).length} | 可上报=${this.bot.reactSnapshot.reportable.length} | available=${this.bot.reactSnapshot.account.availablePoints}`
+                `Context ready | actions=${Object.keys(this.bot.nextActions).length} | 可上报=${this.bot.reactSnapshot.reportable.length} | available=${this.bot.reactSnapshot.account.availablePoints}`
             )
 
             this.bot.logger.debug(
@@ -151,18 +151,6 @@ export class ServerActions {
         return { status: response.status, body: response.data }
     }
 
-    async reportServerAction(
-        actionId: string,
-        body: unknown[],
-        opts?: { url?: string; referer?: string; routerStateTree?: string }
-    ): Promise<{ status: number; acknowledged: boolean; availablePoints: number | null }> {
-        if (this.bot.config.rewardsMode === 'browser') {
-            throw new Error('Direct Rewards server actions are disabled while rewardsMode="browser"')
-        }
-
-        return this.postServerAction(actionId, body, opts)
-    }
-
     async reportClaimAllPoints(
         html: string,
         page?: Page
@@ -174,15 +162,6 @@ export class ServerActions {
         html: string
     ): Promise<{ status: number; acknowledged: boolean; availablePoints: number | null }> {
         return this.reportNamedAction(STREAK_ACTION_NAMES, [true], html, 'earn')
-    }
-
-    async reportEdgeBrowsingActivation(
-        html: string,
-        body: unknown[],
-        page: Page,
-        signal?: AbortSignal
-    ): Promise<{ status: number; acknowledged: boolean; availablePoints: number | null }> {
-        return this.reportNamedAction('reportActivity', body, html, 'earn', page, signal)
     }
 
     private async reportNamedAction(

@@ -67,7 +67,7 @@ export class LoginSession {
     async finalize(page: Page, account: Account, sessionOnly = false) {
         this.bot.logger.debug(this.bot.isMobile, 'LOGIN', 'Finalizing login')
 
-        const browserMode = this.bot.config.rewardsMode === 'browser' && !sessionOnly
+        const browserMode = !sessionOnly
         if (browserMode) {
             await page.goto(URLs.rewards.earn, {
                 waitUntil: 'domcontentloaded',
@@ -204,34 +204,6 @@ export class LoginSession {
 
         try {
             await this.bot.rewards.bootstrap(page)
-            if (this.bot.config.rewardsMode === 'browser') return
-
-            const actionsCount = Object.keys(this.bot.nextActions).length
-            const snapshot = this.bot.reactSnapshot
-            const reportableCount = snapshot?.reportable.length ?? 0
-            const availablePoints = snapshot?.account.availablePoints ?? null
-
-            if (!actionsCount) {
-                this.bot.logger.warn(
-                    this.bot.isMobile,
-                    'GET-REWARD-SESSION',
-                    '未解析到 action id，本次运行将跳过服务端上报（领取/连续保护）'
-                )
-            }
-
-            if (!snapshot || !snapshot.offers.length) {
-                this.bot.logger.warn(
-                    this.bot.isMobile,
-                    'GET-REWARD-SESSION',
-                    '页面快照为空：/earn 与 /dashboard 都没有渲染出可用的 RSC 负载'
-                )
-            }
-
-            this.bot.logger.debug(
-                this.bot.isMobile,
-                'GET-REWARD-SESSION',
-                `Context ready | actions=${actionsCount} | 可上报=${reportableCount} | available=${availablePoints}`
-            )
         } catch (error) {
             const message = error instanceof Error ? error.message : String(error)
 

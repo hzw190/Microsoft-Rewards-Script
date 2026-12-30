@@ -1,4 +1,4 @@
-import type { ActivityResult } from './ActivityResult'
+import type { ActivityResult } from '../shared/ActivityResult'
 import type { Page } from 'patchright'
 import type { BasePromotion, RewardsState } from './RewardsState'
 import type { PromotionSource } from './PromotionContext'
@@ -30,7 +30,6 @@ export interface ModeServices {
     actions: RewardsActions
     createVisualSearch(): VisualSearchDriver
     reportStreakProtection: ServerActionReporter['reportStreakProtection']
-    serverActions?: ServerActionReporter
     snapshotRoutes: string[]
     allowClosedBrowserHttp: boolean
 }
@@ -38,11 +37,5 @@ export interface ModeServices {
 export interface ServerActionReporter {
     reportStreakProtection(
         html: string
-    ): Promise<{ status: number; acknowledged: boolean; availablePoints: number | null }>
-
-    reportServerAction(
-        actionId: string,
-        body: unknown[],
-        opts?: { url?: string; referer?: string; routerStateTree?: string }
     ): Promise<{ status: number; acknowledged: boolean; availablePoints: number | null }>
 }

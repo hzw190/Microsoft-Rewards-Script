@@ -1,4 +1,4 @@
-import type { ActivityResult } from '../types/ActivityResult'
+import type { ActivityResult } from './ActivityResult'
 import { activityLabel, activityReason, sanitizeLogMessage } from '../../logging/LogMessage'
 import { isActivationOutcome } from './ActivationOutcome'
 

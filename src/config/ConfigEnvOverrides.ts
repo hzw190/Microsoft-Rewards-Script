@@ -15,7 +15,6 @@ export const ENV_OVERRIDES: EnvOverrideEntry[] = [
     // General
     { env: 'CONFIG_HEADLESS', path: 'headless', type: 'bool' },
     { env: 'CONFIG_CLUSTERS', path: 'clusters', type: 'number' },
-    { env: 'CONFIG_REWARDS_MODE', path: 'rewardsMode', type: 'string' },
     { env: 'CONFIG_DEBUG_LOGS', path: 'debugLogs', type: 'bool' },
     { env: 'CONFIG_ERROR_DIAGNOSTICS', path: 'errorDiagnostics', type: 'bool' },
     { env: 'CONFIG_ENSURE_STREAK_PROTECTION', path: 'ensureStreakProtection', type: 'bool' },
@@ -68,7 +67,6 @@ export const ENV_OVERRIDES: EnvOverrideEntry[] = [
 
     // Experimental
     { env: 'CONFIG_EXPERIMENTAL_BLOCK_MEDIA', path: 'experimental.blockMedia', type: 'bool' },
-    { env: 'CONFIG_EXPERIMENTAL_EDGE_BROWSING', path: 'experimental.edgeBrowsing', type: 'bool' },
     { env: 'CONFIG_EXPERIMENTAL_BROWSER_SEARCH_API_REPORT', path: 'experimental.browserSearchApiReport', type: 'bool' },
 
     // Proxy

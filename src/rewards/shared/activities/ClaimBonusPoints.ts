@@ -44,7 +44,7 @@ export class ClaimBonusPoints extends BaseActivity {
             this.bot.logger.debug(
                 this.bot.isMobile,
                 'CLAIM-BONUS-POINTS',
-                `Starting ClaimBonusPoints | transport=api | rewardsMode=${this.bot.config.rewardsMode}` +
+                'Starting ClaimBonusPoints | transport=api' +
                     ` | claimablePoints=${before.claimable ?? 'unknown'} | 现余额=${oldBalance}`
             )
             const backgroundActive = this.bot.accountState.backgroundRewardsActive
