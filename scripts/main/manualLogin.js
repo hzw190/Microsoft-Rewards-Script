@@ -53,8 +53,8 @@ function printHelp() {
 Microsoft Rewards manual login
 
 Usage:
-  npm run manual-login -- <account-email> [--platform mobile|desktop|both] [--fresh]
-  npm run manual-login -- --email <account-email> [--platform mobile|desktop|both] [--fresh]
+  pnpm run manual-login -- <account-email> [--platform mobile|desktop|both] [--fresh]
+  pnpm run manual-login -- --email <account-email> [--platform mobile|desktop|both] [--fresh]
 
 Options:
   --email       Optional named form of the account email.
@@ -63,10 +63,10 @@ Options:
   --help        Show this help.
 
 Examples:
-  npm run manual-login -- user@example.com
-  npm run manual-login -- user@example.com --platform desktop
-  npm run manual-login -- user@example.com --platform mobile
-  npm run manual-login -- --email user@example.com --platform both --fresh
+  pnpm run manual-login -- user@example.com
+  pnpm run manual-login -- user@example.com --platform desktop
+  pnpm run manual-login -- user@example.com --platform mobile
+  pnpm run manual-login -- --email user@example.com --platform both --fresh
 
 The browser stays open while you sign in manually. After five continuous
 seconds on a Microsoft Rewards page, Bing sign-in is verified, the session is
@@ -225,7 +225,7 @@ function saveManualSession(dbPath, email, platform, storageState, fingerprint, p
 
 async function runPlatform({ account, config, dbPath, platform, fresh }) {
     const { newRewardsBrowserContext } = await import('../../dist/browser/RewardsBrowserContext.js').catch(() => {
-        throw new Error('Run npm run build before using manual-login')
+        throw new Error('Run pnpm run build before using manual-login')
     })
     const { createSessionState } = await import('../../dist/session/SessionState.js')
     const isMobile = platform === 'mobile'

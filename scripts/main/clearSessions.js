@@ -19,10 +19,10 @@ function printHelp() {
 Microsoft Rewards Script session manager
 
 Usage:
-  npm run clear-sessions -- list
-  npm run clear-sessions -- email <account-email>
-  npm run clear-sessions -- all
-  npm run clear-sessions -- help
+  pnpm run clear-sessions -- list
+  pnpm run clear-sessions -- email <account-email>
+  pnpm run clear-sessions -- all
+  pnpm run clear-sessions -- help
 
 Commands:
   list             List every stored account session without deleting anything.
@@ -31,9 +31,9 @@ Commands:
   help             Show this help message.
 
 Examples:
-  npm run clear-sessions -- list
-  npm run clear-sessions -- email user@example.com
-  npm run clear-sessions -- all
+  pnpm run clear-sessions -- list
+  pnpm run clear-sessions -- email user@example.com
+  pnpm run clear-sessions -- all
 `)
 }
 

@@ -90,7 +90,7 @@ export class ProcessManager extends EventEmitter {
         if (this._restarting)
             throw Object.assign(new Error('Cannot start: a restart is in progress.'), { code: 'ALREADY_RUNNING' })
         if (!this.sessionCommand) {
-            throw Object.assign(new Error('Session runner is unavailable; run npm run build and restart the API.'), {
+            throw Object.assign(new Error('Session runner is unavailable; run pnpm run build and restart the API.'), {
                 code: 'SESSION_RUNNER_UNAVAILABLE'
             })
         }

@@ -2,14 +2,16 @@ FROM node:24-bookworm-slim AS builder
 
 WORKDIR /usr/src/microsoft-rewards-script
 ENV PLAYWRIGHT_BROWSERS_PATH=0
+ENV COREPACK_ENABLE_DOWNLOAD_PROMPT=0
 
-COPY package.json package-lock.json tsconfig.json ./
-RUN npm ci --include=dev --ignore-scripts
+COPY package.json pnpm-lock.yaml tsconfig.json ./
+COPY scripts/check-pnpm.cjs ./scripts/check-pnpm.cjs
+RUN corepack enable \
+    && pnpm install --frozen-lockfile
 COPY . .
-RUN npm run build
-RUN rm -rf node_modules \
-    && npm ci --omit=dev --ignore-scripts \
-    && npm cache clean --force
+RUN pnpm run build \
+    && rm -rf node_modules \
+    && pnpm install --frozen-lockfile --prod --ignore-scripts
 
 FROM node:24-bookworm-slim AS runtime
 
@@ -25,7 +27,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     && rm -rf /var/lib/apt/lists/* /var/cache/apt/archives/*
 
 COPY --from=builder /usr/src/microsoft-rewards-script/dist ./dist
-COPY --from=builder /usr/src/microsoft-rewards-script/package*.json ./
+COPY --from=builder /usr/src/microsoft-rewards-script/package.json ./
 COPY --from=builder /usr/src/microsoft-rewards-script/node_modules ./node_modules
 
 # Install the lockfile's matching Chromium, headless shell and system libraries.

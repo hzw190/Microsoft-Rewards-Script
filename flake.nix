@@ -12,7 +12,7 @@
       system:
       let
         pkgs = import nixpkgs { inherit system; };
-        commonPackages = with pkgs; [ nodejs_24 bash coreutils git cacert ];
+        commonPackages = with pkgs; [ nodejs_24 pnpm bash coreutils git cacert ];
         runtimeEnv = ''
           export PLAYWRIGHT_BROWSERS_PATH=0
           export SSL_CERT_FILE=${pkgs.cacert}/etc/ssl/certs/ca-bundle.crt

@@ -23,9 +23,9 @@ cd Microsoft-Rewards-Script
 4. Install dependencies, Chromium and the compiled runtime:
 
 ```bash
-npm ci
-npm run install:browser
-npm run build
+pnpm install --frozen-lockfile
+pnpm run install:browser
+pnpm run build
 node dist/config/ConfigSync.js sync --patch
 ```
 
@@ -33,12 +33,12 @@ node dist/config/ConfigSync.js sync --patch
 6. Start the bot:
 
 ```bash
-npm start
+pnpm start
 ```
 
 - Config sync creates a missing config or adds missing defaults; existing values stay in place.
 - You may rename `config.example.json` to `config.json` for manual setup. It is only a template and can be absent.
-- Linux dependency install: `npx patchright install --with-deps chromium`.
+- Linux dependency install: `pnpm exec patchright install --with-deps chromium`.
 - A visible browser needs a graphical desktop. Linux without a display runs headlessly.
 
 ### Nix
@@ -152,7 +152,7 @@ Replace `N` with the account slot number.
 **On a graphical desktop:**
 
 ```bash
-npm run manual-login -- user@example.com --platform both --fresh
+pnpm run manual-login -- user@example.com --platform both --fresh
 ```
 
 1. Complete sign-in in each browser.
@@ -522,28 +522,28 @@ node dist/config/ConfigEnvOverrides.js list --format env
 
 ## Commands
 
-| Command                                                       | Purpose                                                      |
-| ------------------------------------------------------------- | ------------------------------------------------------------ |
-| `npm start`                                                   | Run the compiled bot once.                                   |
-| `npm run ts-start`                                            | Run directly from TypeScript.                                |
-| `npm run dev`                                                 | TypeScript run with debug logs.                              |
-| `npm run api`                                                 | Start the Control API.                                       |
-| `npm run dev:api`                                             | Build and start the API.                                     |
-| `npm run manual-login -- user@example.com --platform both`    | Create sessions without tasks.                               |
-| `npm run open-session -- user@example.com --platform desktop` | Inspect a saved session.                                     |
-| `npm run clear-sessions -- list`                              | List saved sessions.                                         |
-| `npm run clear-sessions -- email user@example.com`            | Delete one account's sessions.                               |
-| `npm run clear-sessions -- all`                               | Delete all saved sessions.                                   |
-| `npm run clear-diagnostics`                                   | Delete captured diagnostics.                                 |
-| `npm run kill-chrome-win`                                     | Windows: close instances of the bundled Chromium executable. |
-| `npm run install:browser`                                     | Install matching Chromium.                                   |
-| `npm run build`                                               | Compile and copy runtime assets.                             |
-| `npm run pre-build`                                           | Install lockfile dependencies and matching Chromium.         |
-| `npm run create-docker`                                       | Build the Docker image.                                      |
-| `npm run check`                                               | Build, API type checks, lint and formatting.                 |
-| `npm run check:api`                                           | Type-check the API JavaScript.                               |
-| `npm run lint` / `npm run lint:fix`                           | Check/fix code style.                                        |
-| `npm run format:check` / `npm run format`                     | Check/apply formatting.                                      |
+| Command                                                        | Purpose                                                      |
+| -------------------------------------------------------------- | ------------------------------------------------------------ |
+| `pnpm start`                                                   | Run the compiled bot once.                                   |
+| `pnpm run ts-start`                                            | Run directly from TypeScript.                                |
+| `pnpm run dev`                                                 | TypeScript run with debug logs.                              |
+| `pnpm run api`                                                 | Start the Control API.                                       |
+| `pnpm run dev:api`                                             | Build and start the API.                                     |
+| `pnpm run manual-login -- user@example.com --platform both`    | Create sessions without tasks.                               |
+| `pnpm run open-session -- user@example.com --platform desktop` | Inspect a saved session.                                     |
+| `pnpm run clear-sessions -- list`                              | List saved sessions.                                         |
+| `pnpm run clear-sessions -- email user@example.com`            | Delete one account's sessions.                               |
+| `pnpm run clear-sessions -- all`                               | Delete all saved sessions.                                   |
+| `pnpm run clear-diagnostics`                                   | Delete captured diagnostics.                                 |
+| `pnpm run kill-chrome-win`                                     | Windows: close instances of the bundled Chromium executable. |
+| `pnpm run install:browser`                                     | Install matching Chromium.                                   |
+| `pnpm run build`                                               | Compile and copy runtime assets.                             |
+| `pnpm run pre-build`                                           | Install lockfile dependencies and matching Chromium.         |
+| `pnpm run create-docker`                                       | Build the Docker image.                                      |
+| `pnpm run check`                                               | Build, API type checks, lint and formatting.                 |
+| `pnpm run check:api`                                           | Type-check the API JavaScript.                               |
+| `pnpm run lint` / `pnpm run lint:fix`                          | Check/fix code style.                                        |
+| `pnpm run format:check` / `pnpm run format`                    | Check/apply formatting.                                      |
 
 ## Updating and troubleshooting
 
@@ -552,9 +552,9 @@ node dist/config/ConfigEnvOverrides.js list --format env
 3. Reinstall and rebuild:
 
 ```bash
-npm ci
-npm run install:browser
-npm run build
+pnpm install --frozen-lockfile
+pnpm run install:browser
+pnpm run build
 node dist/config/ConfigSync.js sync --patch
 ```
 
@@ -564,7 +564,7 @@ Config sync uses built-in defaults and backs up an existing config when patching
 
 | Problem                      | Next step                                                                       |
 | ---------------------------- | ------------------------------------------------------------------------------- |
-| Chromium executable missing  | Run `npm run install:browser`.                                                  |
+| Chromium executable missing  | Run `pnpm run install:browser`.                                                 |
 | Login needs interaction      | Create sessions with `manual-login`.                                            |
 | Saved sign-in is broken      | Delete that account's sessions, then sign in again.                             |
 | Task is unavailable          | Check its category/reason; unavailable skips are informational.                 |

@@ -16,16 +16,16 @@ case "$command" in
         ;;
 esac
 
-if [ ! -f package-lock.json ] || [ ! -f scripts/nix/launch.sh ]; then
+if [ ! -f pnpm-lock.yaml ] || [ ! -f scripts/nix/launch.sh ]; then
     echo 'Run this command from the project directory, or use bash /path/to/project/scripts/nix/run.sh.' >&2
     exit 1
 fi
 
 # Use the browser revision belonging to the installed Patchright package.
 export PLAYWRIGHT_BROWSERS_PATH=0
-npm ci --include=dev
-npm run install:browser
-npm run build
+pnpm install --frozen-lockfile
+pnpm run install:browser
+pnpm run build
 
 case "$command" in
     start) exec node dist/index.js "$@" ;;

@@ -35,14 +35,14 @@ API_PORT=3010
 Start the server:
 
 ```bash
-npm run api
+pnpm run api
 ```
 
 - Local API startup waits for requests; it starts no rewards run or scheduler.
 - `rewardsMode` still selects `browser` or `api` tasks.
 - Nix: `bash scripts/nix/run.sh api`.
-- Rebuild and start: `npm run dev:api`.
-- CLI options: `--host`, `--port`, `--token`; see `npm run api -- --help`.
+- Rebuild and start: `pnpm run dev:api`.
+- CLI options: `--host`, `--port`, `--token`; see `pnpm run api -- --help`.
 
 ### Docker
 

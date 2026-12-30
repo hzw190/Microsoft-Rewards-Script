@@ -68,7 +68,7 @@ export async function validateConfig(cfg, { projectRoot, effectiveEnv }) {
     }
     return {
         ok: false,
-        errors: ['Build the project before editing config (npm run build).'],
+        errors: ['Build the project before editing config (pnpm run build).'],
         via: 'validator-unavailable'
     }
 }
@@ -88,7 +88,7 @@ export function deepMerge(base, patch) {
 
 export async function diffConfig(projectRoot) {
     const mod = await loadConfigModule(projectRoot, 'ConfigSync')
-    if (!mod) throw new Error('ConfigSync module not found - run `npm run build`.')
+    if (!mod) throw new Error('ConfigSync module not found - run `pnpm run build`.')
     const { data: config } = readConfig(projectRoot)
     return { addedKeys: mod.diffKeyPaths(config) }
 }
@@ -96,7 +96,7 @@ export async function diffConfig(projectRoot) {
 /** @param {string} projectRoot @param {{expectedRevision?: string}} options */
 export async function syncMissingDefaults(projectRoot, { expectedRevision } = {}) {
     const mod = await loadConfigModule(projectRoot, 'ConfigSync')
-    if (!mod) throw new Error('ConfigSync module not found - run `npm run build`.')
+    if (!mod) throw new Error('ConfigSync module not found - run `pnpm run build`.')
     const { data: config } = readConfig(projectRoot)
     if (expectedRevision && expectedRevision !== configRevision(config)) {
         throw requestError('Config revision changed; reload before synchronizing.', 'CONFIG_CHANGED', 412)

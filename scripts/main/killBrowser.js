@@ -5,7 +5,7 @@ import { log } from '../lib/commandUtils.js'
 const args = process.argv.slice(2)
 if (args.length === 1 && ['--help', '-h'].includes(args[0])) {
     console.log(
-        'npm run kill-chrome-win - Windows only; close all instances of the installed Patchright Chromium executable. Other Chrome installations are left open.'
+        'pnpm run kill-chrome-win - Windows only; close all instances of the installed Patchright Chromium executable. Other Chrome installations are left open.'
     )
 } else if (args.length) {
     log('ERROR', 'kill-chrome-win does not accept arguments; use --help for usage.')

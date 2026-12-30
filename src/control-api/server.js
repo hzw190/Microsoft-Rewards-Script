@@ -38,8 +38,8 @@ function printHelp() {
 Microsoft Rewards control API
 
 Usage:
-  npm run api
-  npm run api -- [--host <address>] [--port <number>] [--token <token>]
+  pnpm run api
+  pnpm run api -- [--host <address>] [--port <number>] [--token <token>]
 
 Options:
   --host        Listen address. Defaults to API_HOST or 127.0.0.1.
@@ -48,9 +48,9 @@ Options:
   --help        Show this help.
 
 Examples:
-  npm run api
-  npm run api -- --port 3010
-  npm run api -- --host 0.0.0.0 --port 3010 --token "YOUR_API_TOKEN"
+  pnpm run api
+  pnpm run api -- --port 3010
+  pnpm run api -- --host 0.0.0.0 --port 3010 --token "YOUR_API_TOKEN"
 `)
 }
 

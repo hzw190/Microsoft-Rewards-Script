@@ -31,8 +31,8 @@ function printHelp() {
 Microsoft Rewards saved-session browser
 
 Usage:
-  npm run open-session -- <account-email> [--platform desktop|mobile]
-  npm run open-session -- --email <account-email> [--platform desktop|mobile]
+  pnpm run open-session -- <account-email> [--platform desktop|mobile]
+  pnpm run open-session -- --email <account-email> [--platform desktop|mobile]
 
 Options:
   --email       Optional named form of the account email.
@@ -40,9 +40,9 @@ Options:
   --help        Show this help.
 
 Examples:
-  npm run open-session -- user@example.com
-  npm run open-session -- user@example.com --platform mobile
-  npm run open-session -- --email user@example.com --platform desktop
+  pnpm run open-session -- user@example.com
+  pnpm run open-session -- user@example.com --platform mobile
+  pnpm run open-session -- --email user@example.com --platform desktop
 `)
 }
 
@@ -137,7 +137,7 @@ async function main() {
 
     const isMobile = platform === 'mobile'
     const { createSessionState } = await import('../../dist/session/SessionState.js').catch(() => {
-        throw new Error('Run npm run build before using open-session')
+        throw new Error('Run pnpm run build before using open-session')
     })
     const { fingerprint } = session
     const { browserLocaleArgs, requireGraphicalDisplay } = await import('../../dist/browser/BrowserRuntime.js')

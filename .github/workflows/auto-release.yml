@@ -3,7 +3,7 @@ name: Release and Docker Push
 on:
     push:
         branches: [v3, v4, v5]
-        paths: [package.json, package-lock.json]
+        paths: [package.json, pnpm-lock.yaml]
     workflow_dispatch:
 
 permissions:
@@ -16,6 +16,7 @@ concurrency:
 env:
     REGISTRY: ghcr.io
     DOCKER_BUILD_RECORD_UPLOAD: 'false'
+    COREPACK_ENABLE_DOWNLOAD_PROMPT: '0'
 
 jobs:
     prepare:
@@ -37,6 +38,10 @@ jobs:
             - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
               with:
                   node-version: 24
+            - name: Enable pnpm
+              run: corepack enable
+            - name: Verify lockfile with frozen install
+              run: pnpm install --frozen-lockfile
             - name: Validate branch/version and check for an existing release
               id: release
               env:
@@ -49,15 +54,11 @@ jobs:
                   if (!branch) throw new Error('Release only from v3, v4 or v5.')
                   const major = branch[1]
                   const pkg = JSON.parse(fs.readFileSync('package.json', 'utf8'))
-                  const lock = JSON.parse(fs.readFileSync('package-lock.json', 'utf8'))
                   const version = pkg.version
                   const match = typeof version === 'string' && /^([345])\.(0|[1-9]\d*)\.(0|[1-9]\d*)(?:-([0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*))?$/.exec(version)
                   const invalidPrerelease = match && match[4]?.split('.').some(part => /^\d+$/.test(part) && part.length > 1 && part.startsWith('0'))
                   if (!match || match[1] !== major || invalidPrerelease || version.length > 128) {
                       throw new Error(`package.json must contain a Docker-compatible ${major}.x version matching the branch.`)
-                  }
-                  if (lock.version !== version || lock.packages?.['']?.version !== version) {
-                      throw new Error('package.json and package-lock.json versions must match.')
                   }
                   const tag = `v${version}`
                   const image = `${process.env.REGISTRY}/${process.env.GITHUB_REPOSITORY.toLowerCase()}`
