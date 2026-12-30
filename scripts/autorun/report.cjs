@@ -13,7 +13,9 @@ const names = {
     doClaimBonusPoints: '积分领取',
     doActivateSearchPerk: '搜索加成',
     doBonusSearches: '奖励搜索',
-    doVisualSearch: '视觉搜索'
+    doVisualSearch: '视觉搜索',
+    doDailySearchBonus: '壁纸应用专属搜索奖励',
+    doRewardsAppSearchBonus: 'rewards应用专属搜索奖励'
 }
 const resolved = new Set(['complete', 'notApplicable', 'deferred'])
 const number = value => (/^-?\d+$/.test(String(value)) && Number.isSafeInteger(Number(value)) ? Number(value) : null)
@@ -325,6 +327,32 @@ function parseAttempt(text, options) {
             set(a, 'doVisualSearch', 'complete', '视觉搜索已确认')
         if (e.tag === 'VISUAL-SEARCH' && /该账户无法使用视觉搜索/.test(m))
             set(a, 'doVisualSearch', 'notApplicable', '当前账户无此活动')
+        if (e.tag === 'DAILY-SEARCH-BONUS') {
+            if (/壁纸应用专属搜索奖励已领取|壁纸应用专属搜索奖励已到账|每日搜索奖励已领取|每日搜索奖励已到账/.test(m))
+                set(a, 'doDailySearchBonus', 'complete', m.split(' | ')[0])
+            else if (/当前账户没有壁纸应用专属搜索奖励|当前账户没有每日搜索奖励/.test(m))
+                set(a, 'doDailySearchBonus', 'notApplicable', '当前账户没有壁纸应用专属搜索奖励（壁纸 Widget）')
+            else if (
+                /壁纸应用专属搜索奖励未到账|壁纸应用专属搜索奖励检查失败|壁纸应用专属搜索奖励上报结果|每日搜索奖励未到账|每日搜索奖励检查失败|每日搜索奖励上报结果/.test(
+                    m
+                )
+            )
+                set(a, 'doDailySearchBonus', 'pending', '壁纸应用专属搜索奖励到账尚未确认')
+        }
+        if (e.tag === 'REWARDS-APP-BONUS') {
+            if (
+                /rewards应用专属搜索奖励已完成|rewards应用专属搜索奖励没有已解锁待办|rewards应用专属搜索奖励已全部完成/.test(
+                    m
+                )
+            )
+                set(a, 'doRewardsAppSearchBonus', 'complete', m.split(' | ')[0])
+            else if (
+                /rewards应用专属搜索奖励处理失败|rewards应用专属搜索奖励未确认|rewards应用专属搜索奖励处理次数达到上限|rewards应用专属搜索奖励无法开始|没有rewards应用专属搜索奖励/.test(
+                    m
+                )
+            )
+                set(a, 'doRewardsAppSearchBonus', 'pending', 'rewards应用专属搜索奖励尚未确认完成')
+        }
     }
     if (!Object.keys(accounts).length) ensure('__unidentified__')
     // Legacy "all complete" messages based on an incomplete flyout list are not evidence.

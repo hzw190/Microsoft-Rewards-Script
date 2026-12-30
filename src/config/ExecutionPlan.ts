@@ -27,7 +27,12 @@ export function describeExecutionPlan(config: Config) {
             .filter(([, enabled]) => enabled)
             .map(([worker]) => worker),
         appApiWorkers,
-        unsupportedWorkers: [],
+        unsupportedWorkers: !browser
+            ? [
+                  config.workers.doDailySearchBonus && 'doDailySearchBonus',
+                  config.workers.doRewardsAppSearchBonus && 'doRewardsAppSearchBonus'
+              ].filter((worker): worker is string => Boolean(worker))
+            : [],
         pointClaims: config.workers.doClaimBonusPoints ? 'api' : 'disabled',
         edgeBrowsing: config.experimental.edgeBrowsing ? 'desktop-api' : 'disabled',
         browserSearchApiReport:

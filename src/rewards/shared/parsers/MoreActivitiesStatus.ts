@@ -14,7 +14,7 @@ export interface MoreActivitiesDom {
         completed: boolean
         visible: boolean
         redeem: boolean
-        rewardMarker: boolean
+        pointBadge: boolean
     }[]
 }
 
@@ -136,7 +136,9 @@ export function collectMoreActivitiesDom(): MoreActivitiesDom {
             completed: completedLabel && !!card.querySelector('.bg-statusSuccessRewardsBg'),
             visible: visible(card),
             redeem,
-            rewardMarker: !!badge || completedLabel || !!card.querySelector('.bg-statusSuccessRewardsBg')
+            // 只有带数字的圆角徽标才是积分徽标；壁纸/推广卡片上的勾选徽标没有文字，
+            // 不能因为它带“已完成”标记就当成解析失败的积分卡。
+            pointBadge: !!badge && /\d/.test(badge.textContent?.trim() ?? '')
         }
     })
     return result
@@ -180,7 +182,7 @@ export function checkMoreActivitiesDom(dom: MoreActivitiesDom): MoreActivitiesCh
     if (progress.value === null) return unknown('更多推广积分总进度无效，无法核实完成')
     const cards = dom.cards.filter(card => !card.redeem && card.points !== null && card.points > 0)
     if (
-        dom.cards.some(card => !card.redeem && card.rewardMarker && (card.points === null || card.points <= 0)) ||
+        dom.cards.some(card => !card.redeem && card.pointBadge && (card.points === null || card.points <= 0)) ||
         !cards.length ||
         cards.some(card => !card.visible || !card.title || !Number.isSafeInteger(card.points)) ||
         cards.reduce((sum, card) => sum + (card.points ?? 0), 0) !== progress.total

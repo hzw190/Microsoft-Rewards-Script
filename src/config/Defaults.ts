@@ -24,7 +24,9 @@ export const defaultConfig: Config = {
         doDailyCheckIn: true,
         doReadToEarn: true,
         doActivateSearchPerk: true,
-        doVisualSearch: false
+        doVisualSearch: false,
+        doDailySearchBonus: false,
+        doRewardsAppSearchBonus: true
     },
     activities: { urlReward: true, searchOnBing: true },
     searchOnBingLocalQueries: false,

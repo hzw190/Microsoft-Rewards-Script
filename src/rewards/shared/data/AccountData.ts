@@ -99,7 +99,8 @@ export class AccountData implements AccountDataSource {
         deadline: number
     ): Promise<RewardsState> {
         if (via === 'node-http' && this.bot.activePage) {
-            const syncTimeout = Math.min(COOKIE_SYNC_TIMEOUT_MS, Math.max(250, deadline - Date.now()))
+            const budget = Math.max(1, deadline - Date.now())
+            const syncTimeout = Math.min(COOKIE_SYNC_TIMEOUT_MS, Math.max(250, Math.floor(budget / 2)))
             await Promise.race([
                 this.bot.sessionState.synchronize('GET-DASHBOARD-DATA'),
                 delay(syncTimeout, undefined, { signal: this.bot.signal }).then(() => false)

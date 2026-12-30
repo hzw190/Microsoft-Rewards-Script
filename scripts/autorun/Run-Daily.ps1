@@ -180,12 +180,12 @@ if ($Install) {
     $action = New-ScheduledTaskAction -Execute $executor -Argument ('//B //Nologo "{0}"' -f $launcher) -WorkingDirectory $Root
     $daily = New-ScheduledTaskTrigger -Daily -At '22:00'
     $daily.StartBoundary = (Get-ChinaNow).Date.AddHours(22).ToString("yyyy-MM-dd'T'HH:mm:ss") + '+08:00'
-    $daily.RandomDelay = 'PT1H'
+    $daily.RandomDelay = 'PT30M'
     $settings = New-ScheduledTaskSettingsSet -StartWhenAvailable -WakeToRun -MultipleInstances IgnoreNew -ExecutionTimeLimit (New-TimeSpan -Hours 6)
     $settings.DisallowStartIfOnBatteries = $false
     $settings.StopIfGoingOnBatteries = $false
     $principal = New-ScheduledTaskPrincipal -UserId $user -LogonType Interactive -RunLevel Limited
-    Register-ScheduledTask -TaskName 'MicrosoftRewardsDaily' -Action $action -Trigger $daily -Settings $settings -Principal $principal -Description '北京时间每天 22:00–23:00 随机开始一次；补做剩余任务，仅失败重试，最多 3 次，推送官网今日累计积分及脚本新增。' -Force | Out-Null
+    Register-ScheduledTask -TaskName 'MicrosoftRewardsDaily' -Action $action -Trigger $daily -Settings $settings -Principal $principal -Description '北京时间每天 22:00–22:30 随机开始一次；补做剩余任务，仅失败重试，最多 3 次，推送官网今日累计积分及脚本新增。' -Force | Out-Null
     $catchupAction = New-ScheduledTaskAction -Execute $executor -Argument ('//B //Nologo "{0}" -CatchUp' -f $launcher) -WorkingDirectory $Root
     $logon = New-ScheduledTaskTrigger -AtLogOn -User $user
     $logon.Delay = 'PT2M'

@@ -195,7 +195,18 @@ export default class RewardsPageParser {
 
     // 打卡详情：从渲染页 HTML 中解码 Flight 流，再解析任务行与跨天进度
     snapshotQuestDetails(html: string) {
-        return inspectQuestFlight(this.flight.concatFlightChunks(html))
+        const details = inspectQuestFlight(this.flight.concatFlightChunks(html))
+        if (!details.title) {
+            const raw = /<h1\b[^>]*>([\s\S]*?)<\/h1>/i.exec(html)?.[1]
+            const title = raw
+                ?.replace(/<[^>]*>/g, '')
+                .replace(/&amp;/g, '&')
+                .replace(/&quot;/g, '"')
+                .replace(/&#39;/g, "'")
+                .trim()
+            if (title) details.title = title
+        }
+        return details
     }
 
     // 官网 /earn 的积分计数器与每日累计，与客户端显示同源；

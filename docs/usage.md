@@ -224,7 +224,9 @@ Disables regular, bonus and Explore search workers, Visual Search and optional s
         "doMobileSearch": false,
         "doBonusSearches": false,
         "doActivateSearchPerk": false,
-        "doVisualSearch": false
+        "doVisualSearch": false,
+        "doDailySearchBonus": false,
+        "doRewardsAppSearchBonus": false
     },
     "activities": {
         "searchOnBing": false
@@ -295,20 +297,22 @@ or verified, including when no protection days remain, a warning is recorded and
 
 Set these fields inside `workers`. Enabled workers run when supported by the account.
 
-| Worker                 | Default | Activity                       | Environment override                 |
-| ---------------------- | ------- | ------------------------------ | ------------------------------------ |
-| `doDailySet`           | `true`  | Daily Set items.               | `CONFIG_WORKER_DAILY_SET`            |
-| `doMorePromotions`     | `true`  | Additional promotions.         | `CONFIG_WORKER_MORE_PROMOTIONS`      |
-| `doPunchCards`         | `true`  | Punchcard steps.               | `CONFIG_WORKER_PUNCH_CARDS`          |
-| `doClaimBonusPoints`   | `true`  | Claim available bonus points.  | `CONFIG_WORKER_CLAIM_BONUS_POINTS`   |
-| `doAppPromotions`      | `true`  | App-platform promotions.       | `CONFIG_WORKER_APP_PROMOTIONS`       |
-| `doDailyCheckIn`       | `true`  | Daily Check-In.                | `CONFIG_WORKER_DAILY_CHECKIN`        |
-| `doReadToEarn`         | `true`  | Read to Earn articles.         | `CONFIG_WORKER_READ_TO_EARN`         |
-| `doDesktopSearch`      | `true`  | Desktop search quota.          | `CONFIG_WORKER_DESKTOP_SEARCH`       |
-| `doMobileSearch`       | `true`  | Mobile search quota.           | `CONFIG_WORKER_MOBILE_SEARCH`        |
-| `doBonusSearches`      | `false` | Bonus search offers.           | `CONFIG_WORKER_BONUS_SEARCHES`       |
-| `doActivateSearchPerk` | `true`  | Search-perk activation.        | `CONFIG_WORKER_ACTIVATE_SEARCH_PERK` |
-| `doVisualSearch`       | `false` | Visual Search streak activity. | `CONFIG_WORKER_VISUAL_SEARCH`        |
+| Worker                    | Default | Activity                                                                 | Environment override                     |
+| ------------------------- | ------- | ------------------------------------------------------------------------ | ---------------------------------------- |
+| `doDailySet`              | `true`  | Daily Set items.                                                         | `CONFIG_WORKER_DAILY_SET`                |
+| `doMorePromotions`        | `true`  | Additional promotions.                                                   | `CONFIG_WORKER_MORE_PROMOTIONS`          |
+| `doPunchCards`            | `true`  | Punchcard steps.                                                         | `CONFIG_WORKER_PUNCH_CARDS`              |
+| `doClaimBonusPoints`      | `true`  | Claim available bonus points.                                            | `CONFIG_WORKER_CLAIM_BONUS_POINTS`       |
+| `doAppPromotions`         | `true`  | App-platform promotions.                                                 | `CONFIG_WORKER_APP_PROMOTIONS`           |
+| `doDailyCheckIn`          | `true`  | Daily Check-In.                                                          | `CONFIG_WORKER_DAILY_CHECKIN`            |
+| `doReadToEarn`            | `true`  | Read to Earn articles.                                                   | `CONFIG_WORKER_READ_TO_EARN`             |
+| `doDesktopSearch`         | `true`  | Desktop search quota.                                                    | `CONFIG_WORKER_DESKTOP_SEARCH`           |
+| `doMobileSearch`          | `true`  | Mobile search quota.                                                     | `CONFIG_WORKER_MOBILE_SEARCH`            |
+| `doBonusSearches`         | `false` | Bonus search offers.                                                     | `CONFIG_WORKER_BONUS_SEARCHES`           |
+| `doActivateSearchPerk`    | `true`  | Search-perk activation.                                                  | `CONFIG_WORKER_ACTIVATE_SEARCH_PERK`     |
+| `doVisualSearch`          | `false` | Visual Search streak activity.                                           | `CONFIG_WORKER_VISUAL_SEARCH`            |
+| `doDailySearchBonus`      | `false` | Bing Wallpaper app exclusive daily 30-point search bonus (browser mode). | `CONFIG_WORKER_DAILY_SEARCH_BONUS`       |
+| `doRewardsAppSearchBonus` | `true`  | Rewards desktop app weekly exclusive search tasks (browser mode).        | `CONFIG_WORKER_REWARDS_APP_SEARCH_BONUS` |
 
 Daily Check-In runs once per account before Read to Earn. A fresh streak/promotion check skips
 completed check-ins, including after a restart; completion is verified from refreshed state or balance.

@@ -22,7 +22,7 @@ const REFRESH_EVERY_SEARCHES = 10
 const MEASURE_EVERY_SEARCHES = 4
 
 const POINTS_MAX_SEARCHES = 100
-const POINTS_STAGNANT_LIMIT = 10
+const POINTS_STAGNANT_LIMIT = 4
 
 const RESULT_LINK = '#b_results .b_algo h2 a[href]:visible'
 const RESULT_POOL_SIZE = 6
@@ -389,7 +389,7 @@ export class BrowserSearch extends BaseActivity {
     }
 }
 
-class PointsTracker implements SearchTracker {
+export class PointsTracker implements SearchTracker {
     readonly context = 'SEARCH-BING'
     readonly maxSearches = POINTS_MAX_SEARCHES
     readonly stagnantLimit = POINTS_STAGNANT_LIMIT
@@ -397,6 +397,8 @@ class PointsTracker implements SearchTracker {
     private missing: MissingSearchPoints = { mobilePoints: 0, desktopPoints: 0, edgePoints: 0, totalPoints: 0 }
     pointsGained: number | null = 0
     private baseline?: MissingSearchPoints
+    private baselineRemaining = 0
+    private baselineBalance: number | null = null
     private measuredTotal = 0
     zeroPointRun = false
     private readonly runOnZeroPoints: boolean
@@ -413,6 +415,9 @@ class PointsTracker implements SearchTracker {
     async prepare(): Promise<boolean> {
         this.missing = await this.searchProgress.getMissing(this.isMobile)
         this.baseline = this.missing
+        this.baselineRemaining = this.missing.totalPoints
+        const balance = Number(this.bot.userData?.currentPoints)
+        this.baselineBalance = Number.isFinite(balance) ? balance : null
         if (this.missing.available === false) throw new Error('Search quota unavailable')
         this.bot.logger.info(
             this.isMobile,
@@ -436,24 +441,35 @@ class PointsTracker implements SearchTracker {
     }
 
     async measure(): Promise<number | null> {
+        let updated: MissingSearchPoints
         try {
-            const updated = await this.searchProgress.getMissing(this.isMobile)
-            const total = this.baseline ? this.searchProgress.gained(this.baseline, updated) : null
-            this.missing = updated
-            this.pointsGained = total
-            if (total === null || total < this.measuredTotal) {
-                this.pointsGained = null
-                return null
-            }
-            const gained = total - this.measuredTotal
-            this.measuredTotal = total
-            return gained
+            updated = await this.searchProgress.getMissing(this.isMobile)
         } catch (error) {
             this.bot.signal.throwIfAborted()
             this.pointsGained = null
             this.bot.logger.debug(this.isMobile, this.context, `Search measurement unavailable | ${String(error)}`)
             return null
         }
+        // The dashboard counter can reset to 0 mid-run; fall back to the observed balance gain then.
+        const counterTotal = this.baseline ? this.searchProgress.gained(this.baseline, updated) : null
+        const balance = Number(this.bot.userData?.currentPoints)
+        const balanceTotal =
+            this.baselineBalance !== null && Number.isFinite(balance) && balance >= this.baselineBalance
+                ? balance - this.baselineBalance
+                : null
+        this.missing = updated
+        let total: number | null = null
+        if (counterTotal !== null && counterTotal >= this.measuredTotal) total = counterTotal
+        else if (balanceTotal !== null && balanceTotal >= this.measuredTotal)
+            total = this.baselineRemaining > 0 ? Math.min(balanceTotal, this.baselineRemaining) : balanceTotal
+        if (total === null) {
+            this.pointsGained = null
+            return null
+        }
+        const gained = total - this.measuredTotal
+        this.measuredTotal = total
+        this.pointsGained = total
+        return gained
     }
 
     done(): boolean {
@@ -461,10 +477,15 @@ class PointsTracker implements SearchTracker {
     }
 
     quotaComplete(): boolean {
+        if (this.baselineRemaining > 0 && this.measuredTotal >= this.baselineRemaining) return true
         return this.missing.available !== false && this.missing.totalPoints <= 0
     }
 
     progress(): string {
-        return `remaining=${this.missing.totalPoints}`
+        const remaining =
+            this.baselineRemaining > 0
+                ? Math.max(0, this.baselineRemaining - this.measuredTotal)
+                : this.missing.totalPoints
+        return `remaining=${remaining}`
     }
 }

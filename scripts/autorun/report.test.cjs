@@ -352,6 +352,82 @@ test('read completion after actually reading and unfinished reading are distingu
         'pending'
     )
 })
+test('daily search bonus logs and final verification map to its worker', () => {
+    const workers = ['doDailySearchBonus']
+    const complete = parse(
+        row('DAILY-SEARCH-BONUS', '壁纸应用专属搜索奖励已领取，跳过 | 进度=30/30') + '\n' + end(),
+        workers
+    )
+    assert.equal(complete.accounts[0].workers.doDailySearchBonus.status, 'complete')
+    const legacyComplete = parse(
+        row('DAILY-SEARCH-BONUS', '每日搜索奖励已领取，跳过 | 进度=30/30') + '\n' + end(),
+        workers
+    )
+    assert.equal(legacyComplete.accounts[0].workers.doDailySearchBonus.status, 'complete')
+    const pending = parse(
+        row('DAILY-SEARCH-BONUS', '壁纸应用专属搜索奖励未到账 | outcome=Confirmed | returnedPoints=0 | 进度=0/30') +
+            '\n' +
+            end(),
+        workers
+    )
+    assert.equal(pending.accounts[0].workers.doDailySearchBonus.status, 'pending')
+    const notApplicable = parse(
+        row('DAILY-SEARCH-BONUS', '当前账户没有壁纸应用专属搜索奖励（壁纸 Widget）') + '\n' + end(),
+        workers
+    )
+    assert.equal(notApplicable.accounts[0].workers.doDailySearchBonus.status, 'notApplicable')
+    const verified = mergeReports(
+        [
+            parse(
+                proof({ doDailySearchBonus: { status: 'complete', reason: '壁纸应用专属搜索奖励已核实：30/30' } }) +
+                    '\n' +
+                    end(30),
+                workers
+            )
+        ],
+        workers
+    )
+    assert.match(formatNotice(verified, '2026-10-21', 1).body, /壁纸应用专属搜索奖励/)
+})
+test('rewards app search bonus logs and final verification map to its worker', () => {
+    const workers = ['doRewardsAppSearchBonus']
+    const complete = parse(
+        row('REWARDS-APP-BONUS', 'rewards应用专属搜索奖励已完成 | offerId=WW_pcchild5 | title="梦幻海岛天堂"') +
+            '\n' +
+            end(),
+        workers
+    )
+    assert.equal(complete.accounts[0].workers.doRewardsAppSearchBonus.status, 'complete')
+    const noPending = parse(
+        row('REWARDS-APP-BONUS', 'rewards应用专属搜索奖励没有已解锁待办 | offerId=WW_pcparent | 未完成=4') +
+            '\n' +
+            end(),
+        workers
+    )
+    assert.equal(noPending.accounts[0].workers.doRewardsAppSearchBonus.status, 'complete')
+    const pending = parse(
+        row('REWARDS-APP-BONUS', 'rewards应用专属搜索奖励未确认完成 | offerId=WW_pcchild5') + '\n' + end(),
+        workers
+    )
+    assert.equal(pending.accounts[0].workers.doRewardsAppSearchBonus.status, 'pending')
+    const verified = mergeReports(
+        [
+            parse(
+                proof({
+                    doRewardsAppSearchBonus: {
+                        status: 'complete',
+                        reason: 'rewards应用专属搜索奖励今日已解锁项已完成，剩余 3 项待后续解锁'
+                    }
+                }) +
+                    '\n' +
+                    end(10),
+                workers
+            )
+        ],
+        workers
+    )
+    assert.match(formatNotice(verified, '2026-10-21', 1).body, /rewards应用专属搜索奖励/)
+})
 test('processing finished or zero-point check-in are not proof of completion', () => {
     const r = parse(
         row('APP-PROMOTIONS', '应用推广项目处理完毕') +

@@ -41,7 +41,6 @@ export class BrowserPunchCards extends BaseActivity {
                 parent =>
                     !parent.complete &&
                     !isSkippedOffer(parent.offerId, parent.destination) &&
-                    // 桌面 Rewards 应用专属周任务网页带锁，自动上报无法完成，交给提醒流程
                     !isDesktopRewardsWeeklyQuest(parent.offerId) &&
                     (!this.bot.config.skipNonPointTasks || parent.pointProgressMax > 0)
             )
@@ -192,13 +191,9 @@ export class BrowserPunchCards extends BaseActivity {
                     !isDesktopRewardsWeeklyQuest(parent.offerId) &&
                     (!this.bot.config.skipNonPointTasks || parent.pointProgressMax > 0)
             )
-            if (!eligible.length && parents.some(parent => isDesktopRewardsWeeklyQuest(parent.offerId))) {
-                return {
-                    status: 'deferred',
-                    reason: '桌面 Rewards 应用专属每周任务由独立提醒流程检测，需要在桌面应用手动完成'
-                }
+            if (!eligible.length) {
+                return { status: 'notApplicable', reason: '当前列表没有符合配置的积分打卡活动' }
             }
-            if (!eligible.length) return { status: 'notApplicable', reason: '当前列表没有符合配置的积分打卡活动' }
 
             const checks: PunchCardCheck[] = []
             for (const parent of eligible) {

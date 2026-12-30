@@ -1,5 +1,5 @@
 import type { inspectQuestFlight } from './PunchCardStatus'
-import { URLs } from '../../../constants/urls'
+import { URLs, isBingHost } from '../../../constants/urls'
 
 export function isDesktopRewardsWeeklyQuest(offerId: string): boolean {
     return /_pcparent_RewardsApp_weekly_Exclusive_.+_punchcard$/i.test(offerId)
@@ -36,7 +36,7 @@ export function classifyDesktopRewardsQuest(
 ): DesktopQuestCheck {
     const result: DesktopQuestCheck = {
         status: 'unknown',
-        reason: '桌面每周任务的日期或完整进度未能核实',
+        reason: 'rewards应用专属搜索奖励的日期或完整进度未能核实',
         questId: parentId,
         title: details.title,
         url: URLs.rewards.quest(parentId),
@@ -50,7 +50,6 @@ export function classifyDesktopRewardsQuest(
         details.check.status === 'unknown' ||
         details.rows.length !== 8 ||
         !details.title ||
-        !/Rewards\s*App.*weekly.*Exclusive/i.test(details.title) ||
         !details.expiresAt
     )
         return result
@@ -67,6 +66,12 @@ export function classifyDesktopRewardsQuest(
     const suffix = parentId.split(/_RewardsApp_/i)[1]
     for (const [index, row] of details.rows.entries()) {
         const action = row.actions[0]
+        let actionUrl: URL | null = null
+        try {
+            actionUrl = action?.href ? new URL(action.href) : null
+        } catch {
+            /* invalid action URL */
+        }
         if (
             !row.complete &&
             index > 0 &&
@@ -74,7 +79,9 @@ export function classifyDesktopRewardsQuest(
                 !action ||
                 !new RegExp(`_urlreward_${weekdays[index - 1]}_RewardsApp_`, 'i').test(action.offerId) ||
                 action.offerId.split(/_RewardsApp_/i)[1] !== suffix ||
-                !/奖励应用|Rewards\s*app/i.test(action.linkText))
+                !actionUrl ||
+                !isBingHost(actionUrl) ||
+                !actionUrl.searchParams.get('q'))
         )
             return result
         const scheduledDate =
@@ -88,12 +95,7 @@ export function classifyDesktopRewardsQuest(
                 : scheduledDate === today
                   ? 'due'
                   : 'pastUnconfirmed'
-        let searchTerm: string | null = null
-        try {
-            searchTerm = action?.href ? new URL(action.href).searchParams.get('q') : null
-        } catch {
-            /* no search query */
-        }
+        const searchTerm = actionUrl?.searchParams.get('q') ?? null
         result.tasks.push({
             id: action?.offerId ?? `${parentId}:${index === 0 ? 'setup' : weekdays[index - 1]}`,
             title: row.title,

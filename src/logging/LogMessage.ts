@@ -16,7 +16,9 @@ const ACTIVITY_LABELS: Record<string, string> = {
     'punchcard-data': 'Punchcard data',
     'browser-search-api-report': 'Experimental API search',
     'visual-search': 'Visual Search',
-    'edge-browsing': 'Edge browsing'
+    'edge-browsing': 'Edge browsing',
+    'daily-search-bonus': 'Wallpaper app exclusive search bonus',
+    'rewards-app-bonus': 'Rewards app exclusive search bonus'
 }
 
 const ACTIVITY_REASONS: Record<string, string> = {

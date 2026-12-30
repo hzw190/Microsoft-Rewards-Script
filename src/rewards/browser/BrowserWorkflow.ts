@@ -66,6 +66,14 @@ export class BrowserWorkflow implements AccountWorkflow {
                     ? '并行搜索：桌面端搜索的同时，移动端执行 App 任务、剩余任务与搜索'
                     : '串行会话：先完成并关闭桌面端，再打开移动端'
             )
+            if (workers.doDailySearchBonus) {
+                await executionContext.run({ account, isMobile: false }, () => this.bot.activities.dailySearchBonus())
+            }
+            if (workers.doRewardsAppSearchBonus) {
+                await executionContext.run({ account, isMobile: false }, () =>
+                    this.bot.activities.rewardsAppSearchBonus()
+                )
+            }
 
             const runDesktop = async (): Promise<void> => {
                 try {

@@ -12,6 +12,8 @@ import { DailyCheckIn } from '../../app/actions/DailyCheckIn'
 import { AppReward } from '../../app/actions/AppReward'
 import { AppPromotions } from '../../app/actions/AppPromotions'
 import { EdgeBrowsing } from '../edge/EdgeBrowsing'
+import { DailySearchBonus } from '../../browser/actions/DailySearchBonus'
+import { RewardsAppSearchBonus } from '../../browser/actions/RewardsAppSearchBonus'
 import { runTaskWithDelay } from '../TaskPacing'
 import { withActivityBalance } from '../ActivityBalance'
 
@@ -79,6 +81,14 @@ export default class Activities {
 
     runEdgeBrowsing(data: RewardsState, signal?: AbortSignal, onActivated?: () => void) {
         return withActivityBalance(this.bot, () => new EdgeBrowsing(this.bot).run(data, signal, onActivated))
+    }
+
+    dailySearchBonus() {
+        return withActivityBalance(this.bot, () => new DailySearchBonus(this.bot).run())
+    }
+
+    rewardsAppSearchBonus() {
+        return withActivityBalance(this.bot, () => new RewardsAppSearchBonus(this.bot).run())
     }
 
     private async runControl(name: string, operation: () => Promise<ActivityResult>): Promise<ActivityResult> {

@@ -5,6 +5,7 @@ import { getReadToEarnProgress } from './app/ReadToEarnProgress'
 import { checkLegacyAppCheckIn } from './app/BingAppCheckInStatus'
 import { SearchProgress } from './shared/search/SearchProgress'
 import { detectSearchMultiplierPerk } from './shared/SearchMultiplierPerk'
+import { DailySearchBonusClient } from './browser/search/DailySearchBonusClient'
 
 type Worker = keyof Config['workers']
 export type AutorunCheck = {
@@ -122,16 +123,29 @@ async function checkDashboard(
                 : {
                       available: quotas.desktop.available && quotas.edge.available,
                       max: quotas.desktop.max + quotas.edge.max,
+                      earned: quotas.desktop.earned + quotas.edge.earned,
                       remaining: quotas.desktop.remaining + quotas.edge.remaining
                   }
+        const platform = key === 'doMobileSearch' ? 'mobile' : 'desktop'
+        const recordedComplete = bot.accountState.results.some(
+            result =>
+                result.activity === 'search' &&
+                result.platform === platform &&
+                result.status === 'confirmed' &&
+                result.reason === 'quota-complete'
+        )
         checks[key] = !quota.available
             ? { status: 'unknown', reason: '搜索额度字段格式异常' }
             : quota.max === 0
               ? { status: 'notApplicable', reason: '当前账户没有该搜索额度' }
-              : {
-                    status: quota.remaining === 0 ? 'complete' : 'pending',
-                    reason: `服务端剩余额度=${quota.remaining}`
-                }
+              : quota.remaining === 0
+                ? { status: 'complete', reason: `服务端剩余额度=${quota.remaining}` }
+                : quota.earned === 0 && recordedComplete
+                  ? {
+                        status: 'complete',
+                        reason: '本轮已确认搜索额度完成（最终计数器归零，按到账积分判定）'
+                    }
+                  : { status: 'pending', reason: `服务端剩余额度=${quota.remaining}` }
     }
     if (workers.doActivateSearchPerk && !checks.doActivateSearchPerk && !detectSearchMultiplierPerk(data.dashboard)) {
         checks.doActivateSearchPerk = { status: 'notApplicable', reason: '当前没有可激活的搜索加成' }
@@ -263,6 +277,30 @@ async function verifySearchWithEarnPage(
     if (page) applyEarnCounters(bot, workers, checks, page, '官网积分计数器')
 }
 
+async function checkDailySearchBonus(bot: BotContext): Promise<AutorunCheck> {
+    const page = bot.mainDesktopPage
+    if (!page || page.isClosed()) {
+        return { status: 'unknown', reason: '桌面浏览器页面不可用，无法复核壁纸应用专属搜索奖励' }
+    }
+    try {
+        const info = await new DailySearchBonusClient(bot).getUserInfo(page)
+        const max = typeof info.firstSearchBonusPointsMax === 'number' ? info.firstSearchBonusPointsMax : null
+        const earned = typeof info.firstSearchBonusPointsEarned === 'number' ? info.firstSearchBonusPointsEarned : 0
+        if (max === null || max <= 0) {
+            return { status: 'notApplicable', reason: '当前账户没有壁纸应用专属搜索奖励（壁纸 Widget）' }
+        }
+        if (earned >= max) {
+            return { status: 'complete', reason: `壁纸应用专属搜索奖励已核实：${earned}/${max}` }
+        }
+        return { status: 'pending', reason: `壁纸应用专属搜索奖励未到账：${earned}/${max}` }
+    } catch (error) {
+        return {
+            status: 'unknown',
+            reason: `壁纸应用专属搜索奖励复核失败：${error instanceof Error ? error.message : String(error)}`
+        }
+    }
+}
+
 export async function verifyAutorunTasks(bot: BotContext): Promise<void> {
     if (process.env.REWARDS_AUTORUN !== '1') return
     const workers = bot.config.workers
@@ -271,6 +309,17 @@ export async function verifyAutorunTasks(bot: BotContext): Promise<void> {
     await checkDashboard(bot, workers, checks)
     await verifyWebChecks(bot, workers, checks)
     await verifySearchWithEarnPage(bot, workers, checks)
+    if (workers.doDailySearchBonus) {
+        checks.doDailySearchBonus = await checkDailySearchBonus(bot)
+    }
+    if (workers.doRewardsAppSearchBonus) {
+        try {
+            const check = await bot.mode?.actions?.verifyRewardsAppBonus?.()
+            if (check) checks.doRewardsAppSearchBonus = check
+        } catch {
+            checks.doRewardsAppSearchBonus = { status: 'unknown', reason: '最终rewards应用专属搜索奖励网页复核失败' }
+        }
+    }
 
     const appKeys: Worker[] = ['doReadToEarn', 'doDailyCheckIn', 'doAppPromotions']
     if (appKeys.some(key => workers[key])) {

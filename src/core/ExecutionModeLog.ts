@@ -34,6 +34,22 @@ export function logExecutionMode(bot: BotContext): void {
                 'doVisualSearch will use the rendered Rewards activation control and Bing Visual Search UI.'
             )
         }
+
+        if (bot.config.workers.doDailySearchBonus) {
+            bot.logger.debug(
+                'main',
+                'REWARDS-MODE',
+                'doDailySearchBonus claims the wallpaper app exclusive daily search bonus through the Rewards API after desktop sign-in.'
+            )
+        }
+
+        if (bot.config.workers.doRewardsAppSearchBonus) {
+            bot.logger.debug(
+                'main',
+                'REWARDS-MODE',
+                'doRewardsAppSearchBonus completes the Rewards desktop app weekly exclusive search tasks through the app-profile browser.'
+            )
+        }
     }
 
     if (bot.config.workers.doClaimBonusPoints) {

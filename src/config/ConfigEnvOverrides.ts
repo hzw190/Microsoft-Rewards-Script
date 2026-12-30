@@ -42,6 +42,8 @@ export const ENV_OVERRIDES: EnvOverrideEntry[] = [
     { env: 'CONFIG_WORKER_READ_TO_EARN', path: 'workers.doReadToEarn', type: 'bool' },
     { env: 'CONFIG_WORKER_ACTIVATE_SEARCH_PERK', path: 'workers.doActivateSearchPerk', type: 'bool' },
     { env: 'CONFIG_WORKER_VISUAL_SEARCH', path: 'workers.doVisualSearch', type: 'bool' },
+    { env: 'CONFIG_WORKER_DAILY_SEARCH_BONUS', path: 'workers.doDailySearchBonus', type: 'bool' },
+    { env: 'CONFIG_WORKER_REWARDS_APP_SEARCH_BONUS', path: 'workers.doRewardsAppSearchBonus', type: 'bool' },
 
     // Search settings
     { env: 'CONFIG_SEARCH_SCROLL_RANDOM', path: 'searchSettings.scrollRandomResults', type: 'bool' },

@@ -17,6 +17,7 @@ export interface RewardsActions {
     punchCardsMobile(data: RewardsState): Promise<void>
     punchCardsDesktop(): Promise<void>
     verifyPunchCards?(): Promise<PunchCardCheck>
+    verifyRewardsAppBonus?(): Promise<PunchCardCheck>
     claimBonusPoints(): Promise<ActivityResult>
     ensureStreakProtection(): Promise<ActivityResult>
     claimReward(child: QuestChild, parentId: string): Promise<ActivityResult>
