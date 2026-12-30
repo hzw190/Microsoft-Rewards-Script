@@ -1,7 +1,7 @@
 {
     "name": "microsoft-rewards-script",
     "version": "5.0.0",
-    "description": "Microsoft Rewards automation with browser and API modes.",
+    "description": "Microsoft Rewards browser automation with desktop-exclusive tasks and Windows scheduling.",
     "author": "Netsky",
     "license": "GPL-3.0-or-later",
     "engines": {
@@ -37,12 +37,15 @@
         "check": "pnpm run build && pnpm run lint && pnpm run format:check"
     },
     "keywords": [
-        "Bing Rewards",
-        "Microsoft Rewards",
-        "Bot",
-        "Script",
-        "TypeScript",
-        "Playwright"
+        "microsoft-rewards",
+        "bing-rewards",
+        "bing-search",
+        "bing-wallpaper",
+        "browser-automation",
+        "windows-task-scheduler",
+        "typescript",
+        "playwright",
+        "patchright"
     ],
     "devDependencies": {
         "@eslint/js": "^10.0.1",
