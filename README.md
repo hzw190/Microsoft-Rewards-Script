@@ -10,108 +10,36 @@
 Microsoft Rewards automation with API and browser modes, saved sessions,
 multiple accounts, localised searches and an optional Control API.
 
-## Features
-
-- Daily Set, promotions, punchcards and bonus-point claims.
-- Desktop/mobile searches, Explore on Bing, Daily Check-In and Read to Earn.
-- Optional Visual Search and background Edge browsing.
-- Streak progress, API-based streak protection and verified point reporting.
-- Scheduled runs, account selection, saved sessions and Discord/Telegram/ntfy notifications.
-- Control API with live events, persistent history, punchcard progress and activity balance observations.
-
-Activities depend on the account and region. This branch contains v5; earlier
-versions remain available on [v3](https://github.com/TheNetsky/Microsoft-Rewards-Script/tree/v3)
-and [v4](https://github.com/TheNetsky/Microsoft-Rewards-Script/tree/v4).
-
 ## Documentation
 
-- [Setup and usage](docs/usage.md) — local, Nix and Docker installation, accounts, settings, commands and troubleshooting.
+- [Setup and usage](docs/usage.md) — local, Nix, Docker and Windows Task Scheduler setup, accounts, configuration, commands and troubleshooting.
 - [Control API](docs/control-api.md) — authentication, endpoints, run control, scheduling and dashboard data.
 
-## Setup
+## Quick start
 
 Requires Node.js 24 or newer and pnpm 10 (`corepack enable` provides it).
 
 ```sh
-pnpm install
-pnpm run install:browser
-pnpm run build
+pnpm install --frozen-lockfile
 cp env.example .env
 cp config.example.json config.json
+pnpm run install:browser
+pnpm run build
 ```
 
-On Linux, install Chromium's system libraries with
-`pnpm exec patchright install --with-deps chromium`.
-On Windows, copy the example files with File Explorer or PowerShell's `Copy-Item`.
-
-Set `ACCOUNT_1_EMAIL` and the relevant sign-in settings in `.env`, then run:
+Set `ACCOUNT_1_EMAIL` and the relevant sign-in settings in `.env`, review the
+[configuration examples](docs/usage.md#configuration-examples), then start:
 
 ```sh
 pnpm start
 ```
 
-Add another numbered account block for each account. Passwords are optional for
-passwordless accounts. See [env.example](env.example) for account variables and
-[Setup and usage](docs/usage.md#accounts-and-sessions) for login options.
-
-## Windows scheduled tasks
-
-No desktop window is included. The Windows Task Scheduler tasks
-(`MicrosoftRewardsDaily`, `MicrosoftRewardsCatchUp`) are installed with
-`scripts\autorun\Run-Daily.ps1 -Install`. See
-[Setup and usage → Windows scheduled tasks](docs/usage.md#windows-scheduled-tasks)
-for the task schedule, manual runner commands, Node.js path configuration and
-ServerChan push setup.
-
-## Modes and settings
-
-Edit [config.json](config.example.json) before starting a run.
-
-| Setting                            | Purpose                                                        |
-| ---------------------------------- | -------------------------------------------------------------- |
-| `rewardsMode: "browser"`           | Complete web activities through rendered cards and GhostCursor |
-| `rewardsMode: "api"`               | Save the sign-in session, close its browser and use HTTP       |
-| `searchSettings.parallelSearching` | Overlap desktop and mobile work when enabled                   |
-| `workers`                          | Enable or disable individual tasks                             |
-| `taskDelay`                        | Delay between activities                                       |
-| `searchSettings.searchDelay`       | Delay between searches                                         |
-| `searchSettings.useAccountLocale`  | Select queries using the account country                       |
-| `ensureStreakProtection`           | Enable and verify protection over HTTP in both modes           |
-| `experimental`                     | Optional features; disabled by default                         |
-
-See the full [settings reference](docs/usage.md#settings-reference) for all options.
-
-## Sessions
-
-To sign in manually on a desktop with a visible browser:
-
-```sh
-pnpm run manual-login -- user@example.com --platform both
-pnpm run open-session -- --help
-```
-
-Sessions are saved under `sessionPath`. Keep `.env`, local configuration,
-session databases and diagnostics private.
-
-## Docker
-
-Create `.env` from `env.example`, then review the timezone and schedule in
-[compose.yaml](compose.yaml).
-
-```sh
-docker compose up -d --build
-docker compose logs -f
-```
-
-The published v5 image is `ghcr.io/thenetsky/microsoft-rewards-script:5`.
-To use it instead of building locally, follow the [Docker image instructions](docs/usage.md#docker).
-
-Docker persists configuration in `./config`, sessions in `./sessions` and optional
-error captures in `./diagnostics`. It creates `config/config.json` from defaults
-when needed. `RUN_ON_START` controls the first run; `CRON_SCHEDULE` sets the initial
-schedule. Control API schedule changes persist in `config/schedule.json`.
-See [Control API Docker setup](docs/control-api.md#docker) to enable the server.
+- Linux system libraries for Chromium: `pnpm exec patchright install --with-deps chromium`.
+- Manual sign-in and saved sessions: [Accounts and sessions](docs/usage.md#accounts-and-sessions).
+- Windows scheduled runs (no visible window): `scripts\autorun\Run-Daily.ps1 -Install`; see [Windows scheduled tasks](docs/usage.md#windows-scheduled-tasks).
+- Nix and Docker: [Nix](docs/usage.md#nix), [Docker](docs/usage.md#docker).
 
 ## License
 
-[GPL-3.0-or-later](LICENSE).
+[GPL-3.0-or-later](LICENSE). Based on
+[TheNetsky/Microsoft-Rewards-Script](https://github.com/TheNetsky/Microsoft-Rewards-Script).
