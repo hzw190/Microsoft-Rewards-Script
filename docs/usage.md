@@ -16,7 +16,7 @@
 2. Extract the source ZIP, or clone the project:
 
 ```bash
-git clone --branch v5 https://github.com/TheNetsky/Microsoft-Rewards-Script.git
+git clone --branch main https://github.com/hzw190/Microsoft-Rewards-Script.git
 cd Microsoft-Rewards-Script
 ```
 

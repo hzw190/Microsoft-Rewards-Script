@@ -77,12 +77,12 @@
         "glob": "^14.0.3",
         "minimatch": "^11.0.3"
     },
-    "homepage": "https://github.com/TheNetsky/Microsoft-Rewards-Script/#readme",
+    "homepage": "https://github.com/hzw190/Microsoft-Rewards-Script#readme",
     "repository": {
         "type": "git",
-        "url": "git+https://github.com/TheNetsky/Microsoft-Rewards-Script.git"
+        "url": "git+https://github.com/hzw190/Microsoft-Rewards-Script.git"
     },
     "bugs": {
-        "url": "https://github.com/TheNetsky/Microsoft-Rewards-Script/issues"
+        "url": "https://github.com/hzw190/Microsoft-Rewards-Script/issues"
     }
 }

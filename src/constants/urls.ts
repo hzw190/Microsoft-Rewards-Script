@@ -18,7 +18,7 @@ const BING_SUGGESTIONS_APPID = '6D0A9B8C5100E9ECC7E11A104ADD76C10219804B'
 export const URLs = {
     github: {
         searchOnBingQueries:
-            'https://raw.githubusercontent.com/TheNetsky/Microsoft-Rewards-Script/refs/heads/v5/src/data/bing-search-activity-queries.json'
+            'https://raw.githubusercontent.com/hzw190/Microsoft-Rewards-Script/refs/heads/main/src/data/bing-search-activity-queries.json'
     },
     rewards: {
         origin: REWARDS,
