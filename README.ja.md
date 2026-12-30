@@ -1,8 +1,20 @@
-![Microsoft Rewards Script のバナー](docs/assets/readme-banner.webp)
+<p align="center">
+    <img src="docs/assets/readme-banner.webp" alt="Microsoft Rewards Script のバナー" width="100%">
+</p>
 
-[简体中文](README.md) · [English](README.en.md) · **日本語**
+<p align="center">
+    <a href="README.md">简体中文</a>
+    · <a href="README.en.md">English</a>
+    · <strong>日本語</strong>
+</p>
 
-[![GitHub stars](https://img.shields.io/github/stars/hzw190/Microsoft-Rewards-Script?style=flat-square&logo=github)](https://github.com/hzw190/Microsoft-Rewards-Script/stargazers) [![Last commit](https://img.shields.io/github/last-commit/hzw190/Microsoft-Rewards-Script/main?style=flat-square)](https://github.com/hzw190/Microsoft-Rewards-Script/commits/main/) [![Node.js 24+](https://img.shields.io/badge/Node.js-24%2B-2f855a?style=flat-square&logo=nodedotjs&logoColor=white)](https://nodejs.org/) [![pnpm 10.20.0](https://img.shields.io/badge/pnpm-10.20.0-c07309?style=flat-square&logo=pnpm&logoColor=white)](https://pnpm.io/) [![GPL-3.0-or-later](https://img.shields.io/badge/License-GPL--3.0--or--later-0369a1?style=flat-square)](LICENSE)
+<p align="center">
+    <a href="https://github.com/hzw190/Microsoft-Rewards-Script/stargazers"><img src="https://img.shields.io/github/stars/hzw190/Microsoft-Rewards-Script?style=flat-square&amp;logo=github" alt="GitHub stars"></a>
+    <a href="https://github.com/hzw190/Microsoft-Rewards-Script/commits/main/"><img src="https://img.shields.io/github/last-commit/hzw190/Microsoft-Rewards-Script/main?style=flat-square" alt="Last commit"></a>
+    <a href="https://nodejs.org/"><img src="https://img.shields.io/badge/Node.js-24%2B-2f855a?style=flat-square&amp;logo=nodedotjs&amp;logoColor=white" alt="Node.js 24+"></a>
+    <a href="https://pnpm.io/"><img src="https://img.shields.io/badge/pnpm-10.20.0-c07309?style=flat-square&amp;logo=pnpm&amp;logoColor=white" alt="pnpm 10.20.0"></a>
+    <a href="LICENSE"><img src="https://img.shields.io/badge/License-GPL--3.0--or--later-0369a1?style=flat-square" alt="GPL-3.0-or-later"></a>
+</p>
 
 # Microsoft Rewards Script
 
@@ -10,26 +22,36 @@ Chromium で Microsoft Rewards のタスクを実行できるスクリプトで�
 
 ## できること
 
-### デスクトップ限定の 2 つのタスク
+### 🎁 Bing 壁紙アプリ · 1 日の初回検索ボーナス
 
-#### Bing 壁紙アプリ · 1 日の初回検索ボーナス
+**デスクトップ限定 · 初期設定はオフ。** 壁紙ウィジェットの初回検索ボーナスを確認します。獲得済みの場合はスキップし、実行後に進捗やポイントを再確認します。通常は **30 ポイント**の特典です。実際の付与額はアカウントの表示に従います。`workers.doDailySearchBonus` で有効にできます。
 
-壁紙ウィジェットの初回検索ボーナスを確認します。獲得済みならスキップし、実行後に進捗やポイントを再確認します。通常は **30 ポイント**の特典です。実際の付与額はアカウントの表示に従います。**初期設定はオフ**です。`workers.doDailySearchBonus` で有効にできます。
+### 🗓️ Microsoft Rewards デスクトップアプリ · 週替わり限定タスク
 
-#### Microsoft Rewards デスクトップアプリ · 週替わり限定タスク
+**デスクトップ限定 · 初期設定はオン。** 解放済みの検索タスクを処理し、完了状況を確認します。Windows の通知で未対応のタスクを確認できます。`workers.doRewardsAppSearchBonus` で設定できます。
 
-解放済みの検索タスクを処理して、完了状況を確認します。Windows の通知で未対応のタスクを確認できます。**初期設定はオン**です。`workers.doRewardsAppSearchBonus` で変更できます。
+### 🔎 日々のタスク
 
-利用可否はアカウント、地域、タスクの解放状況によって異なります。対象外の特典はスキップされ、結果を確認できない場合はログやレポートに表示されます。
+PC・モバイルの Bing 検索、デイリーセット、Bing で探索、追加プロモーション、パンチカードに対応しています。受け取れるボーナスポイントを獲得でき、パンチカード報酬の受け取りは個別に設定できます。
 
-### その他の機能
+### 📱 Bing アプリのタスク
 
-- **日々のタスク** · PC・モバイルの Bing 検索、デイリーセット、Bing で探索、追加プロモーション、パンチカード。
-- **Bing アプリのタスク** · 毎日チェックイン、記事を読んでポイントを獲得、その他の対象プロモーション。
-- **複数アカウントとセッション** · アカウントごとに PC・モバイルのセッションを保存し、地域に合わせた検索語を選択できます。
-- **Windows の定期実行** · バックグラウンド実行、未完了分の再試行、ServerChan による実行結果やデスクトップタスクの通知に対応します。
+毎日チェックイン、記事を読んでポイントを獲得するタスク、その他の対象プロモーションに対応します。チェックインの進捗を事前に確認し、完了済みのタスクはスキップします。
+
+### 👥 複数アカウントとセッション
+
+アカウントごとに PC とモバイルのセッションを保存します。ブラウザーの言語、地域に合わせた検索語、アカウントの同時実行数を設定できます。
+
+### ⏱️ Windows のバックグラウンド実行
+
+Windows タスクスケジューラで定期実行し、未実行分を補います。ServerChan を使うと実行結果とデスクトップタスクのリマインダーを受け取れます。
+
+> [!NOTE]
+> 利用できる特典はアカウント、地域、タスクの解放状況によって異なります。対象外の特典はスキップされ、実行結果を確認できない場合はログやレポートに表示されます。
 
 ## クイックスタート
+
+### 1. ソースを取得してビルドする
 
 **Node.js 24 以降**と **pnpm 10.20.0** を用意して、次のコマンドを実行します。
 
@@ -40,6 +62,8 @@ pnpm install --frozen-lockfile
 pnpm run install:browser
 pnpm run build
 ```
+
+### 2. ローカル設定を作成する
 
 **Windows PowerShell**
 
@@ -55,6 +79,8 @@ cp env.example .env
 cp config.example.json config.json
 ```
 
+### 3. 最初の実行
+
 `.env` に `ACCOUNT_1_EMAIL` とログインに必要な設定を入力します。パスワードレスのアカウントではパスワードは省略できます。ブラウザーの画面を表示しない場合は、`config.json` の `headless` を `true` に設定します。
 
 ```sh
@@ -63,12 +89,28 @@ pnpm start
 
 Linux で Chromium のシステムライブラリが不足している場合は、`pnpm exec patchright install --with-deps chromium` を実行します。
 
-## アカウントとタスクの設定
+## アカウントと保存済みセッション
 
-- **アカウントの追加** · `.env` のアカウント設定をコピーし、`ACCOUNT_1_*` を `ACCOUNT_2_*` などに変更します。`ACCOUNT_N_LANG_CODE` はブラウザーの言語です。`ACCOUNT_N_GEO_LOCALE` の初期値は `auto` です。
-- **タスクの選択** · `config.json` の `workers` を編集します。デスクトップ限定タスクは `CONFIG_WORKER_DAILY_SEARCH_BONUS` と `CONFIG_WORKER_REWARDS_APP_SEARCH_BONUS` でも設定できます。
-- **実行間隔** · `clusters` はアカウントの同時実行数、`taskDelay` はタスク間隔、`searchSettings.searchDelay` は検索間隔です。PC とモバイルの検索を順番に実行するには、`searchSettings.parallelSearching` を `false` に設定します。
-- **ログと通知** · 調査には `debugLogs` を使用します。`webhook` では Discord、Telegram、ntfy を設定できます。設定項目は [タスク設定のテンプレート](config.example.json) と [アカウント設定のテンプレート](env.example) にあります。対応する環境変数は `node dist/config/ConfigEnvOverrides.js list` で確認できます。
+`.env` にアカウントごとの設定を追加します。次の例では地域を自動で取得し、ブラウザーの言語を日本語に設定しています。メールアドレスは実際のものに置き換えます。
+
+```dotenv
+ACCOUNT_1_EMAIL=user@example.com
+ACCOUNT_1_LANG_CODE=ja
+ACCOUNT_1_GEO_LOCALE=auto
+
+ACCOUNT_2_EMAIL=another@example.com
+```
+
+| 変数                       | 用途                                                                                             |
+| -------------------------- | ------------------------------------------------------------------------------------------------ |
+| `ACCOUNT_N_EMAIL`          | Microsoft アカウントのメールアドレス。アカウントごとに番号を付けます。欠番があっても構いません。 |
+| `ACCOUNT_N_PASSWORD`       | アカウントのパスワード。パスワードレスの場合は省略できます。                                     |
+| `ACCOUNT_N_TOTP_SECRET`    | TOTP を使うアカウントの認証用シークレット。                                                      |
+| `ACCOUNT_N_RECOVERY_EMAIL` | 一部の本人確認で使用する回復用メールアドレス。                                                   |
+| `ACCOUNT_N_LANG_CODE`      | `ja`、`en`、`zh-CN` などのブラウザー言語。                                                       |
+| `ACCOUNT_N_GEO_LOCALE`     | アカウントの地域。初期値の `auto` では、アカウントから取得した地域が保存されます。               |
+
+### 初回ログインとセッションの更新
 
 Authenticator の承認や確認コードが必要な場合は、画面を表示できる環境で先にセッションを保存します。メールアドレスは `.env` に登録したものを指定してください。
 
@@ -76,7 +118,57 @@ Authenticator の承認や確認コードが必要な場合は、画面を表示
 pnpm run manual-login -- user@example.com --platform both
 ```
 
-片方だけログインするには `--platform desktop` または `--platform mobile` を指定します。保存済みのセッションを使わずにログインする場合は `--fresh` を追加します。`.env`、`config.json`、`sessions/`、`.automation/` は公開しないでください。
+`--platform desktop` または `--platform mobile` を指定すると片方のセッションを保存します。`both` では両方に順番にログインします。セッションが古くなった場合は `--fresh` を追加します。ログイン成功後に保存済みセッションが更新されます。定期実行で手動の本人確認が必要になったときも、このコマンドを使用します。
+
+> [!IMPORTANT]
+> `.env`、`config.json`、`sessions/`、`.automation/` には認証情報、ログ、通知用のキーが含まれる場合があります。コミットやログ共有の際は公開しないでください。
+
+## タスクの選択と実行間隔
+
+### 設定例：両方のデスクトップタスクを有効にし、検索を順番に実行する
+
+次の値を `config.json` に反映します。同じ階層にある既存の設定は残してください。変更は次回実行時に反映され、ほかのタスクのオン・オフは維持されます。
+
+```json
+{
+    "clusters": 1,
+    "workers": {
+        "doDailySearchBonus": true,
+        "doRewardsAppSearchBonus": true
+    },
+    "taskDelay": {
+        "min": "15sec",
+        "max": "30sec"
+    },
+    "searchSettings": {
+        "parallelSearching": false,
+        "useAccountLocale": true
+    }
+}
+```
+
+### 主なタスク設定
+
+| 設定項目                                                                 | 用途                                                                        |
+| ------------------------------------------------------------------------ | --------------------------------------------------------------------------- |
+| `workers.doDailySearchBonus`、`workers.doRewardsAppSearchBonus`          | 壁紙アプリの初回検索ボーナスと Rewards デスクトップアプリの週替わりタスク。 |
+| `workers.doDesktopSearch`、`workers.doMobileSearch`                      | PC とモバイルそれぞれの通常の Bing 検索。                                   |
+| `workers.doDailySet`、`workers.doMorePromotions`、`workers.doPunchCards` | デイリーセット、追加プロモーション、パンチカード。                          |
+| `workers.doDailyCheckIn`、`workers.doReadToEarn`                         | Bing アプリのチェックインと記事の閲覧タスク。                               |
+| `activities.searchOnBing`                                                | Bing で探索。                                                               |
+| `autoClaimPunchcardRewards`                                              | 完了したパンチカード報酬の自動受け取り。初期設定はオフ。                    |
+
+`clusters` はアカウントの同時実行数、`accountDelay` は順番にアカウントを切り替える場合の待機時間です。`taskDelay` でタスク間隔を、`searchSettings.searchDelay` と `searchSettings.readDelay` で検索と記事閲覧の間隔を設定できます。時間には `"30sec"` のような文字列かミリ秒数を指定します。最大値は最小値以上に設定します。
+
+`searchSettings.useAccountLocale` を有効にすると、ブラウザーの表示言語とは別に、アカウントの地域に合わせて検索語を選択します。内蔵の検索語リスト、Wikipedia、RSS などを利用できます。設定例は [タスク設定のテンプレート](config.example.json) と [アカウント設定のテンプレート](env.example) にあります。
+
+### 環境変数による上書き
+
+たとえば `.env` に `CONFIG_WORKER_DAILY_SEARCH_BONUS=true` や `CONFIG_WORKER_REWARDS_APP_SEARCH_BONUS=false` を設定できます。利用可能な環境変数の一覧は、次のコマンドで確認できます。
+
+```sh
+node dist/config/ConfigEnvOverrides.js list --format env
+```
 
 ## Windows の定期実行
 
@@ -91,7 +183,27 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\autorun\Run-Daily.
 | `MicrosoftRewardsDaily`   | 毎日 22:00–22:30 の間にランダムで開始        | 有効なタスクをバックグラウンドで実行し、未完了分を再試行して結果を集計 |
 | `MicrosoftRewardsCatchUp` | 23:05、23:15、23:25、およびログオンの 2 分後 | 未実行・失敗分を再実行し、未送信の通知を再試行                         |
 
-実行スクリプトは `PATH` から `node.exe` を探します。別の実行ファイルを使うには `.automation/runner.json` の `nodePath` を設定します。ServerChan の SendKey は `.automation/serverchan.key` に保存します。実行環境の確認には `cscript //nologo .\scripts\autorun\Launch-Hidden.vbs -CheckOnly` を使用できます。
+### 登録内容とログを確認する
+
+PowerShell から Node.js、ビルド結果、プロジェクト設定を確認できます。スクリプトは `PATH` から `node.exe` を探します。別の実行ファイルを使う場合は `.automation/runner.json` で `nodePath` を設定してください。
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\autorun\Run-Daily.ps1 -CheckOnly
+Get-ScheduledTask -TaskName MicrosoftRewardsDaily, MicrosoftRewardsCatchUp
+```
+
+定期実行のログは `.automation/logs/` に、集計と実行状況は `.automation/` に保存されます。通常の実行は最大 3 回で、再試行では未完了のカテゴリだけを実行します。補完タスクがポイント獲得の操作を行うのは UTC+8 の 22:00 以降です。
+
+### 通知と手動実行
+
+| 目的                                         | 操作                                                                                                                                                                   |
+| -------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 日次集計とデスクトップアプリの通知を受け取る | ServerChan の SendKey を `.automation/serverchan.key` に 1 行で保存します。                                                                                            |
+| 未完了の週替わりタスクだけを確認する         | PowerShell で `Run-Daily.ps1 -RemindersOnly` を実行します。通知対象のタスクがあり、キーが設定されている場合に送信します。                                              |
+| 当日の集計を作り直して送信する               | キーを変更した後や送信が失敗した後に `Run-Daily.ps1 -RepairNotice` を実行します。                                                                                      |
+| テストとして 1 回だけ実行する                | `Run-Daily.ps1 -TestRun` を実行します。実際のタスクを実行し、ログを `.automation/manual-tests/` に保存します。キーを設定している場合はテスト結果の通知も送信できます。 |
+
+各オプションは `scripts/autorun/Run-Daily.ps1` に渡します。`pnpm start` で手動実行するときは `REWARDS_AUTORUN` を設定しないでください。Discord、Telegram、ntfy へのログ通知は `config.json` の `webhook` で設定します。
 
 ## 更新とトラブルシューティング
 
@@ -111,6 +223,15 @@ node dist/config/ConfigSync.js sync --patch
 | 定期実行でログインできない                                       | `pnpm run manual-login` でセッションを保存し、タスクのログを確認します。                         |
 | デスクトップ限定タスクがスキップされた、または完了を確認できない | タスクの設定、アカウントに特典が表示されるか、解放済みかを確認します。詳細はログに表示されます。 |
 | ページがタイムアウトする                                         | 通信状況を確認し、必要に応じて `globalTimeout` を調整するか `debugLogs` を有効にします。         |
+
+### 診断に使えるコマンド
+
+| コマンド                                                       | 用途                                                                                              |
+| -------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
+| `pnpm run open-session -- user@example.com --platform desktop` | 保存済みのデスクトップセッションを開き、アカウントに表示されている特典を確認します。              |
+| `pnpm run clear-sessions -- list`                              | 保存済みセッションの一覧を表示します。                                                            |
+| `pnpm run clear-sessions -- email user@example.com`            | 指定したアカウントの PC・モバイルのセッションを削除します。先に実行中のタスクを停止してください。 |
+| `pnpm test` / `pnpm run test:autorun`                          | プロジェクトのテストと定期実行レポートのテストを実行します。                                      |
 
 不具合を報告するときは、OS、Node.js のバージョン、対象タスクを記載してください。ログを添付する場合はメールアドレス、Cookie、トークンを取り除いてください。[Issue を作成する](https://github.com/hzw190/Microsoft-Rewards-Script/issues)
 

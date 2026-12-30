@@ -1,8 +1,20 @@
-![Microsoft Rewards Script 项目横幅](docs/assets/readme-banner.webp)
+<p align="center">
+    <img src="docs/assets/readme-banner.webp" alt="Microsoft Rewards Script 项目横幅" width="100%">
+</p>
 
-**简体中文** · [English](README.en.md) · [日本語](README.ja.md)
+<p align="center">
+    <strong>简体中文</strong>
+    · <a href="README.en.md">English</a>
+    · <a href="README.ja.md">日本語</a>
+</p>
 
-[![GitHub stars](https://img.shields.io/github/stars/hzw190/Microsoft-Rewards-Script?style=flat-square&logo=github)](https://github.com/hzw190/Microsoft-Rewards-Script/stargazers) [![Last commit](https://img.shields.io/github/last-commit/hzw190/Microsoft-Rewards-Script/main?style=flat-square)](https://github.com/hzw190/Microsoft-Rewards-Script/commits/main/) [![Node.js 24+](https://img.shields.io/badge/Node.js-24%2B-2f855a?style=flat-square&logo=nodedotjs&logoColor=white)](https://nodejs.org/) [![pnpm 10.20.0](https://img.shields.io/badge/pnpm-10.20.0-c07309?style=flat-square&logo=pnpm&logoColor=white)](https://pnpm.io/) [![GPL-3.0-or-later](https://img.shields.io/badge/License-GPL--3.0--or--later-0369a1?style=flat-square)](LICENSE)
+<p align="center">
+    <a href="https://github.com/hzw190/Microsoft-Rewards-Script/stargazers"><img src="https://img.shields.io/github/stars/hzw190/Microsoft-Rewards-Script?style=flat-square&amp;logo=github" alt="GitHub stars"></a>
+    <a href="https://github.com/hzw190/Microsoft-Rewards-Script/commits/main/"><img src="https://img.shields.io/github/last-commit/hzw190/Microsoft-Rewards-Script/main?style=flat-square" alt="Last commit"></a>
+    <a href="https://nodejs.org/"><img src="https://img.shields.io/badge/Node.js-24%2B-2f855a?style=flat-square&amp;logo=nodedotjs&amp;logoColor=white" alt="Node.js 24+"></a>
+    <a href="https://pnpm.io/"><img src="https://img.shields.io/badge/pnpm-10.20.0-c07309?style=flat-square&amp;logo=pnpm&amp;logoColor=white" alt="pnpm 10.20.0"></a>
+    <a href="LICENSE"><img src="https://img.shields.io/badge/License-GPL--3.0--or--later-0369a1?style=flat-square" alt="GPL-3.0-or-later"></a>
+</p>
 
 # Microsoft Rewards Script
 
@@ -10,26 +22,36 @@
 
 ## 能做什么
 
-### 两项桌面专属任务
+### 🎁 Bing 壁纸应用 · 每日首搜奖励
 
-#### Bing 壁纸应用 · 每日首搜奖励
+**桌面专属 · 默认关闭。** 检查壁纸组件的首搜奖励，已到账时跳过，执行后复核进度或积分。常见活动为 **30 积分**，实际额度以账户页面为准。通过 `workers.doDailySearchBonus` 启用。
 
-检查壁纸组件的首搜奖励，已到账时跳过，执行后复核进度或积分。常见奖励为 **30 积分**，实际额度以账户页面为准。**默认关闭**，通过 `workers.doDailySearchBonus` 启用。
+### 🗓️ Microsoft Rewards 桌面应用 · 每周专属任务
 
-#### Microsoft Rewards 桌面应用 · 每周专属任务
+**桌面专属 · 默认开启。** 处理当前已解锁的搜索任务，并复核完成状态。Windows 提醒可以提示仍需处理的任务。通过 `workers.doRewardsAppSearchBonus` 控制。
 
-处理当前已解锁的搜索任务，并复核完成状态。Windows 提醒可提示仍需处理的任务。**默认开启**，通过 `workers.doRewardsAppSearchBonus` 控制。
+### 🔎 日常活动
 
-两项任务均按账户资格、地区和活动解锁状态运行。没有活动时会跳过，无法确认的结果会在日志或报告里标出。
+支持桌面和移动端 Bing 搜索、每日任务集、“在 Bing 上探索”、额外活动和打卡卡片。有可领取的额外积分时会尝试领取，打卡卡片领奖有单独的开关。
 
-### 其他功能
+### 📱 Bing App 活动
 
-- **日常活动** · 桌面和移动端 Bing 搜索、每日任务集、“在 Bing 上探索”、额外活动和打卡卡片。
-- **Bing App 活动** · 每日签到、阅读赚积分及其他可用 App 活动。
-- **多账户与会话** · 为每个账户保存桌面和移动端会话，可按账户地区选择搜索词。
-- **Windows 后台运行** · 通过任务计划程序定时执行、补跑未完成任务，并可用 Server酱发送汇总与桌面任务提醒。
+支持 Bing App 每日签到、阅读赚积分和其他可用的 App 活动。签到会先检查已有进度，避免重复提交已完成的活动。
+
+### 👥 多账户与会话
+
+为每个账户分别保存桌面与移动端登录会话。可以按账户地区选择搜索词、设置浏览器语言，也可以控制多个账户的并发数。
+
+### ⏱️ Windows 后台运行
+
+使用 Windows 任务计划程序安排后台运行、补跑漏跑任务。可通过 Server酱接收结果汇总和桌面任务提醒。
+
+> [!NOTE]
+> 活动由 Microsoft Rewards 按账户、地区及解锁进度提供。脚本会跳过缺失的活动，无法确认结果的任务会在日志或汇总里标出。
 
 ## 快速开始
+
+### 1. 下载并构建
 
 准备 **Node.js 24+** 和 **pnpm 10.20.0**，然后执行以下命令。
 
@@ -40,6 +62,8 @@ pnpm install --frozen-lockfile
 pnpm run install:browser
 pnpm run build
 ```
+
+### 2. 创建本地配置
 
 **Windows PowerShell**
 
@@ -55,6 +79,8 @@ cp env.example .env
 cp config.example.json config.json
 ```
 
+### 3. 运行一次
+
 在 `.env` 中填写 `ACCOUNT_1_EMAIL`，按账号的登录方式填写其余设置。使用无密码登录时可留空密码。需要关闭浏览器窗口时，将 `config.json` 的 `headless` 设为 `true`。
 
 ```sh
@@ -63,20 +89,86 @@ pnpm start
 
 如果 Linux 上缺少 Chromium 系统依赖，执行 `pnpm exec patchright install --with-deps chromium`。
 
-## 账户与任务设置
+## 账户与登录会话
 
-- **添加账户** · 在 `.env` 中复制一组账户变量，将 `ACCOUNT_1_*` 改为 `ACCOUNT_2_*` 或其他编号。`ACCOUNT_N_LANG_CODE` 设置浏览器语言，`ACCOUNT_N_GEO_LOCALE` 默认 `auto`。
-- **选择任务** · 在 `config.json` 的 `workers` 中启用所需任务。两项桌面任务也可使用 `CONFIG_WORKER_DAILY_SEARCH_BONUS` 和 `CONFIG_WORKER_REWARDS_APP_SEARCH_BONUS` 环境变量控制。
-- **运行节奏** · `clusters` 控制账户并发，`taskDelay` 控制活动间隔，`searchSettings.searchDelay` 控制搜索间隔。要顺序执行桌面和移动端搜索，将 `searchSettings.parallelSearching` 设为 `false`。
-- **日志与通知** · `debugLogs` 可输出排障信息，`webhook` 可配置 Discord、Telegram 和 ntfy。完整字段见 [任务配置模板](config.example.json) 和 [账户配置模板](env.example)。执行 `node dist/config/ConfigEnvOverrides.js list` 可查看支持的配置环境变量。
+在 `.env` 中按编号配置账户。以下示例使用自动识别的账户地区，浏览器语言单独设为中文。邮箱改成你自己的地址。
 
-如登录需要 Authenticator 确认或手动输入验证码，在有桌面界面的环境中先保存会话。将示例邮箱换成 `.env` 中配置的地址。
+```dotenv
+ACCOUNT_1_EMAIL=user@example.com
+ACCOUNT_1_LANG_CODE=zh-CN
+ACCOUNT_1_GEO_LOCALE=auto
+
+ACCOUNT_2_EMAIL=another@example.com
+```
+
+| 变量                       | 用途                                                    |
+| -------------------------- | ------------------------------------------------------- |
+| `ACCOUNT_N_EMAIL`          | Microsoft 账户邮箱。每个账户使用独立编号，允许跳号。    |
+| `ACCOUNT_N_PASSWORD`       | 登录密码。使用无密码登录时可留空。                      |
+| `ACCOUNT_N_TOTP_SECRET`    | 已配置 TOTP 的账户可填写验证码密钥。                    |
+| `ACCOUNT_N_RECOVERY_EMAIL` | 部分验证流程需要的辅助邮箱。                            |
+| `ACCOUNT_N_LANG_CODE`      | 浏览器语言，例如 `zh-CN`、`en`、`ja`。                  |
+| `ACCOUNT_N_GEO_LOCALE`     | 账户地区。默认 `auto`，会在读取到账户国家或地区后缓存。 |
+
+### 首次登录或更换会话
+
+如果登录需要 Authenticator 确认或手动输入验证码，在有桌面界面的设备上先保存登录会话。将命令中的邮箱替换为 `.env` 中已配置的地址。
 
 ```sh
 pnpm run manual-login -- user@example.com --platform both
 ```
 
-可指定 `--platform desktop` 或 `--platform mobile` 只登录一个端，或追加 `--fresh` 忽略已有会话重新登录。请妥善保管 `.env`、`config.json`、`sessions/` 和 `.automation/`。
+`--platform desktop` 和 `--platform mobile` 可只登录一端；`both` 会依次登录两端。已有会话失效时可加 `--fresh`，重新登录成功后再替换保存的会话。定时运行会尝试复用会话，后台任务需要验证码输入时请回到这个手动流程。
+
+> [!IMPORTANT]
+> `.env`、`config.json`、`sessions/` 和 `.automation/` 可能含有登录信息、日志或通知密钥。提交代码和分享日志前请检查这些文件。
+
+## 选择任务与调整节奏
+
+### 示例：开启两项桌面任务，按顺序运行搜索
+
+把下面的值合并到 `config.json`。保留已有配置中同级的其他项目，下一次运行会读取更新后的值。这个示例不会改变其他活动的开关。
+
+```json
+{
+    "clusters": 1,
+    "workers": {
+        "doDailySearchBonus": true,
+        "doRewardsAppSearchBonus": true
+    },
+    "taskDelay": {
+        "min": "15sec",
+        "max": "30sec"
+    },
+    "searchSettings": {
+        "parallelSearching": false,
+        "useAccountLocale": true
+    }
+}
+```
+
+### 常用任务开关
+
+| 设置位置                                                                 | 用途                                       |
+| ------------------------------------------------------------------------ | ------------------------------------------ |
+| `workers.doDailySearchBonus`、`workers.doRewardsAppSearchBonus`          | 壁纸应用首搜奖励、Rewards 桌面应用周任务。 |
+| `workers.doDesktopSearch`、`workers.doMobileSearch`                      | 分别控制两端的常规 Bing 搜索。             |
+| `workers.doDailySet`、`workers.doMorePromotions`、`workers.doPunchCards` | 分别控制每日任务集、额外活动和打卡卡片。   |
+| `workers.doDailyCheckIn`、`workers.doReadToEarn`                         | 分别控制 Bing App 签到和阅读赚积分。       |
+| `activities.searchOnBing`                                                | 控制“在 Bing 上探索”活动。                 |
+| `autoClaimPunchcardRewards`                                              | 自动领取已完成打卡卡片的奖励，默认关闭。   |
+
+`clusters` 控制账户并发，`accountDelay` 控制顺序运行的账户间等待。`taskDelay` 用于活动间隔，`searchSettings.searchDelay` 和 `searchSettings.readDelay` 分别控制搜索和阅读间隔。时长可用 `"30sec"` 这样的字符串或毫秒数，最大值应不小于最小值。
+
+`searchSettings.useAccountLocale` 按账户地区选择搜索词，可与浏览器语言分开设置。搜索来源可以配置为本地词库、维基百科或 RSS 等。查看 [任务配置模板](config.example.json) 和 [账户配置模板](env.example) 获取字段示例。
+
+### 用环境变量覆盖配置
+
+例如在 `.env` 设置 `CONFIG_WORKER_DAILY_SEARCH_BONUS=true` 或 `CONFIG_WORKER_REWARDS_APP_SEARCH_BONUS=false`。执行以下命令以查看当前版本支持的全部覆盖项。
+
+```sh
+node dist/config/ConfigEnvOverrides.js list --format env
+```
 
 ## Windows 定时运行
 
@@ -91,7 +183,27 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\autorun\Run-Daily.
 | `MicrosoftRewardsDaily`   | 每天 22:00–22:30 内随机启动            | 后台执行已启用任务，重试未完成项目，汇总当天结果 |
 | `MicrosoftRewardsCatchUp` | 23:05、23:15、23:25，以及登录后 2 分钟 | 补跑漏跑或失败的任务，并重试未发送的通知         |
 
-脚本默认从 `PATH` 查找 `node.exe`。需要指定路径时，在 `.automation/runner.json` 中填写 `nodePath`。使用 Server酱通知时，把 SendKey 单独存入 `.automation/serverchan.key`。运行 `cscript //nologo .\scripts\autorun\Launch-Hidden.vbs -CheckOnly` 可检查本机运行条件。
+### 检查计划任务与查看日志
+
+注册前可直接在 PowerShell 中运行检查，命令会检查 Node.js、编译产物及项目配置。需要指定 Node.js 路径时，在 `.automation/runner.json` 中设置 `nodePath`。脚本默认从 `PATH` 查找 `node.exe`。
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\autorun\Run-Daily.ps1 -CheckOnly
+Get-ScheduledTask -TaskName MicrosoftRewardsDaily, MicrosoftRewardsCatchUp
+```
+
+正式运行时，日志写入 `.automation/logs/`，汇总与当天的运行状态也保存在 `.automation/`。正常任务最多执行三轮，后续轮次只重试尚未完成的任务类别。补跑在北京时间 22:00 后执行奖励任务。
+
+### 通知与手动运行
+
+| 需求                       | 操作                                                                                                                  |
+| -------------------------- | --------------------------------------------------------------------------------------------------------------------- |
+| 接收每日汇总和桌面应用提醒 | 将 Server酱 SendKey 存到 `.automation/serverchan.key`，文件内只留密钥一行。                                           |
+| 只检查未完成的每周桌面任务 | 用 PowerShell 运行 `Run-Daily.ps1 -RemindersOnly`。有需要提醒的任务且已配置密钥时才推送。                             |
+| 重新生成并尝试推送今日汇总 | 运行 `Run-Daily.ps1 -RepairNotice`，适合更换密钥或原推送失败后使用。                                                  |
+| 单独试跑一轮               | 运行 `Run-Daily.ps1 -TestRun`。它会执行实际任务，日志写入 `.automation/manual-tests/`，并可在配置密钥后发送测试汇总。 |
+
+上述参数用在 `scripts/autorun/Run-Daily.ps1`。手动执行 `pnpm start` 时，让 `REWARDS_AUTORUN` 保持未设置。Discord、Telegram 和 ntfy 的日志通知通过 `config.json` 的 `webhook` 配置。
 
 ## 更新与排障
 
@@ -111,6 +223,15 @@ node dist/config/ConfigSync.js sync --patch
 | 定时任务无法完成登录       | 先用 `pnpm run manual-login` 保存会话，再检查任务日志。                    |
 | 桌面专属任务被跳过或未确认 | 核对开关、账户页面是否提供活动，以及任务是否已解锁。在日志中查找具体原因。 |
 | 页面加载超时               | 检查网络，必要时调整 `globalTimeout` 或打开 `debugLogs`。                  |
+
+### 常用检查命令
+
+| 命令                                                           | 用途                                             |
+| -------------------------------------------------------------- | ------------------------------------------------ |
+| `pnpm run open-session -- user@example.com --platform desktop` | 打开已保存的桌面会话，检查该账户实际看到的任务。 |
+| `pnpm run clear-sessions -- list`                              | 查看当前保存的会话。                             |
+| `pnpm run clear-sessions -- email user@example.com`            | 清除指定账户的两端会话。先停止正在运行的任务。   |
+| `pnpm test` / `pnpm run test:autorun`                          | 分别运行项目测试和定时任务报表测试。             |
 
 报告问题时请注明系统、Node.js 版本和出错的任务，并从日志中移除邮箱、Cookie 和令牌。[提交 Issue](https://github.com/hzw190/Microsoft-Rewards-Script/issues)
 
