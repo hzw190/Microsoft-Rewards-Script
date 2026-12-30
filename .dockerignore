@@ -16,3 +16,7 @@ config.json
 *.bak
 config/
 .playwright-chromium-installed
+
+.automation/
+.zcode/
+work/
