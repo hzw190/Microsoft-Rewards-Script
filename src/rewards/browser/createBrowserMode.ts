@@ -7,6 +7,7 @@ import { BrowserUrlReward } from './actions/BrowserUrlReward'
 import { BrowserRewardsActions } from './actions/BrowserRewardsActions'
 import { BrowserPunchCards } from './actions/BrowserPunchCards'
 import { RewardsAppSearchBonus } from './actions/RewardsAppSearchBonus'
+import { OutlookExplore } from './actions/OutlookExplore'
 import { BrowserSearch } from './search/BrowserSearch'
 import { BrowserSearchOnBing } from './search/BrowserSearchOnBing'
 import { BrowserVisualSearch } from './visual/BrowserVisualSearch'
@@ -21,6 +22,7 @@ export function createBrowserMode(bot: BotContext): ModeServices {
     const controls = new BrowserRewardsActions(bot)
     const cards = new BrowserPunchCards(bot)
     const rewardsAppBonus = new RewardsAppSearchBonus(bot)
+    const outlookExplore = new OutlookExplore(bot)
     return {
         accountData,
         data: new BrowserRewardsData(bot, () => bot.activePage),
@@ -38,6 +40,7 @@ export function createBrowserMode(bot: BotContext): ModeServices {
             punchCardsDesktop: () => cards.run(),
             verifyPunchCards: () => cards.verify(),
             verifyRewardsAppBonus: () => rewardsAppBonus.verify(),
+            verifyOutlookExplore: () => outlookExplore.verify(),
             claimBonusPoints: () => new ClaimBonusPoints(bot).run(),
             ensureStreakProtection: () => new EnsureStreakProtection(bot).run(),
             claimReward: async () => activityResult('skipped', 'direct-claim-unavailable-in-browser-mode'),

@@ -22,21 +22,22 @@
 
 ## 能做什么
 
-| 任务 | 处理内容 |
-| --- | --- |
-| **每日任务集（Daily Set）** | 检查当天的任务集，处理尚未完成的活动，并复核完成状态。 |
-| **打卡卡片（Punch Card）** | 检查可用卡片及子任务进度。卡片领奖有独立开关。 |
-| **应用推广** | 检查并处理账户当前可用的 Bing App 推广活动。 |
-| **Bing App 连续签到** | 检查已有签到进度，当天已完成时跳过。 |
-| **读文章赚积分** | 处理 Bing App 中可用的阅读活动，并复核积分进度。 |
-| **桌面端 Bing 搜索** | 根据桌面端搜索积分进度处理当天剩余任务。 |
-| **移动端 Bing 搜索** | 根据移动端搜索积分进度处理当天剩余任务。 |
-| **在 Bing 上探索** | 处理账户当前可用的探索活动，并复核完成状态。 |
-| **额外活动与可领取积分** | 检查账户当前可用的额外活动，有可领取的积分时尝试领取。 |
-| **Microsoft Rewards 桌面应用专属任务** | 处理每周已解锁的搜索任务，并复核完成状态。Windows 提醒可提示仍需处理的任务。默认开启，通过 `workers.doRewardsAppSearchBonus` 控制。 |
-| **Bing 壁纸桌面应用专属任务** | 检查每日首搜奖励，已到账时跳过，执行后复核进度或积分。常见奖励为 **30 积分**，以账户页面为准。默认关闭，通过 `workers.doDailySearchBonus` 启用。 |
+| 任务                                      | 处理内容                                                                                                                                                             |
+| ----------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **每日任务集（Daily Set）**               | 检查当天的任务集，处理尚未完成的活动，并复核完成状态。                                                                                                               |
+| **打卡卡片（Punch Card）**                | 检查可用卡片及子任务进度。卡片领奖有独立开关。                                                                                                                       |
+| **应用推广**                              | 检查并处理账户当前可用的 Bing App 推广活动。                                                                                                                         |
+| **Bing App 连续签到**                     | 检查已有签到进度，当天已完成时跳过。                                                                                                                                 |
+| **读文章赚积分**                          | 处理 Bing App 中可用的阅读活动，并复核积分进度。                                                                                                                     |
+| **桌面端 Bing 搜索**                      | 根据桌面端搜索积分进度处理当天剩余任务。                                                                                                                             |
+| **移动端 Bing 搜索**                      | 根据移动端搜索积分进度处理当天剩余任务。                                                                                                                             |
+| **在 Bing 上探索**                        | 处理账户当前可用的探索活动，并复核完成状态。                                                                                                                         |
+| **额外活动与可领取积分**                  | 检查账户当前可用的额外活动，有可领取的积分时尝试领取。                                                                                                               |
+| **Microsoft Rewards 桌面应用专属任务**    | 处理每周已解锁的搜索任务，并复核完成状态。Windows 提醒可提示仍需处理的任务。默认开启，通过 `workers.doRewardsAppSearchBonus` 控制。                                  |
+| **Bing 壁纸桌面应用专属任务**             | 检查每日首搜奖励，已到账时跳过，执行后复核进度或积分。常见奖励为 **30 积分**，以账户页面为准。默认关闭，通过 `workers.doDailySearchBonus` 启用。                     |
+| **Outlook 面板积分（在 Outlook 中探索）** | 打开 Outlook 网页版右侧积分商城面板，完成当天的探索卡片并复核进度。常见为 **3 张卡片、共 30 积分**，以账户页面为准。默认开启，通过 `workers.doOutlookExplore` 控制。 |
 
-**表格最后两项是我们在原项目基础上新增的桌面应用专属任务。**
+**表格最后三项是我们在原项目基础上新增的专属奖励任务（其中前两项为桌面应用专属任务）。**
 
 ### 👥 多账户与会话
 
@@ -125,7 +126,7 @@ pnpm run manual-login -- user@example.com --platform both
 
 ## 选择任务与调整节奏
 
-### 示例：开启两项桌面任务，按顺序运行搜索
+### 示例：开启新增专属任务，按顺序运行搜索
 
 把下面的值合并到 `config.json`。保留已有配置中同级的其他项目，下一次运行会读取更新后的值。这个示例不会改变其他活动的开关。
 
@@ -134,7 +135,8 @@ pnpm run manual-login -- user@example.com --platform both
     "clusters": 1,
     "workers": {
         "doDailySearchBonus": true,
-        "doRewardsAppSearchBonus": true
+        "doRewardsAppSearchBonus": true,
+        "doOutlookExplore": true
     },
     "taskDelay": {
         "min": "15sec",
@@ -149,14 +151,14 @@ pnpm run manual-login -- user@example.com --platform both
 
 ### 常用任务开关
 
-| 设置位置                                                                 | 用途                                       |
-| ------------------------------------------------------------------------ | ------------------------------------------ |
-| `workers.doDailySearchBonus`、`workers.doRewardsAppSearchBonus`          | 壁纸应用首搜奖励、Rewards 桌面应用周任务。 |
-| `workers.doDesktopSearch`、`workers.doMobileSearch`                      | 分别控制两端的常规 Bing 搜索。             |
-| `workers.doDailySet`、`workers.doMorePromotions`、`workers.doPunchCards` | 分别控制每日任务集、额外活动和打卡卡片。   |
-| `workers.doDailyCheckIn`、`workers.doReadToEarn`                         | 分别控制 Bing App 签到和阅读赚积分。       |
-| `activities.searchOnBing`                                                | 控制“在 Bing 上探索”活动。                 |
-| `autoClaimPunchcardRewards`                                              | 自动领取已完成打卡卡片的奖励，默认关闭。   |
+| 设置位置                                                                                    | 用途                                                         |
+| ------------------------------------------------------------------------------------------- | ------------------------------------------------------------ |
+| `workers.doDailySearchBonus`、`workers.doRewardsAppSearchBonus`、`workers.doOutlookExplore` | 壁纸应用首搜奖励、Rewards 桌面应用周任务、Outlook 面板积分。 |
+| `workers.doDesktopSearch`、`workers.doMobileSearch`                                         | 分别控制两端的常规 Bing 搜索。                               |
+| `workers.doDailySet`、`workers.doMorePromotions`、`workers.doPunchCards`                    | 分别控制每日任务集、额外活动和打卡卡片。                     |
+| `workers.doDailyCheckIn`、`workers.doReadToEarn`                                            | 分别控制 Bing App 签到和阅读赚积分。                         |
+| `activities.searchOnBing`                                                                   | 控制“在 Bing 上探索”活动。                                   |
+| `autoClaimPunchcardRewards`                                                                 | 自动领取已完成打卡卡片的奖励，默认关闭。                     |
 
 `clusters` 控制账户并发，`accountDelay` 控制顺序运行的账户间等待。`taskDelay` 用于活动间隔，`searchSettings.searchDelay` 和 `searchSettings.readDelay` 分别控制搜索和阅读间隔。时长可用 `"30sec"` 这样的字符串或毫秒数，最大值应不小于最小值。
 

@@ -43,6 +43,7 @@ export const ENV_OVERRIDES: EnvOverrideEntry[] = [
     { env: 'CONFIG_WORKER_VISUAL_SEARCH', path: 'workers.doVisualSearch', type: 'bool' },
     { env: 'CONFIG_WORKER_DAILY_SEARCH_BONUS', path: 'workers.doDailySearchBonus', type: 'bool' },
     { env: 'CONFIG_WORKER_REWARDS_APP_SEARCH_BONUS', path: 'workers.doRewardsAppSearchBonus', type: 'bool' },
+    { env: 'CONFIG_WORKER_OUTLOOK_EXPLORE', path: 'workers.doOutlookExplore', type: 'bool' },
 
     // Search settings
     { env: 'CONFIG_SEARCH_SCROLL_RANDOM', path: 'searchSettings.scrollRandomResults', type: 'bool' },

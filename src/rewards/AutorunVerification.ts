@@ -320,6 +320,14 @@ export async function verifyAutorunTasks(bot: BotContext): Promise<void> {
             checks.doRewardsAppSearchBonus = { status: 'unknown', reason: '最终rewards应用专属搜索奖励网页复核失败' }
         }
     }
+    if (workers.doOutlookExplore) {
+        try {
+            const check = await bot.mode?.actions?.verifyOutlookExplore?.()
+            if (check) checks.doOutlookExplore = check
+        } catch {
+            checks.doOutlookExplore = { status: 'unknown', reason: '最终 Outlook 面板积分网页复核失败' }
+        }
+    }
 
     const appKeys: Worker[] = ['doReadToEarn', 'doDailyCheckIn', 'doAppPromotions']
     if (appKeys.some(key => workers[key])) {

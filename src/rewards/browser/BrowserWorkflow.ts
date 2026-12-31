@@ -69,6 +69,9 @@ export class BrowserWorkflow implements AccountWorkflow {
                     this.bot.activities.rewardsAppSearchBonus()
                 )
             }
+            if (workers.doOutlookExplore) {
+                await executionContext.run({ account, isMobile: false }, () => this.bot.activities.outlookExplore())
+            }
 
             const runDesktop = async (): Promise<void> => {
                 try {

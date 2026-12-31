@@ -13,6 +13,7 @@ import { AppReward } from '../../app/actions/AppReward'
 import { AppPromotions } from '../../app/actions/AppPromotions'
 import { DailySearchBonus } from '../../browser/actions/DailySearchBonus'
 import { RewardsAppSearchBonus } from '../../browser/actions/RewardsAppSearchBonus'
+import { OutlookExplore } from '../../browser/actions/OutlookExplore'
 import { runTaskWithDelay } from '../TaskPacing'
 import { withActivityBalance } from '../ActivityBalance'
 
@@ -84,6 +85,10 @@ export default class Activities {
 
     rewardsAppSearchBonus() {
         return withActivityBalance(this.bot, () => new RewardsAppSearchBonus(this.bot).run())
+    }
+
+    outlookExplore() {
+        return withActivityBalance(this.bot, () => new OutlookExplore(this.bot).run())
     }
 
     private async runControl(name: string, operation: () => Promise<ActivityResult>): Promise<ActivityResult> {

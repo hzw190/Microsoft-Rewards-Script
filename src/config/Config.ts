@@ -71,6 +71,7 @@ export interface ConfigWorkers {
     doVisualSearch: boolean
     doDailySearchBonus: boolean
     doRewardsAppSearchBonus: boolean
+    doOutlookExplore: boolean
 }
 
 export interface ConfigActivities {

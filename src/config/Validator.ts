@@ -144,7 +144,8 @@ const ConfigSchema = z.strictObject({
         doActivateSearchPerk: z.boolean(),
         doVisualSearch: z.boolean().default(defaultConfig.workers.doVisualSearch),
         doDailySearchBonus: z.boolean().default(defaultConfig.workers.doDailySearchBonus),
-        doRewardsAppSearchBonus: z.boolean().default(defaultConfig.workers.doRewardsAppSearchBonus)
+        doRewardsAppSearchBonus: z.boolean().default(defaultConfig.workers.doRewardsAppSearchBonus),
+        doOutlookExplore: z.boolean().default(defaultConfig.workers.doOutlookExplore)
     }),
     activities: z
         .strictObject({

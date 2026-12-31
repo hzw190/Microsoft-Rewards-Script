@@ -35,8 +35,9 @@ Chromium で Microsoft Rewards のタスクを実行できるスクリプトで�
 | **追加タスクと受け取り可能なポイント**             | 利用可能な追加タスクを確認し、受け取れるポイントがあれば獲得を試みます。                                                                                                                                                                          |
 | **Microsoft Rewards デスクトップアプリ限定タスク** | 解放済みの週替わり検索タスクを処理し、完了状況を再確認します。Windows の通知で未対応のタスクを確認できます。初期設定はオンで、`workers.doRewardsAppSearchBonus` で変更できます。                                                                  |
 | **Bing 壁紙デスクトップアプリ限定タスク**          | 当日の初回検索ボーナスを確認します。獲得済みの場合はスキップし、実行後に進捗またはポイントを再確認します。通常は **30 ポイント**です。実際の付与額はアカウントの表示に従います。初期設定はオフで、`workers.doDailySearchBonus` で有効にできます。 |
+| **Outlook パネルのポイント（Explore on Outlook）** | Outlook Web のポイント パネルを開き、当日の Explore on Outlook カードを処理して進捗を再確認します。通常は **3 枚で合計 30 ポイント**です。実際の付与額はアカウントの表示に従います。初期設定はオンで、`workers.doOutlookExplore` で変更できます。 |
 
-**表の最後の 2 項目は、元のプロジェクトをベースに独自に追加したデスクトップアプリ限定タスクです。**
+**表の最後の 3 項目は、元のプロジェクトをベースに独自に追加した限定タスクです（うち最初の 2 項目はデスクトップアプリ限定タスクです）。**
 
 ### 👥 複数アカウントとセッション
 
@@ -125,7 +126,7 @@ pnpm run manual-login -- user@example.com --platform both
 
 ## タスクの選択と実行間隔
 
-### 設定例：両方のデスクトップタスクを有効にし、検索を順番に実行する
+### 設定例：追加した限定タスクを有効にし、検索を順番に実行する
 
 次の値を `config.json` に反映します。同じ階層にある既存の設定は残してください。変更は次回実行時に反映され、ほかのタスクのオン・オフは維持されます。
 
@@ -134,7 +135,8 @@ pnpm run manual-login -- user@example.com --platform both
     "clusters": 1,
     "workers": {
         "doDailySearchBonus": true,
-        "doRewardsAppSearchBonus": true
+        "doRewardsAppSearchBonus": true,
+        "doOutlookExplore": true
     },
     "taskDelay": {
         "min": "15sec",
@@ -149,14 +151,14 @@ pnpm run manual-login -- user@example.com --platform both
 
 ### 主なタスク設定
 
-| 設定項目                                                                 | 用途                                                                        |
-| ------------------------------------------------------------------------ | --------------------------------------------------------------------------- |
-| `workers.doDailySearchBonus`、`workers.doRewardsAppSearchBonus`          | 壁紙アプリの初回検索ボーナスと Rewards デスクトップアプリの週替わりタスク。 |
-| `workers.doDesktopSearch`、`workers.doMobileSearch`                      | PC とモバイルそれぞれの通常の Bing 検索。                                   |
-| `workers.doDailySet`、`workers.doMorePromotions`、`workers.doPunchCards` | デイリーセット、追加プロモーション、パンチカード。                          |
-| `workers.doDailyCheckIn`、`workers.doReadToEarn`                         | Bing アプリのチェックインと記事の閲覧タスク。                               |
-| `activities.searchOnBing`                                                | Bing で探索。                                                               |
-| `autoClaimPunchcardRewards`                                              | 完了したパンチカード報酬の自動受け取り。初期設定はオフ。                    |
+| 設定項目                                                                                    | 用途                                                                                                 |
+| ------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
+| `workers.doDailySearchBonus`、`workers.doRewardsAppSearchBonus`、`workers.doOutlookExplore` | 壁紙アプリの初回検索ボーナス、Rewards デスクトップアプリの週替わりタスク、Outlook パネルのポイント。 |
+| `workers.doDesktopSearch`、`workers.doMobileSearch`                                         | PC とモバイルそれぞれの通常の Bing 検索。                                                            |
+| `workers.doDailySet`、`workers.doMorePromotions`、`workers.doPunchCards`                    | デイリーセット、追加プロモーション、パンチカード。                                                   |
+| `workers.doDailyCheckIn`、`workers.doReadToEarn`                                            | Bing アプリのチェックインと記事の閲覧タスク。                                                        |
+| `activities.searchOnBing`                                                                   | Bing で探索。                                                                                        |
+| `autoClaimPunchcardRewards`                                                                 | 完了したパンチカード報酬の自動受け取り。初期設定はオフ。                                             |
 
 `clusters` はアカウントの同時実行数、`accountDelay` は順番にアカウントを切り替える場合の待機時間です。`taskDelay` でタスク間隔を、`searchSettings.searchDelay` と `searchSettings.readDelay` で検索と記事閲覧の間隔を設定できます。時間には `"30sec"` のような文字列かミリ秒数を指定します。最大値は最小値以上に設定します。
 

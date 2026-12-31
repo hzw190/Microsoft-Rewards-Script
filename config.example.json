@@ -29,7 +29,8 @@
         "doActivateSearchPerk": true,
         "doVisualSearch": true,
         "doDailySearchBonus": false,
-        "doRewardsAppSearchBonus": true
+        "doRewardsAppSearchBonus": true,
+        "doOutlookExplore": true
     },
     "activities": {
         "urlReward": true,

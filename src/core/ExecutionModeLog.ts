@@ -49,6 +49,14 @@ export function logExecutionMode(bot: BotContext): void {
         )
     }
 
+    if (bot.config.workers.doOutlookExplore) {
+        bot.logger.debug(
+            'main',
+            'REWARDS-MODE',
+            'doOutlookExplore completes the Explore on Outlook cards inside the Outlook web Rewards panel.'
+        )
+    }
+
     if (bot.config.workers.doClaimBonusPoints) {
         bot.logger.debug('main', 'REWARDS-MODE', 'doClaimBonusPoints claims through the API.')
     }

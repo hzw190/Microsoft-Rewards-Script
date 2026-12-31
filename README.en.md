@@ -35,8 +35,9 @@ Run Microsoft Rewards tasks in Chromium, reuse saved sign-ins across multiple ac
 | **Additional activities and claimable points**    | Checks available additional activities and attempts to claim points when available.                                                                                                                                                                         |
 | **Microsoft Rewards desktop app exclusive tasks** | Handles unlocked weekly search tasks and verifies completion. Windows reminders can flag tasks that still need attention. On by default. Configure `workers.doRewardsAppSearchBonus`.                                                                       |
 | **Bing Wallpaper desktop app exclusive task**     | Checks the daily first-search bonus, skips it if it has already been earned, and verifies progress or points afterward. The offer often shows **30 points**. Check your account for the actual amount. Off by default. Enable `workers.doDailySearchBonus`. |
+| **Outlook panel points (Explore on Outlook)**     | Opens the Rewards panel in Outlook on the web, completes today's Explore on Outlook cards, and verifies progress. Usually **3 cards for 30 points**. Check your account for the actual amount. On by default. Configure `workers.doOutlookExplore`.         |
 
-**The last two rows are desktop app exclusive tasks added in this project.**
+**The last three rows are exclusive tasks added in this project (the first two are desktop app exclusive tasks).**
 
 ### 👥 Multiple accounts and sessions
 
@@ -125,7 +126,7 @@ Use `--platform desktop` or `--platform mobile` to save one session, or `both` t
 
 ## Choosing tasks and setting the pace
 
-### Example: Enable both desktop tasks and search in sequence
+### Example: Enable the added exclusive tasks and search in sequence
 
 Merge the settings below into `config.json` while keeping neighboring settings. Changes apply on the next run. This example leaves the other activity switches at their existing values.
 
@@ -134,7 +135,8 @@ Merge the settings below into `config.json` while keeping neighboring settings. 
     "clusters": 1,
     "workers": {
         "doDailySearchBonus": true,
-        "doRewardsAppSearchBonus": true
+        "doRewardsAppSearchBonus": true,
+        "doOutlookExplore": true
     },
     "taskDelay": {
         "min": "15sec",
@@ -149,14 +151,14 @@ Merge the settings below into `config.json` while keeping neighboring settings. 
 
 ### Common task switches
 
-| Setting                                                                  | What it controls                                                       |
-| ------------------------------------------------------------------------ | ---------------------------------------------------------------------- |
-| `workers.doDailySearchBonus`, `workers.doRewardsAppSearchBonus`          | The Wallpaper first-search bonus and the weekly Rewards desktop tasks. |
-| `workers.doDesktopSearch`, `workers.doMobileSearch`                      | Regular Bing searches for each platform.                               |
-| `workers.doDailySet`, `workers.doMorePromotions`, `workers.doPunchCards` | Daily Set, additional promotions, and punch cards.                     |
-| `workers.doDailyCheckIn`, `workers.doReadToEarn`                         | Bing app check-in and Read to Earn.                                    |
-| `activities.searchOnBing`                                                | Explore on Bing activities.                                            |
-| `autoClaimPunchcardRewards`                                              | Claim completed punch-card rewards. Off by default.                    |
+| Setting                                                                                     | What it controls                                                                              |
+| ------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
+| `workers.doDailySearchBonus`, `workers.doRewardsAppSearchBonus`, `workers.doOutlookExplore` | The Wallpaper first-search bonus, the weekly Rewards desktop tasks, and Outlook panel points. |
+| `workers.doDesktopSearch`, `workers.doMobileSearch`                                         | Regular Bing searches for each platform.                                                      |
+| `workers.doDailySet`, `workers.doMorePromotions`, `workers.doPunchCards`                    | Daily Set, additional promotions, and punch cards.                                            |
+| `workers.doDailyCheckIn`, `workers.doReadToEarn`                                            | Bing app check-in and Read to Earn.                                                           |
+| `activities.searchOnBing`                                                                   | Explore on Bing activities.                                                                   |
+| `autoClaimPunchcardRewards`                                                                 | Claim completed punch-card rewards. Off by default.                                           |
 
 `clusters` controls account concurrency, and `accountDelay` sets the gap when running accounts in sequence. Use `taskDelay` for the time between activities, and `searchSettings.searchDelay` and `searchSettings.readDelay` for searches and articles. Durations accept strings like `"30sec"` or milliseconds. Maximum delays must be at least as long as minimum delays.
 
