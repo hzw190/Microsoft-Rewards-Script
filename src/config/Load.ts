@@ -22,7 +22,7 @@ export function loadAccounts(): Account[] {
     ensureEnvLoaded()
     const accounts = loadAccountSettings(process.env, message => logSystemMessage('warn', 'ACCOUNTS', message))
     if (!accounts.length)
-        throw new Error('No accounts found in environment. Set at least one ACCOUNT_N_EMAIL (see env.example).')
+        throw new Error('No accounts found in environment. Set at least one ACCOUNT_N_EMAIL (see config/env.example).')
     return validateAccounts(accounts)
 }
 

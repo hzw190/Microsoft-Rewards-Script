@@ -1,9 +1,9 @@
 <p align="center">
-    <img src="docs/assets/readme-banner.webp" alt="Microsoft Rewards Script のバナー" width="100%">
+    <img src="assets/readme-banner.webp" alt="Microsoft Rewards Script のバナー" width="100%">
 </p>
 
 <p align="center">
-    <a href="README.md">简体中文</a>
+    <a href="../README.md">简体中文</a>
     · <a href="README.en.md">English</a>
     · <strong>日本語</strong>
 </p>
@@ -13,7 +13,7 @@
     <a href="https://github.com/hzw190/Microsoft-Rewards-Script/commits/main/"><img src="https://img.shields.io/github/last-commit/hzw190/Microsoft-Rewards-Script/main?style=flat-square" alt="Last commit"></a>
     <a href="https://nodejs.org/"><img src="https://img.shields.io/badge/Node.js-24%2B-2f855a?style=flat-square&amp;logo=nodedotjs&amp;logoColor=white" alt="Node.js 24+"></a>
     <a href="https://pnpm.io/"><img src="https://img.shields.io/badge/pnpm-10.20.0-c07309?style=flat-square&amp;logo=pnpm&amp;logoColor=white" alt="pnpm 10.20.0"></a>
-    <a href="LICENSE"><img src="https://img.shields.io/badge/License-GPL--3.0--or--later-0369a1?style=flat-square" alt="GPL-3.0-or-later"></a>
+    <a href="../LICENSE"><img src="https://img.shields.io/badge/License-GPL--3.0--or--later-0369a1?style=flat-square" alt="GPL-3.0-or-later"></a>
 </p>
 
 # Microsoft Rewards Script
@@ -22,20 +22,20 @@ Chromium で Microsoft Rewards のタスクを実行できるスクリプトで�
 
 ## できること
 
-| タスク                                             | 内容                                                                                                                                                                                                                                              |
-| -------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **デイリーセット（Daily Set）**                    | 当日のデイリーセットを確認し、未完了のタスクを処理して完了状況を再確認します。                                                                                                                                                                    |
-| **パンチカード（Punch Card）**                     | 利用可能なカードと各タスクの進捗を確認します。カード報酬の受け取りは個別に設定できます。                                                                                                                                                          |
-| **アプリのプロモーション**                         | アカウントで利用できる Bing アプリのプロモーションを確認し、対象のタスクを処理します。                                                                                                                                                            |
-| **Bing アプリの連続チェックイン**                  | チェックインの進捗を確認し、当日分が完了済みの場合はスキップします。                                                                                                                                                                              |
-| **記事を読んでポイントを獲得（Read to Earn）**     | Bing アプリで利用可能な記事閲覧タスクを処理し、ポイントの進捗を再確認します。                                                                                                                                                                     |
-| **PC 版 Bing 検索**                                | PC 版の検索ポイントの進捗に応じて、当日の残りの検索タスクを処理します。                                                                                                                                                                           |
-| **モバイル版 Bing 検索**                           | モバイル版の検索ポイントの進捗に応じて、当日の残りの検索タスクを処理します。                                                                                                                                                                      |
-| **Bing で探索**                                    | アカウントで利用可能な探索タスクを処理し、完了状況を再確認します。                                                                                                                                                                                |
-| **追加タスクと受け取り可能なポイント**             | 利用可能な追加タスクを確認し、受け取れるポイントがあれば獲得を試みます。                                                                                                                                                                          |
-| **Microsoft Rewards デスクトップアプリ限定タスク** | 解放済みの週替わり検索タスクを処理し、完了状況を再確認します。Windows の通知で未対応のタスクを確認できます。初期設定はオンで、`workers.doRewardsAppSearchBonus` で変更できます。                                                                  |
-| **Bing 壁紙デスクトップアプリ限定タスク**          | 当日の初回検索ボーナスを確認します。獲得済みの場合はスキップし、実行後に進捗またはポイントを再確認します。通常は **30 ポイント**です。実際の付与額はアカウントの表示に従います。初期設定はオフで、`workers.doDailySearchBonus` で有効にできます。 |
-| **Outlook パネルのポイント（Explore on Outlook）** | Outlook Web のポイント パネルを開き、当日の Explore on Outlook カードを処理して進捗を再確認します。通常は **3 枚で合計 30 ポイント**です。実際の付与額はアカウントの表示に従います。初期設定はオンで、`workers.doOutlookExplore` で変更できます。 |
+| タスク                                             | 内容                                                                                                                                                                             |
+| -------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **デイリーセット（Daily Set）**                    | 当日のデイリーセットを確認し、未完了のタスクを処理して完了状況を再確認します。                                                                                                   |
+| **パンチカード（Punch Card）**                     | 利用可能なカードと各タスクの進捗を確認します。カード報酬の受け取りは個別に設定できます。                                                                                         |
+| **アプリのプロモーション**                         | アカウントで利用できる Bing アプリのプロモーションを確認し、対象のタスクを処理します。                                                                                           |
+| **Bing アプリの連続チェックイン**                  | チェックインの進捗を確認し、当日分が完了済みの場合はスキップします。                                                                                                             |
+| **記事を読んでポイントを獲得（Read to Earn）**     | Bing アプリで利用可能な記事閲覧タスクを処理し、ポイントの進捗を再確認します。                                                                                                    |
+| **PC 版 Bing 検索**                                | PC 版の検索ポイントの進捗に応じて、当日の残りの検索タスクを処理します。                                                                                                          |
+| **モバイル版 Bing 検索**                           | モバイル版の検索ポイントの進捗に応じて、当日の残りの検索タスクを処理します。                                                                                                     |
+| **Bing で探索**                                    | アカウントで利用可能な探索タスクを処理し、完了状況を再確認します。                                                                                                               |
+| **追加タスクと受け取り可能なポイント**             | 利用可能な追加タスクを確認し、受け取れるポイントがあれば獲得を試みます。                                                                                                         |
+| **Microsoft Rewards デスクトップアプリ限定タスク** | 解放済みの週替わり検索タスクを処理し、完了状況を再確認します。Windows の通知で未対応のタスクを確認できます。初期設定はオンで、`workers.doRewardsAppSearchBonus` で変更できます。 |
+| **Bing 壁紙デスクトップアプリ限定タスク**          | 当日の初回検索ボーナスを確認します。獲得済みの場合はスキップし、実行後に進捗またはポイントを再確認します。初期設定はオフで、`workers.doDailySearchBonus` で有効にできます。      |
+| **Outlook で探索**                                 | Outlook Web のポイント パネルを開き、当日の Explore on Outlook カードを処理して進捗を再確認します。初期設定はオンで、`workers.doOutlookExplore` で変更できます。                 |
 
 **表の最後の 3 項目は、元のプロジェクトをベースに独自に追加した限定タスクです（うち最初の 2 項目はデスクトップアプリ限定タスクです）。**
 
@@ -69,15 +69,15 @@ pnpm run build
 **Windows PowerShell**
 
 ```powershell
-Copy-Item env.example .env
-Copy-Item config.example.json config.json
+Copy-Item config\env.example .env
+Copy-Item config\config.example.json config.json
 ```
 
 **macOS / Linux**
 
 ```bash
-cp env.example .env
-cp config.example.json config.json
+cp config/env.example .env
+cp config/config.example.json config.json
 ```
 
 ### 3. 最初の実行
@@ -151,18 +151,18 @@ pnpm run manual-login -- user@example.com --platform both
 
 ### 主なタスク設定
 
-| 設定項目                                                                                    | 用途                                                                                                 |
-| ------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
-| `workers.doDailySearchBonus`、`workers.doRewardsAppSearchBonus`、`workers.doOutlookExplore` | 壁紙アプリの初回検索ボーナス、Rewards デスクトップアプリの週替わりタスク、Outlook パネルのポイント。 |
-| `workers.doDesktopSearch`、`workers.doMobileSearch`                                         | PC とモバイルそれぞれの通常の Bing 検索。                                                            |
-| `workers.doDailySet`、`workers.doMorePromotions`、`workers.doPunchCards`                    | デイリーセット、追加プロモーション、パンチカード。                                                   |
-| `workers.doDailyCheckIn`、`workers.doReadToEarn`                                            | Bing アプリのチェックインと記事の閲覧タスク。                                                        |
-| `activities.searchOnBing`                                                                   | Bing で探索。                                                                                        |
-| `autoClaimPunchcardRewards`                                                                 | 完了したパンチカード報酬の自動受け取り。初期設定はオフ。                                             |
+| 設定項目                                                                                    | 用途                                                                                       |
+| ------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
+| `workers.doDailySearchBonus`、`workers.doRewardsAppSearchBonus`、`workers.doOutlookExplore` | 壁紙アプリの初回検索ボーナス、Rewards デスクトップアプリの週替わりタスク、Outlook で探索。 |
+| `workers.doDesktopSearch`、`workers.doMobileSearch`                                         | PC とモバイルそれぞれの通常の Bing 検索。                                                  |
+| `workers.doDailySet`、`workers.doMorePromotions`、`workers.doPunchCards`                    | デイリーセット、追加プロモーション、パンチカード。                                         |
+| `workers.doDailyCheckIn`、`workers.doReadToEarn`                                            | Bing アプリのチェックインと記事の閲覧タスク。                                              |
+| `activities.searchOnBing`                                                                   | Bing で探索。                                                                              |
+| `autoClaimPunchcardRewards`                                                                 | 完了したパンチカード報酬の自動受け取り。初期設定はオフ。                                   |
 
 `clusters` はアカウントの同時実行数、`accountDelay` は順番にアカウントを切り替える場合の待機時間です。`taskDelay` でタスク間隔を、`searchSettings.searchDelay` と `searchSettings.readDelay` で検索と記事閲覧の間隔を設定できます。時間には `"30sec"` のような文字列かミリ秒数を指定します。最大値は最小値以上に設定します。
 
-`searchSettings.useAccountLocale` を有効にすると、ブラウザーの表示言語とは別に、アカウントの地域に合わせて検索語を選択します。内蔵の検索語リスト、Wikipedia、RSS などを利用できます。設定例は [タスク設定のテンプレート](config.example.json) と [アカウント設定のテンプレート](env.example) にあります。
+`searchSettings.useAccountLocale` を有効にすると、ブラウザーの表示言語とは別に、アカウントの地域に合わせて検索語を選択します。内蔵の検索語リスト、Wikipedia、RSS などを利用できます。設定例は [タスク設定のテンプレート](../config/config.example.json) と [アカウント設定のテンプレート](../config/env.example) にあります。
 
 ### 環境変数による上書き
 
@@ -239,4 +239,4 @@ node dist/config/ConfigSync.js sync --patch
 
 ## ライセンスと謝辞
 
-[GPL-3.0-or-later](LICENSE)。[TheNetsky/Microsoft-Rewards-Script](https://github.com/TheNetsky/Microsoft-Rewards-Script) をベースに開発しています。
+[GPL-3.0-or-later](../LICENSE)。[TheNetsky/Microsoft-Rewards-Script](https://github.com/TheNetsky/Microsoft-Rewards-Script) をベースに開発しています。

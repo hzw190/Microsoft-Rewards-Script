@@ -16,7 +16,7 @@ const names = {
     doVisualSearch: '视觉搜索',
     doDailySearchBonus: '壁纸应用专属搜索奖励',
     doRewardsAppSearchBonus: 'rewards应用专属搜索奖励',
-    doOutlookExplore: 'Outlook 面板积分'
+    doOutlookExplore: '在 Outlook 中探索'
 }
 const resolved = new Set(['complete', 'notApplicable', 'deferred'])
 const number = value => (/^-?\d+$/.test(String(value)) && Number.isSafeInteger(Number(value)) ? Number(value) : null)
@@ -355,12 +355,14 @@ function parseAttempt(text, options) {
                 set(a, 'doRewardsAppSearchBonus', 'pending', 'rewards应用专属搜索奖励尚未确认完成')
         }
         if (e.tag === 'OUTLOOK-EXPLORE') {
-            if (/Outlook 面板积分已完成|Outlook 面板积分今日已完成/.test(m))
+            if (/在 Outlook 中探索任务已完成|在 Outlook 中探索任务今日已完成/.test(m))
                 set(a, 'doOutlookExplore', 'complete', m.split(' | ')[0])
-            else if (/当前没有 Outlook 面板积分任务|Outlook 面板积分没有待办/.test(m))
-                set(a, 'doOutlookExplore', 'notApplicable', '当前没有 Outlook 面板积分任务')
-            else if (/Outlook 面板积分未确认|Outlook 面板积分无法开始|Outlook 面板积分卡片未确认/.test(m))
-                set(a, 'doOutlookExplore', 'pending', 'Outlook 面板积分尚未确认完成')
+            else if (/当前没有在 Outlook 中探索的任务|在 Outlook 中探索任务没有待办/.test(m))
+                set(a, 'doOutlookExplore', 'notApplicable', '当前没有在 Outlook 中探索的任务')
+            else if (
+                /在 Outlook 中探索任务未确认|在 Outlook 中探索任务无法开始|在 Outlook 中探索任务卡片未确认/.test(m)
+            )
+                set(a, 'doOutlookExplore', 'pending', '在 Outlook 中探索任务尚未确认完成')
         }
     }
     if (!Object.keys(accounts).length) ensure('__unidentified__')

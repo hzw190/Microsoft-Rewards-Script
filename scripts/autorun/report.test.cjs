@@ -428,22 +428,22 @@ test('rewards app search bonus logs and final verification map to its worker', (
     )
     assert.match(formatNotice(verified, '2026-10-21', 1).body, /rewards应用专属搜索奖励/)
 })
-test('outlook panel points logs and final verification map to its worker', () => {
+test('explore on Outlook logs and final verification map to its worker', () => {
     const workers = ['doOutlookExplore']
     const complete = parse(
-        row('OUTLOOK-EXPLORE', 'Outlook 面板积分已完成 | 进度=30/30 | 本次点击=3 | 积分=30') + '\n' + end(),
+        row('OUTLOOK-EXPLORE', '在 Outlook 中探索任务已完成 | 进度=30/30 | 本次点击=3 | 积分=30') + '\n' + end(),
         workers
     )
     assert.equal(complete.accounts[0].workers.doOutlookExplore.status, 'complete')
     const todayComplete = parse(
-        row('OUTLOOK-EXPLORE', 'Outlook 面板积分今日已完成，跳过 | 进度=30/30') + '\n' + end(),
+        row('OUTLOOK-EXPLORE', '在 Outlook 中探索任务今日已完成，跳过 | 进度=30/30') + '\n' + end(),
         workers
     )
     assert.equal(todayComplete.accounts[0].workers.doOutlookExplore.status, 'complete')
-    const notApplicable = parse(row('OUTLOOK-EXPLORE', '当前没有 Outlook 面板积分任务') + '\n' + end(), workers)
+    const notApplicable = parse(row('OUTLOOK-EXPLORE', '当前没有在 Outlook 中探索的任务') + '\n' + end(), workers)
     assert.equal(notApplicable.accounts[0].workers.doOutlookExplore.status, 'notApplicable')
     const pending = parse(
-        row('OUTLOOK-EXPLORE', 'Outlook 面板积分未确认完成 | 进度=10/30 | 本次点击=2', 'MAIN', 2, 'WARN') +
+        row('OUTLOOK-EXPLORE', '在 Outlook 中探索任务未确认完成 | 进度=10/30 | 本次点击=2', 'MAIN', 2, 'WARN') +
             '\n' +
             end(),
         workers
@@ -452,7 +452,7 @@ test('outlook panel points logs and final verification map to its worker', () =>
     const verified = mergeReports(
         [
             parse(
-                proof({ doOutlookExplore: { status: 'complete', reason: 'Outlook 面板积分已核实：30/30' } }) +
+                proof({ doOutlookExplore: { status: 'complete', reason: '在 Outlook 中探索任务已核实：30/30' } }) +
                     '\n' +
                     end(30),
                 workers
@@ -460,7 +460,7 @@ test('outlook panel points logs and final verification map to its worker', () =>
         ],
         workers
     )
-    assert.match(formatNotice(verified, '2026-10-21', 1).body, /Outlook 面板积分/)
+    assert.match(formatNotice(verified, '2026-10-21', 1).body, /在 Outlook 中探索/)
 })
 test('processing finished or zero-point check-in are not proof of completion', () => {
     const r = parse(
@@ -672,7 +672,7 @@ test('the real Node Load entry honors autorun flags without modifying config.jso
     const root = path.resolve(__dirname, '../..')
     const config = path.join(root, 'config.json')
     const created = !fs.existsSync(config)
-    if (created) fs.copyFileSync(path.join(root, 'config.example.json'), config)
+    if (created) fs.copyFileSync(path.join(root, 'config', 'config.example.json'), config)
     try {
         const before = fs.readFileSync(config)
         const child = spawnSync(

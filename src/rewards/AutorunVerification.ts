@@ -325,7 +325,7 @@ export async function verifyAutorunTasks(bot: BotContext): Promise<void> {
             const check = await bot.mode?.actions?.verifyOutlookExplore?.()
             if (check) checks.doOutlookExplore = check
         } catch {
-            checks.doOutlookExplore = { status: 'unknown', reason: '最终 Outlook 面板积分网页复核失败' }
+            checks.doOutlookExplore = { status: 'unknown', reason: '最终在 Outlook 中探索网页复核失败' }
         }
     }
 

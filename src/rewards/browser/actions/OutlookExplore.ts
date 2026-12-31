@@ -36,7 +36,7 @@ export class OutlookExplore extends BaseActivity {
     async run(): Promise<void> {
         const sourcePage = browserTaskPass.getStore()?.page ?? this.navigator.getActivePage()
         if (!sourcePage || sourcePage.isClosed()) {
-            this.bot.logger.warn(this.bot.isMobile, LOG_TAG, 'Outlook 面板积分未确认：浏览器页面不可用')
+            this.bot.logger.warn(this.bot.isMobile, LOG_TAG, '在 Outlook 中探索任务未确认：浏览器页面不可用')
             return
         }
 
@@ -47,14 +47,14 @@ export class OutlookExplore extends BaseActivity {
             const frame = await this.openExplore(page)
             const initial = await this.readStateSettled(frame)
             if (!initial.found) {
-                this.bot.logger.info(this.bot.isMobile, LOG_TAG, '当前没有 Outlook 面板积分任务')
+                this.bot.logger.info(this.bot.isMobile, LOG_TAG, '当前没有在 Outlook 中探索的任务')
                 this.bot.recordActivity('outlook-explore', activityResult('skipped', 'offer-not-present'))
                 return
             }
             const max = initial.max ?? 0
             const earnedBefore = initial.earned ?? 0
             if (max <= 0) {
-                this.bot.logger.info(this.bot.isMobile, LOG_TAG, 'Outlook 面板积分没有待办')
+                this.bot.logger.info(this.bot.isMobile, LOG_TAG, '在 Outlook 中探索任务没有待办')
                 this.bot.recordActivity('outlook-explore', activityResult('skipped', 'no-points'))
                 return
             }
@@ -62,13 +62,17 @@ export class OutlookExplore extends BaseActivity {
                 this.bot.logger.info(
                     this.bot.isMobile,
                     LOG_TAG,
-                    `Outlook 面板积分今日已完成，跳过 | 进度=${earnedBefore}/${max}`
+                    `在 Outlook 中探索任务今日已完成，跳过 | 进度=${earnedBefore}/${max}`
                 )
                 this.bot.recordActivity('outlook-explore', activityResult('skipped', 'already-complete'))
                 return
             }
 
-            this.bot.logger.info(this.bot.isMobile, LOG_TAG, `开始 Outlook 面板积分 | 进度=${earnedBefore}/${max}`)
+            this.bot.logger.info(
+                this.bot.isMobile,
+                LOG_TAG,
+                `开始处理在 Outlook 中探索任务 | 进度=${earnedBefore}/${max}`
+            )
             const attempted = new Set<string>()
             let clicks = 0
             for (let guard = 0; guard < MAX_CARDS; guard++) {
@@ -84,7 +88,7 @@ export class OutlookExplore extends BaseActivity {
                 this.bot.logger.debug(
                     this.bot.isMobile,
                     LOG_TAG,
-                    `点击 Outlook 面板积分卡片 | title=${JSON.stringify(card.title)} | 进度=${earned}/${total}`
+                    `点击在 Outlook 中探索任务卡片 | title=${JSON.stringify(card.title)} | 进度=${earned}/${total}`
                 )
                 await this.clickCard(page, frame, index)
                 clicks++
@@ -93,7 +97,7 @@ export class OutlookExplore extends BaseActivity {
                     this.bot.logger.warn(
                         this.bot.isMobile,
                         LOG_TAG,
-                        `Outlook 面板积分卡片未确认积分到账 | title=${JSON.stringify(card.title)} | 进度=${earned}/${total}`
+                        `在 Outlook 中探索任务卡片未确认积分到账 | title=${JSON.stringify(card.title)} | 进度=${earned}/${total}`
                     )
                 }
             }
@@ -106,7 +110,7 @@ export class OutlookExplore extends BaseActivity {
                 this.bot.logger.success(
                     this.bot.isMobile,
                     LOG_TAG,
-                    `Outlook 面板积分已完成 | 进度=${finalEarned}/${finalMax} | 本次点击=${clicks} | 积分=${gained}`
+                    `在 Outlook 中探索任务已完成 | 进度=${finalEarned}/${finalMax} | 本次点击=${clicks} | 积分=${gained}`
                 )
                 this.bot.recordActivity(
                     'outlook-explore',
@@ -117,7 +121,7 @@ export class OutlookExplore extends BaseActivity {
             this.bot.logger.warn(
                 this.bot.isMobile,
                 LOG_TAG,
-                `Outlook 面板积分未确认完成 | 进度=${finalEarned}/${finalMax} | 本次点击=${clicks}`
+                `在 Outlook 中探索任务未确认完成 | 进度=${finalEarned}/${finalMax} | 本次点击=${clicks}`
             )
             this.bot.recordActivity('outlook-explore', activityResult('unconfirmed', 'offer-not-confirmed'))
         } catch (error) {
@@ -125,7 +129,7 @@ export class OutlookExplore extends BaseActivity {
             this.bot.logger.warn(
                 this.bot.isMobile,
                 LOG_TAG,
-                `Outlook 面板积分无法开始 | ${error instanceof Error ? error.message : String(error)}`
+                `在 Outlook 中探索任务无法开始 | ${error instanceof Error ? error.message : String(error)}`
             )
             this.bot.recordActivity('outlook-explore', activityFailure(error))
         } finally {
@@ -136,11 +140,11 @@ export class OutlookExplore extends BaseActivity {
     // 供 AUTORUN-VERIFY 使用：只读打开 Outlook 积分商城面板，核对 Explore on Outlook 进度
     async verify(): Promise<PunchCardCheck> {
         if (this.bot.isMobile) {
-            return { status: 'notApplicable', reason: 'Outlook 面板积分仅在桌面端复核' }
+            return { status: 'notApplicable', reason: '在 Outlook 中探索任务仅在桌面端复核' }
         }
         const sourcePage = browserTaskPass.getStore()?.page ?? this.navigator.getActivePage()
         if (!sourcePage || sourcePage.isClosed()) {
-            return { status: 'unknown', reason: 'Outlook 面板积分复核需要有效的桌面浏览器会话' }
+            return { status: 'unknown', reason: '在 Outlook 中探索任务复核需要有效的桌面浏览器会话' }
         }
         let task: BrowserTaskPage | undefined
         try {
@@ -148,25 +152,25 @@ export class OutlookExplore extends BaseActivity {
             const frame = await this.openExplore(task.page)
             const state = await this.readStateSettled(frame)
             if (!state.found) {
-                return { status: 'notApplicable', reason: '当前没有 Outlook 面板积分任务' }
+                return { status: 'notApplicable', reason: '当前没有在 Outlook 中探索的任务' }
             }
             const earned = state.earned ?? 0
             const max = state.max ?? 0
             if (max <= 0) {
-                return { status: 'notApplicable', reason: 'Outlook 面板积分当前没有可赚取积分' }
+                return { status: 'notApplicable', reason: '在 Outlook 中探索任务当前没有可赚取积分' }
             }
             if (earned >= max) {
-                return { status: 'complete', reason: `Outlook 面板积分已核实：${earned}/${max}` }
+                return { status: 'complete', reason: `在 Outlook 中探索任务已核实：${earned}/${max}` }
             }
             const pending = state.cards.filter(card => !card.complete).length
             return {
                 status: 'pending',
-                reason: `Outlook 面板积分未完成：${earned}/${max}${pending ? `（剩余 ${pending} 张卡片）` : ''}`
+                reason: `在 Outlook 中探索任务未完成：${earned}/${max}${pending ? `（剩余 ${pending} 张卡片）` : ''}`
             }
         } catch (error) {
             return {
                 status: 'unknown',
-                reason: `Outlook 面板积分复核失败：${error instanceof Error ? error.message : String(error)}`
+                reason: `在 Outlook 中探索任务复核失败：${error instanceof Error ? error.message : String(error)}`
             }
         } finally {
             await task?.close()

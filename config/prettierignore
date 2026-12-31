@@ -3,6 +3,7 @@ node_modules/
 sessions/
 diagnostics/
 pnpm-lock.yaml
+config.json
 .automation/
 work/
 .zcode/

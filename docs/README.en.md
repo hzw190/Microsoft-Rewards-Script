@@ -1,9 +1,9 @@
 <p align="center">
-    <img src="docs/assets/readme-banner.webp" alt="Microsoft Rewards Script banner" width="100%">
+    <img src="assets/readme-banner.webp" alt="Microsoft Rewards Script banner" width="100%">
 </p>
 
 <p align="center">
-    <a href="README.md">简体中文</a>
+    <a href="../README.md">简体中文</a>
     · <strong>English</strong>
     · <a href="README.ja.md">日本語</a>
 </p>
@@ -13,7 +13,7 @@
     <a href="https://github.com/hzw190/Microsoft-Rewards-Script/commits/main/"><img src="https://img.shields.io/github/last-commit/hzw190/Microsoft-Rewards-Script/main?style=flat-square" alt="Last commit"></a>
     <a href="https://nodejs.org/"><img src="https://img.shields.io/badge/Node.js-24%2B-2f855a?style=flat-square&amp;logo=nodedotjs&amp;logoColor=white" alt="Node.js 24+"></a>
     <a href="https://pnpm.io/"><img src="https://img.shields.io/badge/pnpm-10.20.0-c07309?style=flat-square&amp;logo=pnpm&amp;logoColor=white" alt="pnpm 10.20.0"></a>
-    <a href="LICENSE"><img src="https://img.shields.io/badge/License-GPL--3.0--or--later-0369a1?style=flat-square" alt="GPL-3.0-or-later"></a>
+    <a href="../LICENSE"><img src="https://img.shields.io/badge/License-GPL--3.0--or--later-0369a1?style=flat-square" alt="GPL-3.0-or-later"></a>
 </p>
 
 # Microsoft Rewards Script
@@ -22,20 +22,20 @@ Run Microsoft Rewards tasks in Chromium, reuse saved sign-ins across multiple ac
 
 ## What it can do
 
-| Task                                              | What it does                                                                                                                                                                                                                                                |
-| ------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Daily Set**                                     | Checks today's set, handles unfinished activities, and verifies completion.                                                                                                                                                                                 |
-| **Punch Cards**                                   | Checks available cards and progress on their subtasks. Claiming card rewards has a separate switch.                                                                                                                                                         |
-| **App promotions**                                | Checks and handles Bing app promotions currently available to the account.                                                                                                                                                                                  |
-| **Bing app check-in streak**                      | Checks existing check-in progress and skips the task if today's check-in is complete.                                                                                                                                                                       |
-| **Read to Earn**                                  | Handles available reading activities in the Bing app and verifies points progress.                                                                                                                                                                          |
-| **Desktop Bing search**                           | Handles today's remaining desktop searches based on the account's desktop search points progress.                                                                                                                                                           |
-| **Mobile Bing search**                            | Handles today's remaining mobile searches based on the account's mobile search points progress.                                                                                                                                                             |
-| **Explore on Bing**                               | Handles exploration activities currently available to the account and verifies completion.                                                                                                                                                                  |
-| **Additional activities and claimable points**    | Checks available additional activities and attempts to claim points when available.                                                                                                                                                                         |
-| **Microsoft Rewards desktop app exclusive tasks** | Handles unlocked weekly search tasks and verifies completion. Windows reminders can flag tasks that still need attention. On by default. Configure `workers.doRewardsAppSearchBonus`.                                                                       |
-| **Bing Wallpaper desktop app exclusive task**     | Checks the daily first-search bonus, skips it if it has already been earned, and verifies progress or points afterward. The offer often shows **30 points**. Check your account for the actual amount. Off by default. Enable `workers.doDailySearchBonus`. |
-| **Outlook panel points (Explore on Outlook)**     | Opens the Rewards panel in Outlook on the web, completes today's Explore on Outlook cards, and verifies progress. Usually **3 cards for 30 points**. Check your account for the actual amount. On by default. Configure `workers.doOutlookExplore`.         |
+| Task                                              | What it does                                                                                                                                                                          |
+| ------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Daily Set**                                     | Checks today's set, handles unfinished activities, and verifies completion.                                                                                                           |
+| **Punch Cards**                                   | Checks available cards and progress on their subtasks. Claiming card rewards has a separate switch.                                                                                   |
+| **App promotions**                                | Checks and handles Bing app promotions currently available to the account.                                                                                                            |
+| **Bing app check-in streak**                      | Checks existing check-in progress and skips the task if today's check-in is complete.                                                                                                 |
+| **Read to Earn**                                  | Handles available reading activities in the Bing app and verifies points progress.                                                                                                    |
+| **Desktop Bing search**                           | Handles today's remaining desktop searches based on the account's desktop search points progress.                                                                                     |
+| **Mobile Bing search**                            | Handles today's remaining mobile searches based on the account's mobile search points progress.                                                                                       |
+| **Explore on Bing**                               | Handles exploration activities currently available to the account and verifies completion.                                                                                            |
+| **Additional activities and claimable points**    | Checks available additional activities and attempts to claim points when available.                                                                                                   |
+| **Microsoft Rewards desktop app exclusive tasks** | Handles unlocked weekly search tasks and verifies completion. Windows reminders can flag tasks that still need attention. On by default. Configure `workers.doRewardsAppSearchBonus`. |
+| **Bing Wallpaper desktop app exclusive task**     | Checks the daily first-search bonus, skips it if it has already been earned, and verifies progress or points afterward. Off by default. Enable `workers.doDailySearchBonus`.          |
+| **Explore on Outlook**                            | Opens the Rewards panel in Outlook on the web, completes today's Explore on Outlook cards, and verifies progress. On by default. Configure `workers.doOutlookExplore`.                |
 
 **The last three rows are exclusive tasks added in this project (the first two are desktop app exclusive tasks).**
 
@@ -69,15 +69,15 @@ pnpm run build
 **Windows PowerShell**
 
 ```powershell
-Copy-Item env.example .env
-Copy-Item config.example.json config.json
+Copy-Item config\env.example .env
+Copy-Item config\config.example.json config.json
 ```
 
 **macOS / Linux**
 
 ```bash
-cp env.example .env
-cp config.example.json config.json
+cp config/env.example .env
+cp config/config.example.json config.json
 ```
 
 ### 3. Run once
@@ -151,18 +151,18 @@ Merge the settings below into `config.json` while keeping neighboring settings. 
 
 ### Common task switches
 
-| Setting                                                                                     | What it controls                                                                              |
-| ------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
-| `workers.doDailySearchBonus`, `workers.doRewardsAppSearchBonus`, `workers.doOutlookExplore` | The Wallpaper first-search bonus, the weekly Rewards desktop tasks, and Outlook panel points. |
-| `workers.doDesktopSearch`, `workers.doMobileSearch`                                         | Regular Bing searches for each platform.                                                      |
-| `workers.doDailySet`, `workers.doMorePromotions`, `workers.doPunchCards`                    | Daily Set, additional promotions, and punch cards.                                            |
-| `workers.doDailyCheckIn`, `workers.doReadToEarn`                                            | Bing app check-in and Read to Earn.                                                           |
-| `activities.searchOnBing`                                                                   | Explore on Bing activities.                                                                   |
-| `autoClaimPunchcardRewards`                                                                 | Claim completed punch-card rewards. Off by default.                                           |
+| Setting                                                                                     | What it controls                                                                            |
+| ------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
+| `workers.doDailySearchBonus`, `workers.doRewardsAppSearchBonus`, `workers.doOutlookExplore` | The Wallpaper first-search bonus, the weekly Rewards desktop tasks, and Explore on Outlook. |
+| `workers.doDesktopSearch`, `workers.doMobileSearch`                                         | Regular Bing searches for each platform.                                                    |
+| `workers.doDailySet`, `workers.doMorePromotions`, `workers.doPunchCards`                    | Daily Set, additional promotions, and punch cards.                                          |
+| `workers.doDailyCheckIn`, `workers.doReadToEarn`                                            | Bing app check-in and Read to Earn.                                                         |
+| `activities.searchOnBing`                                                                   | Explore on Bing activities.                                                                 |
+| `autoClaimPunchcardRewards`                                                                 | Claim completed punch-card rewards. Off by default.                                         |
 
 `clusters` controls account concurrency, and `accountDelay` sets the gap when running accounts in sequence. Use `taskDelay` for the time between activities, and `searchSettings.searchDelay` and `searchSettings.readDelay` for searches and articles. Durations accept strings like `"30sec"` or milliseconds. Maximum delays must be at least as long as minimum delays.
 
-`searchSettings.useAccountLocale` uses the account region to select queries independently of the browser language. Sources include bundled queries, Wikipedia, and RSS feeds. See the [task settings template](config.example.json) and [account template](env.example) for examples.
+`searchSettings.useAccountLocale` uses the account region to select queries independently of the browser language. Sources include bundled queries, Wikipedia, and RSS feeds. See the [task settings template](../config/config.example.json) and [account template](../config/env.example) for examples.
 
 ### Override settings with environment variables
 
@@ -239,4 +239,4 @@ When reporting a problem, include your operating system, Node.js version, and af
 
 ## License and credits
 
-[GPL-3.0-or-later](LICENSE). Based on [TheNetsky/Microsoft-Rewards-Script](https://github.com/TheNetsky/Microsoft-Rewards-Script).
+[GPL-3.0-or-later](../LICENSE). Based on [TheNetsky/Microsoft-Rewards-Script](https://github.com/TheNetsky/Microsoft-Rewards-Script).
